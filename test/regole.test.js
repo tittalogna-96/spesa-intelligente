@@ -1,0 +1,156 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { dividi, analizzaIngredienti } from '../src/regole/ingredienti.js';
+import { valuta } from '../src/regole/punteggio.js';
+import { trovaSupermercati } from '../src/regole/supermercati.js';
+import { normalizza } from '../src/regole/normalizza.js';
+import { leggiCodiceUovo } from '../src/regole/allevamento.js';
+import { CERTIFICAZIONI } from '../src/regole/certificazioni.js';
+import { GLOSSARIO, fontiDi } from '../src/regole/glossario.js';
+import { ATTREZZI, GUIDA, tracciaProdotto } from '../src/regole/tracciabilita.js';
+import { creaArchivio, riassunto } from '../src/sito/carrelli.js';
+import { SEGNALATI, CARNE_LAVORATA } from '../src/regole/segnalati.js';
+
+const p = (x) => ({ nome: 'x', marca: '', categorie: [], etichette: [], ingredienti: '', additivi: [], analisi: [], origini: [], imballaggi: [], ambiente: null, nova: null, ...x });
+const ids = (x) => analizzaIngredienti(p(x)).segnalati.map((s) => s.id);
+
+test('divide le voci, anche annidate, senza rompere i decimali', () => {
+  assert.deepEqual(dividi('Ingredienti: farina di frumento, crema 26,5% (zucchero, cacao 2,7%), sale.').map((v) => v.testo),
+    ['farina di frumento', 'crema 26,5%', 'zucchero', 'cacao 2,7%', 'sale']);
+  assert.ok(!dividi('Zucchero, sale. Può contenere tracce di latte, uova.').some((v) => /latte|uova/.test(v.testo)));
+});
+test('segnala nitriti per nome e per sigla', () => {
+  assert.deepEqual(ids({ ingredienti: 'Carne di suino, sale, conservante: nitrito di sodio' }), ['nitriti']);
+  assert.deepEqual(ids({ ingredienti: 'carne, conservanti (E250, E 252)' }), ['nitriti', 'nitrati']);
+});
+test('non segnala ciò che è dichiarato assente', () => {
+  assert.deepEqual(ids({ ingredienti: 'carne di suino, sale, senza nitriti aggiunti' }), []);
+});
+test('E472e, E150a e lecitina non sono in rosso; E471 e carragenina sì', () => {
+  assert.deepEqual(ids({ ingredienti: 'farina, emulsionanti: E472e, lecitine di soia, colorante E150a' }), []);
+  assert.deepEqual(ids({ ingredienti: 'emulsionante: mono- e digliceridi degli acidi grassi, addensante: carragenina' }), ['mono-digliceridi', 'carragenina']);
+});
+test('usa gli additivi di Open Food Facts se il testo manca', () => {
+  assert.deepEqual(ids({ additivi: ['en:e250', 'en:e471'] }), ['nitriti', 'mono-digliceridi']);
+  assert.deepEqual(ids({ additivi: ['en:e150a', 'en:e150'] }), []);
+});
+test('latte di cocco e burro di cacao non sono animali', () => {
+  assert.equal(valuta(p({ categorie: ['en:plant-based-milk'], ingredienti: 'latte di cocco, burro di cacao, acido lattico' })).animali.punti, 100);
+});
+test('il biologico alza il punteggio degli animali', () => {
+  const base = { categorie: ['en:dairies'], ingredienti: 'latte intero' };
+  assert.ok(valuta(p({ ...base, etichette: ['en:organic'] })).animali.punti > valuta(p(base)).animali.punti);
+});
+test('salume: gruppo 1 e punteggio basso', () => {
+  const v = valuta(p({ categorie: ['en:meats', 'en:prepared-meats'], ingredienti: 'carne di suino, sale, nitrito di sodio' }));
+  assert.equal(v.segnalati[0], CARNE_LAVORATA);
+  assert.equal(v.ingredienti.punti, 30);
+});
+test('senza dati non inventa un voto', () => assert.equal(valuta(p({})).totale, null));
+test('attribuisce il supermercato da negozio o marchio', () => {
+  assert.deepEqual(trovaSupermercati(['Tigre', 'esselunga'], ['Coop']), ['esselunga', 'coop', 'tigre']);
+});
+test('ricostruisce la foto dall’archivio completo', () => {
+  const x = normalizza({ code: '8076809573252', product_name: 'Baiocchi', stores_tags: ['lidl'], images: { front_en: { rev: '148' } } });
+  assert.equal(x.immagine, 'https://images.openfoodfacts.org/images/products/807/680/957/3252/front_en.148.200.jpg');
+});
+test('genere: dalle categorie, poi dal nome', () => {
+  const g = (categorie, nome = 'x') => valuta(p({ categorie, nome })).categoria.id;
+  assert.equal(g(['en:plant-based-foods-and-beverages', 'en:plant-based-foods', 'en:legumes']), 'legumi');
+  assert.equal(g(['en:farming-products', 'en:eggs', 'en:chicken-eggs']), 'uova');
+  assert.equal(g(['en:beverages', 'en:non-alcoholic-beverages']), 'bevande');
+  assert.equal(g([], 'Prosciutto cotto'), 'salumi');
+});
+test('senza ingredienti il nome basta a riconoscere un animale', () => {
+  assert.notEqual(valuta(p({ nome: 'Ragù di maiale' })).animali.punti, 100);
+  assert.equal(valuta(p({ nome: 'Pesto alla genovese' })).animali.punti, null);
+});
+test('gli additivi non in rosso sono in giallo, contati una volta sola', () => {
+  const v = valuta(p({ ingredienti: 'farina, emulsionante: lecitina di soia, conservante: E250, correttore di acidità: acido citrico, sale', additivi: ['en:e250', 'en:e322', 'en:e322i', 'en:e330'] }));
+  assert.equal(v.additivi, 2);
+  assert.deepEqual(v.segnalati.map((s) => s.id), ['nitriti']);
+  assert.ok(v.voci.find((x) => /lecitina/.test(x.testo)).additivo);
+  assert.ok(!v.voci.some((x) => x.daOFF));
+});
+test('additivi: aggiunge quelli rilevati solo da Open Food Facts, ignora quelli dichiarati assenti', () => {
+  assert.equal(valuta(p({ ingredienti: 'wheat flour, raising agent', lingua: 'en', additivi: ['en:e500', 'en:e500ii'] })).additivi, 1);
+  assert.equal(valuta(p({ ingredienti: 'pomodoro, sale, senza conservanti' })).additivi, 0);
+  assert.equal(valuta(p({ ingredienti: 'tartara di zucchine, guarnizione, crema esteriore, ciliegie nere 100%' })).additivi, 0);
+});
+test('animali: si parte da 100 e si toglie solo per l’allevamento', () => {
+  const uova = (x) => valuta(p({ categorie: ['en:eggs'], nome: 'Uova', ...x })).animali;
+  assert.equal(uova({ etichette: ['en:organic'] }).punti, 100);
+  assert.equal(uova({ categorie: ['en:eggs', 'en:free-range-chicken-eggs'] }).punti, 85);
+  assert.equal(uova({ categorie: ['en:eggs', 'en:barn-chicken-eggs'] }).punti, 55);
+  assert.equal(uova({ categorie: ['en:eggs', 'en:cage-chicken-eggs'] }).punti, 35);
+  assert.equal(uova({ codiceUovo: '3 IT 001 TO 036' }).punti, 35);
+  const ignote = uova({});
+  assert.equal(ignote.punti, 80); assert.equal(ignote.ignoto, true);
+});
+test('"a terra" in etichetta vince sul tag free-range, "non in gabbia" non è gabbia', () => {
+  const x = { ingredienti: 'uova da allevamento a terra, farina', etichette: ['en:free-range'] };
+  assert.equal(valuta(p(x)).animali.allevamento.codice, '2');
+  assert.deepEqual(valuta(p(x)).certificazioni.map((c) => c.id), ['terra']);
+  assert.equal(valuta(p({ ingredienti: 'uova di galline non allevate in gabbia' })).animali.allevamento.luogo, 'chiuso');
+});
+test('codice dell’uovo', () => {
+  assert.deepEqual(['cifra', 'paese', 'comune', 'provincia', 'azienda'].map((k) => leggiCodiceUovo('2it001to036')[k]), ['2', 'IT', '001', 'TO', '036']);
+  assert.equal(leggiCodiceUovo('0').nome, 'Biologico');
+  assert.equal(leggiCodiceUovo('5IT001TO036'), null);
+});
+test('gli additivi in giallo tolgono 5 punti l’uno, al massimo 25', () => {
+  assert.equal(valuta(p({ ingredienti: 'farina, acido citrico, pectina' })).ingredienti.punti, 90);
+});
+test('ogni certificazione, additivo e segnalazione cita una fonte valida', () => {
+  for (const c of CERTIFICAZIONI) assert.match(c.fonte?.url || '', /^https:/, c.id);
+  for (const s of SEGNALATI) for (const x of s.fonti) assert.match(x?.url || '', /^https:/, s.id);
+  for (const v of GLOSSARIO) if (v.gruppo === 'additivo') assert.ok(fontiDi(v).every((x) => x?.url) && fontiDi(v).length, v.spiega);
+});
+test('zuccheri aggiunti: forme nascoste sì, dolcificanti e zuccheri naturali no', () => {
+  const z = (ingredienti, x = {}) => valuta(p({ ingredienti, ...x })).zuccheri;
+  assert.equal(z('farina, zucchero, burro').punti, 10);
+  assert.equal(z('carne di suino, sale, pepe, destrosio').punti, 5);
+  assert.equal(z('lamponi 60%, succo di mela concentrato, pectina').presenti, true);
+  assert.equal(z('albicocche, sciroppo di maltitolo, succo di limone concentrato').presenti, false);
+  assert.equal(z('latte intero, fermenti lattici, senza zuccheri aggiunti').presenti, false);
+  assert.equal(z('zucchero di canna').presenti, false);
+  assert.equal(z('').presenti, null);
+});
+test('tracciabilità del singolo prodotto', () => {
+  const tr = (x) => { const q = p(x); return Object.fromEntries(tracciaProdotto(q, valuta(q)).righe); };
+  assert.equal(tr({ categorie: ['en:jams'], nome: 'Confettura extra', ingredienti: 'Fragole, zucchero. Frutta utilizzata: 50 g per 100 g' })['Frutta utilizzata'], '50 g per 100 g');
+  assert.equal(tr({ categorie: ['en:cheeses'], ingredienti: 'latte. Paese di mungitura: Italia' })['Paese di mungitura'], 'Italia');
+  assert.equal(tr({ categorie: ['en:fishes'], ingredienti: 'trota, pescato in acque dolci' })['Pescato o allevato'], 'Pescato in acque dolci');
+  assert.equal(tr({ categorie: ['en:beef'], ingredienti: 'carne di bovino. Nato in Francia, allevato in Italia, macellato in Italia' })['Nato in'], 'Francia');
+});
+test('confetture e farine sono generi a parte', () => {
+  const g = (nome, categorie = []) => valuta(p({ nome, categorie })).categoria.id;
+  assert.equal(g('Confettura extra di fragole'), 'confetture');
+  assert.equal(g('x', ['en:sweet-spreads', 'en:fruit-jams', 'en:jams']), 'confetture');
+  assert.equal(g('Crostata alla marmellata di albicocche'), 'dolci');
+  assert.equal(g('Farina di grano tenero tipo 00'), 'farine');
+  assert.equal(g('Spaghetti di semola'), 'cereali');
+});
+test('la guida usa solo certificazioni e fonti esistenti', () => {
+  for (const s of GUIDA) {
+    for (const id of s.marchi || []) assert.ok(CERTIFICAZIONI.some((c) => c.id === id), id);
+    for (const x of [...s.fonti, ...(s.blocchi || []).flatMap((b) => b.fonti || [])]) assert.match(x?.url || '', /^https:/, s.id);
+  }
+  for (const a of ATTREZZI) assert.ok(a.fonti.every((x) => x?.url), a.nome);
+});
+test('carrelli: più carrelli, quantità, annulla e salvataggio', () => {
+  const m = new Map(); const memoria = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  const a = creaArchivio(memoria); const primo = a.attivo.id;
+  a.aggiungi({ codice: '1', nome: 'Pasta', voto: 90, prezzo: [1.5, '2026-01-01'] }); a.aggiungi({ codice: '1', nome: 'Pasta', voto: 90 });
+  a.crea('Lidl'); a.aggiungi({ codice: '2', nome: 'Salame', voto: 30, rossi: 2 });
+  assert.equal(a.stato.carrelli.length, 2); assert.equal(a.attivo.nome, 'Lidl');
+  a.scegli(primo); a.aggiungi({ codice: '2', nome: 'Salame', voto: 30, rossi: 2 });
+  assert.deepEqual([riassunto(a.attivo.voci).voto, riassunto(a.attivo.voci).totale, riassunto(a.attivo.voci).rossi], [70, 3, 1]);
+  const indietro = a.elimina(primo); assert.equal(a.stato.carrelli.length, 1); indietro(); assert.equal(a.stato.carrelli.length, 2);
+  assert.equal(creaArchivio(memoria).trova(primo).voci[0].quanti, 2);
+  a.elimina(a.stato.carrelli[0].id); a.elimina(a.stato.carrelli[0].id); assert.equal(a.stato.carrelli.length, 1);
+  assert.equal(creaArchivio(null).attivo.voci.length, 0);
+});
+test('ogni segnalazione ha spiegazione e fonte', () => {
+  for (const s of SEGNALATI) { assert.ok(s.perche.length > 40, s.id); assert.ok(s.fonti.length, s.id); }
+});

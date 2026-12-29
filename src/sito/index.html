@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Spesa intelligente</title>
+<meta name="claude:search" content="Catalogo di prodotti alimentari dei supermercati italiani con voto per ambiente, animali e ingredienti. Si cerca e si filtra per supermercato, genere e certificazione; ogni scheda spiega gli ingredienti segna in rosso quelli sospetti in giallo gli additivi e in viola gli zuccheri aggiunti. Aspetto chiaro, verde salvia.">
+<meta name="description" content="I prodotti dei supermercati italiani valutati per sostenibilità, rispetto degli animali e ingredienti.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<header class="testata">
+  <a class="logo" href="#prodotti">Spesa intelligente</a>
+  <nav aria-label="Sezioni">
+    <a href="#prodotti">Prodotti</a>
+    <a href="#ingredienti">Ingredienti segnalati</a>
+    <a href="#certificazioni">Certificazioni</a>
+    <a href="#tracciabilita">Tracciabilità</a>
+    <a href="#metodo">Come votiamo</a>
+    <a href="#fonti">Fonti</a>
+    <a href="#carrelli" class="cesto">Carrelli <span id="quanti">0</span></a>
+  </nav>
+</header>
+
+<main id="contenuto">
+  <section id="v-prodotti">
+    <div class="banda apertura">
+      <div class="apri"><div>
+      <h1>Leggi l’etichetta prima di metterlo nel carrello</h1>
+      <p class="intro">Ogni prodotto ha un voto da 0 a 100 per ambiente, animali e ingredienti. In rosso trovi ciò che è sospettato di favorire il cancro, in giallo gli altri additivi, in viola gli zuccheri aggiunti.</p></div>
+      <form id="cerca" role="search">
+        <label for="q">Nome, marca o codice a barre</label>
+        <input id="q" type="search" autocomplete="off" placeholder="Per esempio: yogurt, Barilla, 8076…">
+      </form></div>
+      <fieldset class="catene"><legend>Dove fai la spesa?</legend><div id="catene"></div></fieldset>
+    </div>
+    <div class="banda">
+      <div class="filtri">
+        <label>Genere<select id="f-genere"></select></label>
+        <label>Certificazione<select id="f-cert"></select></label>
+        <label>Ordina per<select id="f-ordine">
+          <option value="voto">Voto migliore</option><option value="peggiore">Voto peggiore</option>
+          <option value="ambiente">Ambiente</option><option value="animali">Animali</option><option value="nome">Nome</option>
+        </select></label>
+        <label class="spunta"><input type="checkbox" id="f-rosso">Niente in rosso</label>
+        <label class="spunta"><input type="checkbox" id="f-add">Senza additivi</label>
+        <label class="spunta"><input type="checkbox" id="f-zuccheri">Senza zuccheri aggiunti</label>
+        <label class="spunta"><input type="checkbox" id="f-veg">Senza ingredienti animali</label>
+        <label class="spunta"><input type="checkbox" id="f-prezzo">Con prezzo</label>
+      </div>
+      <p id="conta" aria-live="polite">Carico i prodotti…</p>
+      <ul id="lista" class="scaffale"></ul>
+      <button id="altri" type="button" hidden>Mostra altri prodotti</button>
+    </div>
+  </section>
+  <section id="v-scheda" hidden></section>
+  <section id="v-ingredienti" hidden></section>
+  <section id="v-certificazioni" hidden></section>
+  <section id="v-tracciabilita" hidden></section>
+  <section id="v-carrelli" hidden></section>
+  <section id="v-fonti" hidden></section>
+  <section id="v-metodo" hidden></section>
+</main>
+<div id="avviso" role="status" hidden></div>
+
+<footer>
+  <p>Dati e foto dei prodotti: <a href="https://it.openfoodfacts.org">Open Food Facts</a>, raccolti da volontari. Prezzi: <a href="https://prices.openfoodfacts.org">Open Prices</a>. Banche dati con licenza <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>, foto <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.it">CC BY-SA</a>. <span id="data"></span></p>
+  <p>I voti sono calcolati in automatico e possono contenere errori. Fa fede l’etichetta sulla confezione, soprattutto per le allergie. Le informazioni non sostituiscono il parere di un medico.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+name: Pubblica il sito
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: for f in src/sito/*.js src/regole/*.js scripts/*.js; do node --check "$f" || exit 1; done
+      - run: npm test
+      - run: npm run build
+      - name: Alleggerisce le foto caricate a mano
+        run: |
+          if ls dist/foto/* >/dev/null 2>&1; then
+            command -v mogrify >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; }
+            mogrify -auto-orient -strip -resize '700x700>' -quality 82 dist/foto/*
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblica.outputs.page_url }}
+    steps:
+      - id: pubblica
+        uses: actions/deploy-pages@v4
