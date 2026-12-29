@@ -161,6 +161,8 @@ test('valori nutrizionali: letti, controllati e filtrabili', () => {
   assert.equal(n({ fat: 60, carbohydrates: 60, proteins: 8 }), null);
   assert.equal(n({ fat: 3, carbohydrates: 10, sugars: 40, proteins: 8, salt: 1 }).zuccheri, undefined);
   assert.equal(n({ 'energy-kcal': 0, fat: 0, sugars: 0, carbohydrates: 0 }).kcal, 0);
+  const nuovo = (source) => leggiNutrienti({ nutrition: { aggregated_set: { per: '100ml', preparation: 'as_sold', nutrients: { 'energy-kcal': { value: 25, value_computed: 20, unit: 'kcal', source }, sugars: { value: 5, unit: 'g', source }, fat: { value: 0, unit: 'g', source } } } } });
+  assert.deepEqual(nuovo('packaging'), { kcal: 25, zuccheri: 5, grassi: 0, ml: 1 }); assert.equal(nuovo('estimate'), null);
   assert.ok(rispetta(baiocchi, { proteine: 8, zuccheri: 23 })); assert.ok(!rispetta(baiocchi, { zuccheri: 5 }));
   assert.ok(!rispetta({ kcal: 10 }, { zuccheri: 5 })); assert.ok(!rispetta(null, { kcal: 100 }));
   assert.equal(leggiPorzione('9.3 g (1 biscuit)'), 9.3); assert.equal(leggiPorzione('1 vasetto'), null);

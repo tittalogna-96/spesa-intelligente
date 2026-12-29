@@ -190,14 +190,14 @@ function traccia(p, v) {
 function nutrizionale(p) {
   const n = p.nutrienti;
   if (!n) return '<p>Nessuno ha ancora trascritto la tabella nutrizionale di questo prodotto.</p>';
-  const per = eLiquido(p) ? 'ml' : 'g'; const q = p.porzione;
+  const per = n.ml || eLiquido(p) ? 'ml' : 'g'; const q = p.porzione;
   const valore = (x, u) => (x == null ? 'non indicato' : `${numero(x, u === 'kcal' ? 0 : 2)} ${u}`);
   const righe = NUTRIENTI.map((k) => {
     const x = n[k.id]; const ar = k.ar && x != null ? Math.round(x / k.ar * 100) : null;
     return `<tr${k.figlio ? ' class="figlio"' : ''}><th scope="row">${k.nome}</th><td>${valore(x, k.unita)}</td>${q ? `<td>${x == null ? '' : valore(x * q / 100, k.unita)}</td>` : ''}<td>${ar == null ? '' : `<span class="ar"><i style="width:${Math.min(100, ar)}%"></i></span>${ar}%`}</td></tr>`;
   }).join('');
   return `<div class="scroll"><table class="nutri"><thead><tr><th scope="col">Valori medi</th><th scope="col">Per 100 ${per}</th>${q ? `<th scope="col">Porzione da ${numero(q)} ${per}</th>` : ''}<th scope="col">% al giorno*</th></tr></thead><tbody>${righe}</tbody></table></div>
-  <p class="nota">*Quota coperta da 100 ${per}, rispetto alle assunzioni di riferimento di un adulto medio (2000 kcal). Il tuo fabbisogno può essere diverso. Gli zuccheri comprendono quelli naturali: per quelli aggiunti guarda le voci in viola. Questi valori non contano nel voto.</p>
+  ${n.pronto ? '<p class="nota">I valori si riferiscono al prodotto già preparato secondo le istruzioni.</p>' : ''}<p class="nota">*Quota coperta da 100 ${per}, rispetto alle assunzioni di riferimento di un adulto medio (2000 kcal). Il tuo fabbisogno può essere diverso. Gli zuccheri comprendono quelli naturali: per quelli aggiunti guarda le voci in viola. Questi valori non contano nel voto.</p>
   ${cita([{ titolo: 'tabella trascritta su Open Food Facts', url: `https://it.openfoodfacts.org/prodotto/${p.codice}` }, FONTI.nutrienti])}`;
 }
 

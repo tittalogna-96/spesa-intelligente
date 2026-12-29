@@ -5,7 +5,7 @@ export const CAMPI = [
   'code', 'product_name', 'product_name_it', 'brands', 'quantity', 'stores_tags', 'categories_tags',
   'labels_tags', 'ingredients_text_it', 'ingredients_text', 'lang', 'additives_tags', 'ecoscore_score', 'environmental_score_score',
   'origins_tags', 'packaging_tags', 'nova_group', 'image_front_small_url', 'ingredients_analysis_tags',
-  'last_modified_t', 'nutriments', 'serving_size',
+  'last_modified_t', 'nutriments', 'nutrition', 'serving_size',
 ];
 
 const ENTITA = { quot: '"', amp: '&', lt: '<', gt: '>', apos: '’', '#39': '’', nbsp: ' ' };

@@ -12,9 +12,19 @@ export const NUTRIENTI = [
 ];
 const OFF = { kcal: 'energy-kcal', grassi: 'fat', saturi: 'saturated-fat', carboidrati: 'carbohydrates', zuccheri: 'sugars', fibre: 'fiber', proteine: 'proteins', sale: 'salt' };
 
+// L'archivio usa dal 2026 il campo "nutrition"; l'API espone ancora "nutriments".
+// Si tengono solo i valori della confezione, non le stime fatte dagli ingredienti.
+function daNuovoFormato(set) {
+  if (!/^100(g|ml)$/.test(set.per || '')) return null;
+  const n = {};
+  for (const [k, x] of Object.entries(set.nutrients)) if (x && x.source !== 'estimate' && ['g', 'kcal', 'kJ'].includes(x.unit)) n[`${k}_100g`] = x.value ?? x.value_computed;
+  return n;
+}
+
 /** Legge i valori di Open Food Facts e scarta quelli impossibili. */
 export function leggiNutrienti(p) {
-  const n = p.nutriments; if (!n) return null;
+  const set = p.nutrition?.aggregated_set;
+  const n = set?.nutrients ? daNuovoFormato(set) : p.nutriments; if (!n) return null;
   const v = {};
   for (const [k, off] of Object.entries(OFF)) {
     const x = n[`${off}_100g`]; const y = x === '' || x == null ? NaN : Number(x);
@@ -36,7 +46,10 @@ export function leggiNutrienti(p) {
     if (attese > 40 && (v.kcal > attese * 1.6 + 60 && v.kcal > 300 || v.kcal < attese * 0.4)) delete v.kcal;
   }
   // tutti zero con zero calorie va bene per l'acqua; un solo valore non serve
-  return Object.keys(v).length >= 3 ? v : null;
+  if (Object.keys(v).length < 3) return null;
+  if (set?.per === '100ml') v.ml = 1;
+  if (set?.preparation === 'prepared') v.pronto = 1;
+  return v;
 }
 
 /** Grammi o ml di una porzione, se scritti in modo chiaro. */

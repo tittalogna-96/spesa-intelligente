@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [valori-nutrizionali]
-    paths: ['scripts/importa.js']
+    paths: ['src/regole/nutrizione.js']
 
 permissions:
   contents: write
