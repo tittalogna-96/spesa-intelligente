@@ -4,9 +4,6 @@ on:
   schedule:
     - cron: '17 3 * * 1' # ogni lunedì notte
   workflow_dispatch:
-  push:
-    branches: [valori-nutrizionali]
-    paths: ['src/regole/nutrizione.js']
 
 permissions:
   contents: write

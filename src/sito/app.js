@@ -191,10 +191,10 @@ function nutrizionale(p) {
   const n = p.nutrienti;
   if (!n) return '<p>Nessuno ha ancora trascritto la tabella nutrizionale di questo prodotto.</p>';
   const per = n.ml || eLiquido(p) ? 'ml' : 'g'; const q = p.porzione;
-  const valore = (x, u) => (x == null ? 'non indicato' : `${numero(x, u === 'kcal' ? 0 : 2)} ${u}`);
+  const valore = (x, u, d = 2) => (x == null ? 'non indicato' : `${numero(x, u === 'kcal' ? 0 : d)} ${u}`);
   const righe = NUTRIENTI.map((k) => {
     const x = n[k.id]; const ar = k.ar && x != null ? Math.round(x / k.ar * 100) : null;
-    return `<tr${k.figlio ? ' class="figlio"' : ''}><th scope="row">${k.nome}</th><td>${valore(x, k.unita)}</td>${q ? `<td>${x == null ? '' : valore(x * q / 100, k.unita)}</td>` : ''}<td>${ar == null ? '' : `<span class="ar"><i style="width:${Math.min(100, ar)}%"></i></span>${ar}%`}</td></tr>`;
+    return `<tr${k.figlio ? ' class="figlio"' : ''}><th scope="row">${k.nome}</th><td>${valore(x, k.unita)}</td>${q ? `<td>${x == null ? '' : valore(x * q / 100, k.unita, k.id === 'sale' ? 2 : 1)}</td>` : ''}<td>${ar == null ? '' : `<span class="ar"><i style="width:${Math.min(100, ar)}%"></i></span>${ar}%`}</td></tr>`;
   }).join('');
   return `<div class="scroll"><table class="nutri"><thead><tr><th scope="col">Valori medi</th><th scope="col">Per 100 ${per}</th>${q ? `<th scope="col">Porzione da ${numero(q)} ${per}</th>` : ''}<th scope="col">% al giorno*</th></tr></thead><tbody>${righe}</tbody></table></div>
   ${n.pronto ? '<p class="nota">I valori si riferiscono al prodotto già preparato secondo le istruzioni.</p>' : ''}<p class="nota">*Quota coperta da 100 ${per}, rispetto alle assunzioni di riferimento di un adulto medio (2000 kcal). Il tuo fabbisogno può essere diverso. Gli zuccheri comprendono quelli naturali: per quelli aggiunti guarda le voci in viola. Questi valori non contano nel voto.</p>
@@ -355,7 +355,7 @@ ${g.codice ? `<ol class="codice" aria-label="Esempio di codice: ${g.codice.map((
 ${g.righe.some((x) => x[2] === 'Decreto italiano') ? `<p class="nota">${esc(NOTA_DECRETI)}</p>` : ''}${cita(g.fonti)}
 ${(g.blocchi || []).map(blocco).join('')}
 ${g.marchi ? `<details><summary>Cosa vogliono dire le certificazioni (${g.marchi.length})</summary><dl class="guida">${g.marchi.map((id) => CERTIFICAZIONI.find((c) => c.id === id)).map((c) => `<div><dt>${esc(c.nome)}<br><span class="obbligo ${c.tipo === 'certificazione' ? 'si' : 'no'}">${c.tipo === 'certificazione' ? 'Con controlli' : 'Dichiarazione'}</span></dt><dd>${esc(c.significa)} <b>Cosa non garantisce.</b> ${esc(c.limiti)}${cita([c.fonte])}</dd></div>`).join('')}</dl></details>` : ''}</div>`).join('')}`;
-document.querySelector('.salti').addEventListener('click', (e) => {
+document.querySelector('#v-tracciabilita .salti').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const t = $(`g-${b.dataset.g}`); t.scrollIntoView(); t.tabIndex = -1; t.focus({ preventScroll: true });
 });
