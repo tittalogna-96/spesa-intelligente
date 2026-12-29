@@ -19,6 +19,7 @@ for (const f of await readdir(new URL('foto/', R))) {
   else if (!/^(\.|LEGGIMI)/.test(f)) console.warn(`foto/${f}: nome non valido, usa il codice a barre (es. 8076809573252.jpg)`);
 }
 
+const uova = JSON.parse(await readFile(new URL('dati/uova.json', R), 'utf8'));
 const prodotti = (await readFile(new URL('dati/prodotti.jsonl', R), 'utf8')).split('\n').filter(Boolean).map((r) => JSON.parse(r))
   .map((p) => (p.negozi ? { ...p, supermercati: trovaSupermercati(p.negozi, p.marca.split(',')) } : p))
   .filter((p) => p.supermercati.length && !nonAlimento(p));
@@ -29,10 +30,11 @@ const PREFISSO = 'https://images.openfoodfacts.org/images/products/';
 const indice = [];
 for (const p of prodotti) {
   if (proprie.has(p.codice)) p.immagine = proprie.get(p.codice);
+  if (uova[p.codice]) p.codiceUovo = String(uova[p.codice]);
   const v = valuta(p);
   indice.push([p.codice, p.nome, p.marca, p.supermercati, v.categoria.id, v.totale, v.ambiente.punti, v.animali.punti,
     v.segnalati.map((s) => s.id), v.certificazioni.map((c) => c.id), p.immagine.startsWith(PREFISSO) ? p.immagine.slice(PREFISSO.length) : proprie.get(p.codice) || '',
-    v.voci.length ? v.additivi : null]);
+    v.voci.length ? v.additivi : null, v.vegetale ? 1 : 0, v.animali.ignoto ? 1 : 0]);
   const k = p.codice.slice(-CIFRE);
   (gruppi.get(k) || gruppi.set(k, []).get(k)).push(p);
 }

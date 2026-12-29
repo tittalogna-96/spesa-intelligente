@@ -33,12 +33,21 @@ Quasi tutti i prodotti hanno già la foto di Open Food Facts. Per aggiungerne un
 
 Il sito si ripubblica da solo e riduce le foto troppo grandi. Usa foto scattate da te o di cui hai i diritti.
 
+## Aggiungere il codice di un uovo
+
+Quando il metodo di allevamento non risulta, chi guarda la scheda può scrivere il codice del guscio, ma vale solo nel suo browser. Per salvarlo per tutti, aggiungi codice a barre e codice dell'uovo in `dati/uova.json`:
+
+```json
+{ "8001120713971": "2IT001TO036" }
+```
+
 ## Dove si modifica cosa
 
 | Cosa | File |
 | --- | --- |
 | Ingredienti in rosso, livelli e fonti | `src/regole/segnalati.js` |
 | Spiegazioni degli ingredienti | `src/regole/glossario.js` |
+| Allevamento, punti tolti e codice uova | `src/regole/allevamento.js` |
 | Certificazioni | `src/regole/certificazioni.js` |
 | Pesi e regole del voto | `src/regole/punteggio.js` |
 | Supermercati e marchi privati | `src/regole/supermercati.js` |

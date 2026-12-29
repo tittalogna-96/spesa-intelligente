@@ -2,7 +2,8 @@ import { SUPERMERCATI } from './regole/supermercati.js';
 import { GENERI } from './regole/categorie.js';
 import { CERTIFICAZIONI } from './regole/certificazioni.js';
 import { SEGNALATI, LIVELLI, CARNE_LAVORATA, CARNE_ROSSA, ALCOL } from './regole/segnalati.js';
-import { valuta, classe, GIUDIZI, PESI } from './regole/punteggio.js';
+import { METODI_UOVA, PENALITA, FONTI_UOVA, leggiCodiceUovo } from './regole/allevamento.js';
+import { valuta, classe, GIUDIZI, PESI, ADDITIVI } from './regole/punteggio.js';
 import { CAMPI, normalizza } from './regole/normalizza.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,8 +20,8 @@ let prodotti = []; let cifre = 2;
 let catena = ''; let mostrati = PASSO; let trovati = [];
 const pronto = fetch('dati/indice.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
   cifre = d.cifre;
-  prodotti = d.prodotti.map(([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi]) => (
-    { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) }));
+  prodotti = d.prodotti.map(([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto]) => (
+    { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, vegetale, ignoto, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) }));
   if (d.aggiornato) $('data').textContent = `Ultima modifica nei dati: ${new Date(d.aggiornato * 1000).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
 });
 
@@ -51,14 +52,14 @@ function preparaFiltri() {
 }
 
 function tessera(p) {
-  return `<li><a href="#p-${esc(p.codice)}"><span class="foto">${immagine(p.foto, p.genere)}</span><span class="cartellino"><b>${esc(p.nome)}</b><span>${esc(p.marca || 'Marca non indicata')}</span>${voto(p.voto)}${p.rossi.length ? `<em class="r">${p.rossi.length === 1 ? '1 voce in rosso' : `${p.rossi.length} voci in rosso`}</em>` : ''}${p.additivi ? `<em class="g">${p.additivi === 1 ? '1 additivo' : `${p.additivi} additivi`}</em>` : ''}${p.cert.length ? `<em class="m">${p.cert.slice(0, 2).map((c) => esc(nomeCert[c])).join(', ')}${p.cert.length > 2 ? ` e altre ${p.cert.length - 2}` : ''}</em>` : ''}</span></a></li>`;
+  return `<li><a href="#p-${esc(p.codice)}"><span class="foto">${immagine(p.foto, p.genere)}</span><span class="cartellino"><b>${esc(p.nome)}</b><span>${esc(p.marca || 'Marca non indicata')}</span>${voto(p.voto)}${p.rossi.length ? `<em class="r">${p.rossi.length === 1 ? '1 voce in rosso' : `${p.rossi.length} voci in rosso`}</em>` : ''}${p.additivi ? `<em class="g">${p.additivi === 1 ? '1 additivo' : `${p.additivi} additivi`}</em>` : ''}${p.cert.length ? `<em class="m">${p.cert.slice(0, 2).map((c) => esc(nomeCert[c])).join(', ')}${p.cert.length > 2 ? ` e altre ${p.cert.length - 2}` : ''}</em>` : ''}${p.ignoto ? '<em class="m">Allevamento non dichiarato</em>' : ''}</span></a></li>`;
 }
 
 function filtra() {
   const q = piatto($('q').value.trim()).split(/\s+/).filter(Boolean);
   const genere = $('f-genere').value; const cert = $('f-cert').value;
   trovati = prodotti.filter((p) => (!catena || p.catene.includes(catena)) && (!genere || p.genere === genere) && (!cert || p.cert.includes(cert))
-    && (!$('f-rosso').checked || (!p.rossi.length && p.additivi != null)) && (!$('f-add').checked || (p.additivi === 0 && !p.rossi.some((r) => ADDITIVI_ROSSI.has(r)))) && (!$('f-veg').checked || p.animali === 100) && q.every((x) => p.testo.includes(x)));
+    && (!$('f-rosso').checked || (!p.rossi.length && p.additivi != null)) && (!$('f-add').checked || (p.additivi === 0 && !p.rossi.some((r) => ADDITIVI_ROSSI.has(r)))) && (!$('f-veg').checked || p.vegetale) && q.every((x) => p.testo.includes(x)));
   const per = { voto: (p) => -(p.voto ?? -1), peggiore: (p) => p.voto ?? 999, ambiente: (p) => -(p.ambiente ?? -1), animali: (p) => -(p.animali ?? -1) }[$('f-ordine').value];
   trovati.sort(per ? (a, b) => per(a) - per(b) : (a, b) => a.nome.localeCompare(b.nome, 'it'));
   mostrati = PASSO;
@@ -113,6 +114,31 @@ async function scheda(codice) {
   try { p = await carica(codice); } catch { /* rete assente: messaggio sotto */ }
   if (mia !== richiesta) return;
   if (!p) { el.innerHTML = `<div class="banda"><a class="indietro" href="#prodotti">Torna ai prodotti</a><h1>Prodotto non trovato</h1><p>Il codice ${esc(codice)} non è nel catalogo e non è stato possibile leggerlo da Open Food Facts. Se hai il prodotto in mano puoi <a href="https://it.openfoodfacts.org/prodotto/${esc(codice)}">aggiungerlo tu</a>: comparirà qui al prossimo aggiornamento.</p></div>`; return; }
+  p.codiceUovo ||= ricorda(codice);
+  disegna(el, p);
+}
+
+/* Il codice letto sul guscio resta solo in questo browser */
+const chiave = (c) => `uovo-${c}`;
+function ricorda(c, valore) {
+  try {
+    if (valore === undefined) return localStorage.getItem(chiave(c)) || '';
+    if (valore) localStorage.setItem(chiave(c), valore); else localStorage.removeItem(chiave(c));
+  } catch { /* memoria del browser non disponibile */ }
+  return '';
+}
+
+const ERRORE_UOVO = 'Codice non riconosciuto. Comincia con una cifra da 0 a 3, per esempio 2IT001TO036.';
+const dettagli = (c) => `<b>${c.cifra}, ${c.nome.toLowerCase()}.</b> ${c.spiega}${c.paese ? ` Paese ${esc(c.paese)}${c.comune ? `, comune con codice ISTAT ${esc(c.comune)}, provincia ${esc(c.provincia)}` : ''}${c.azienda ? `, allevamento ${esc(c.azienda)}` : ''}.` : ''}`;
+/** Modulo per il codice dell'uovo. `noto` è il metodo già ricavato dai dati del prodotto. */
+function lettore(testo = '', noto = null, id = 'codice-uovo') {
+  const c = leggiCodiceUovo(testo);
+  const scala = Object.entries(METODI_UOVA).map(([n, m]) => `<li${n === (c?.cifra ?? noto) ? ' aria-current="true"' : ''}><strong>${n}</strong><span><b>${m.nome}</b><br>${m.spiega}</span></li>`).join('');
+  const esito = c ? dettagli(c) : noto != null ? `Dai dati del prodotto risulta il codice ${noto}. Se sul guscio leggi altro, scrivilo qui.` : 'Il metodo di allevamento di queste uova non risulta. Scrivi il codice che leggi sul guscio e il voto si aggiorna.';
+  return `<form class="uovo"><label for="${id}">Codice stampato sull’uovo</label><div><input id="${id}" type="search" autocomplete="off" autocapitalize="characters" placeholder="2IT001TO036" value="${esc(testo)}"><button>Leggi il codice</button></div><p class="esito" aria-live="polite">${esito}</p>${c ? '<p class="nota">Vale solo in questo browser.</p>' : ''}</form><ol class="metodi">${scala}</ol>`;
+}
+
+function disegna(el, p) {
   const v = valuta(p);
   document.title = `${p.nome} | Spesa intelligente`;
   const alimento = v.segnalati.filter((s) => [CARNE_LAVORATA, CARNE_ROSSA, ALCOL].includes(s));
@@ -123,13 +149,22 @@ async function scheda(codice) {
     <div class="capo"><div class="foto">${immagine(p.immagine, v.categoria.id)}</div>
     <div><h1>${esc(p.nome)}</h1><p>${esc([p.marca, p.quantita, nomeGenere[v.categoria.id]].filter(Boolean).join(', '))}</p>
     <p>${p.supermercati.length ? `<b>Segnalato da:</b> ${p.supermercati.map((s) => esc(nomeCatena[s])).join(', ')}` : 'Supermercato non indicato'}</p>${p.immagine ? '' : `<p><a href="https://it.openfoodfacts.org/prodotto/${esc(p.codice)}">Manca la foto: aggiungila su Open Food Facts</a></p>`}</div>${voto(v.totale)}</div></div>
-  <div class="banda"><div class="assi">${asse('Ambiente', v.ambiente, v.ambiente.stima && v.ambiente.punti != null ? '<p class="nota">È una stima: mancano i dati per il calcolo preciso.</p>' : '')}${asse('Animali', v.animali)}${asse('Ingredienti', v.ingredienti)}</div></div>
+  <div class="banda"><div class="assi">${asse('Ambiente', v.ambiente, v.ambiente.stima && v.ambiente.punti != null ? '<p class="nota">È una stima: mancano i dati per il calcolo preciso.</p>' : '')}${asse('Animali', v.animali, v.animali.ignoto ? '<p class="nota">Manca un’informazione, quindi il voto reale potrebbe essere più basso.</p>' : '')}${asse('Ingredienti', v.ingredienti)}</div></div>
   <div class="banda piano"><div class="due"><div><h2>Pro</h2><ul>${v.pro.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessun punto di forza rilevato</li>'}</ul></div><div class="contro"><h2>Contro</h2><ul>${v.contro.map((t) => `<li${v.segnalati.some((s) => t.startsWith(`${s.nome}:`)) ? ' class="r"' : /in giallo$/.test(t) ? ' class="g"' : ''}>${esc(t)}</li>`).join('') || '<li>Nessun punto debole rilevato</li>'}</ul></div></div></div>
+  ${v.categoria.id === 'uova' ? `<div class="banda"><h2>Codice sul guscio</h2>${lettore(p.codiceUovo, v.animali.allevamento?.codice)}</div>` : ''}
   <div class="banda"><h2>Ingredienti spiegati</h2>${p.lingua && p.lingua !== 'it' ? '<p class="nota">La lista non è disponibile in italiano, quindi alcune spiegazioni mancano e qualche segnalazione può sfuggire.</p>' : ''}
-    ${v.segnalati.length ? '<p>Il <b class="rosso">rosso</b> indica quanto è solida la prova di un legame con il cancro, non quanto rischi con una porzione. <a href="#ingredienti">Cosa significano i livelli</a></p>' : ''}${v.additivi ? '<p>Il <b class="evid">giallo</b> indica un additivo autorizzato: è lì per farti sapere che c’è, non perché sia sospetto.</p>' : ''}
+    ${v.segnalati.length ? '<p>Il <b class="rosso">rosso</b> indica quanto è solida la prova di un legame con il cancro, non quanto rischi con una porzione. <a href="#ingredienti">Cosa significano i livelli</a></p>' : ''}${v.additivi ? '<p>Il <b class="evid">giallo</b> indica un additivo autorizzato: non è sospetto, ma toglie qualche punto agli ingredienti.</p>' : ''}
     <dl class="ingr">${alimento.map((s) => segnalata(s)).join('')}${righe}</dl>${v.voci.length ? '' : '<p>Nessuno ha ancora trascritto la lista degli ingredienti di questo prodotto.</p>'}</div>
   <div class="banda piano"><h2>Certificazioni e diciture</h2>${v.certificazioni.map(certificazione).join('') || '<p>Non risultano certificazioni per questo prodotto.</p>'}</div>
   <div class="banda"><p>Hai notato un errore? <a href="https://it.openfoodfacts.org/prodotto/${esc(p.codice)}">Correggi la scheda su Open Food Facts</a>. Codice a barre ${esc(p.codice)}.</p></div>`;
+  el.querySelector('.uovo')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const testo = el.querySelector('#codice-uovo').value.trim();
+    if (testo && !leggiCodiceUovo(testo)) { el.querySelector('.esito').textContent = ERRORE_UOVO; return; }
+    ricorda(p.codice, testo);
+    disegna(el, { ...p, codiceUovo: testo });
+    el.querySelector('#codice-uovo').focus();
+  });
 }
 
 /* ---------- pagine fisse ---------- */
@@ -137,19 +172,28 @@ $('v-ingredienti').innerHTML = `<div class="banda apertura"><h1>Ingredienti in r
 <div class="banda"><h2>Quanto è solida la prova</h2><dl class="ingr">${Object.values(LIVELLI).map((l) => `<div><dt><span class="livello">${l.breve}</span><br>${l.nome}</dt><dd>${l.spiega}</dd></div>`).join('')}</dl>
 <p class="nota">La IARC valuta se una sostanza può causare il cancro, non quanto è probabile che accada alle dosi normali. Tutti gli additivi in vendita, salvo il biossido di titanio ormai vietato, sono ammessi nell’Unione europea entro limiti di legge.</p></div>
 <div class="banda piano"><h2>Cosa segnaliamo</h2><dl class="ingr">${[CARNE_LAVORATA, ALCOL, CARNE_ROSSA, ...SEGNALATI].map((s) => segnalata(s)).join('')}</dl></div>
-<div class="banda"><h2>Perché non tutti gli emulsionanti</h2><p>Gli emulsionanti sono una famiglia molto varia. Nello studio francese del 2024 le associazioni più robuste riguardavano i mono- e digliceridi e le carragenine. Lecitine e altri emulsionanti sono in giallo, perché oggi non c’è una prova sufficiente per metterli in rosso.</p><h2>Cosa vuol dire il giallo</h2><dl class="ingr"><div class="giallo"><dt>Lecitina di soia<br><span class="livello">Additivo</span></dt><dd>Esempio. In giallo c’è ogni additivo che riconosciamo: emulsionanti, conservanti, coloranti, addensanti, dolcificanti, correttori di acidità e così via. Alcuni sono di sintesi, altri di origine naturale, come la vitamina C o la pectina. Sono tutti autorizzati, e il giallo non toglie punti al voto.</dd></div></dl></div>`;
+<div class="banda"><h2>Perché non tutti gli emulsionanti</h2><p>Gli emulsionanti sono una famiglia molto varia. Nello studio francese del 2024 le associazioni più robuste riguardavano i mono- e digliceridi e le carragenine. Lecitine e altri emulsionanti sono in giallo, perché oggi non c’è una prova sufficiente per metterli in rosso.</p><h2>Cosa vuol dire il giallo</h2><dl class="ingr"><div class="giallo"><dt>Lecitina di soia<br><span class="livello">Additivo</span></dt><dd>Esempio. In giallo c’è ogni additivo che riconosciamo: emulsionanti, conservanti, coloranti, addensanti, dolcificanti, correttori di acidità e così via. Alcuni sono di sintesi, altri di origine naturale, come la vitamina C o la pectina. Sono tutti autorizzati. Ognuno toglie ${ADDITIVI.ognuno} punti agli ingredienti, fino a ${ADDITIVI.massimo}.</dd></div></dl></div>`;
 $('v-certificazioni').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono dire i marchi</h1><p class="intro">Il cerchio continuo è una certificazione con controlli. Il cerchio tratteggiato è una dichiarazione del produttore.</p></div><div class="banda">${CERTIFICAZIONI.map(certificazione).join('')}</div>`;
+$('v-uova').innerHTML = `<div class="banda apertura"><h1>Leggi il codice dell’uovo</h1><p class="intro">La prima cifra stampata sul guscio dice come vive la gallina. Le uova fresche in vendita devono averla.</p></div><div class="banda"><div id="lettore-uova">${lettore('', null, 'codice-libero')}</div><p class="fonti">Fonte: ${FONTI_UOVA.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join(', ')}</p></div>`;
+$('v-uova').querySelector('.esito').textContent = 'Scrivi il codice completo oppure solo la prima cifra.';
+$('lettore-uova').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const testo = e.target.querySelector('input').value.trim();
+  if (!leggiCodiceUovo(testo)) { e.target.querySelector('.esito').textContent = ERRORE_UOVO; return; }
+  $('lettore-uova').innerHTML = lettore(testo, null, 'codice-libero');
+  $('lettore-uova').querySelector('.nota').remove();
+});
 const perc = (n) => `${Math.round(n * 100)}%`;
 $('v-metodo').innerHTML = `<div class="banda apertura"><h1>Come nasce il voto</h1><p class="intro">Ambiente ${perc(PESI.ambiente)}, animali ${perc(PESI.animali)}, ingredienti ${perc(PESI.ingredienti)}. Ogni scheda mostra i punti uno per uno.</p></div>
 <div class="banda testo"><div class="scala">${[['A', '75–100'], ['B', '60–74'], ['C', '45–59'], ['D', '30–44'], ['E', '0–29']].map(([c, r]) => `<div class="c-${c}"><strong>${r}</strong>${GIUDIZI[c]}</div>`).join('')}</div>
 <h2>Ambiente</h2><p>Usiamo il punteggio ambientale di Open Food Facts, che considera produzione, trasporto, imballaggio e marchi. Quando manca, partiamo da un valore medio del genere, scelto da noi, e aggiungiamo i punti delle certificazioni. In quel caso la scheda dice che è una stima.</p>
-<h2>Animali</h2><p>Chi non contiene ingredienti animali riceve 100. Altrimenti si parte da un valore basso per ogni specie e lo si alza solo se l’etichetta dice come vivono gli animali. Carne e pesce non superano 65 e latte, uova e miele non superano 85.</p>
-<h2>Ingredienti</h2><p>Si parte da 100 e si tolgono punti per ogni voce in rosso, in base alla forza della prova, e per gli alimenti ultra-processati.</p>
-<div class="scroll"><table><tr><th>Motivo</th><th>Punti tolti</th></tr>${Object.values(LIVELLI).map((l) => `<tr><td>${l.breve}, ${l.nome.toLowerCase()}</td><td>${l.peso}</td></tr>`).join('')}<tr><td>Ultra-processato (NOVA 4)</td><td>15</td></tr></table></div>
+<h2>Animali</h2><p>Si parte sempre da 100, anche per carne, latte e uova. I punti si tolgono solo per come sono allevati gli animali. Se sono un ingrediente minore, le penalità si dimezzano.</p><div class="scroll"><table><tr><th>Motivo</th><th>Punti tolti</th></tr><tr><td>Animali in gabbia</td><td>${PENALITA.gabbia}</td></tr><tr><td>Animali al chiuso, senza gabbie</td><td>${PENALITA.chiuso}</td></tr><tr><td>Mangime non biologico</td><td>${PENALITA.mangime}</td></tr></table></div><p>Il mangime si considera non biologico quando manca il marchio biologico. Se l’etichetta non dice dove vivono gli animali non togliamo punti, ma lo scriviamo: in quel caso il voto può essere più alto del reale. Pesce pescato e miele non hanno penalità.</p>
+<h2>Ingredienti</h2><p>Si parte da 100 e si tolgono punti per ogni voce in rosso, in base alla forza della prova, per gli additivi in giallo e per gli alimenti ultra-processati.</p>
+<div class="scroll"><table><tr><th>Motivo</th><th>Punti tolti</th></tr>${Object.values(LIVELLI).map((l) => `<tr><td>${l.breve}, ${l.nome.toLowerCase()}</td><td>${l.peso}</td></tr>`).join('')}<tr><td>Ogni additivo in giallo (massimo ${ADDITIVI.massimo})</td><td>${ADDITIVI.ognuno}</td></tr><tr><td>Ultra-processato (NOVA 4)</td><td>15</td></tr></table></div>
 <h2>Quello che il voto non sa</h2><ul><li>I dati arrivano da volontari: una scheda può essere vecchia o incompleta.</li><li>Il supermercato è quello segnalato dagli utenti, quindi il prodotto può non esserci nel tuo punto vendita.</li><li>Se mancano i dati su ambiente o animali non diamo un voto.</li><li>I pesi sono una scelta nostra, non uno standard ufficiale. Il voto non misura le qualità nutrizionali.</li></ul></div>`;
 
 /* ---------- navigazione ---------- */
-const VISTE = ['prodotti', 'ingredienti', 'certificazioni', 'metodo'];
+const VISTE = ['uova', 'prodotti', 'ingredienti', 'certificazioni', 'metodo'];
 let prima = true; let scorrimento = 0;
 async function vai() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'prodotti';

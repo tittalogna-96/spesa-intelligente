@@ -1,24 +1,25 @@
-// Calcolo del punteggio. Tutti i numeri modificabili stanno in PESI, SPECIE e
-// nei campi `ambiente`/`animali` delle certificazioni.
+// Calcolo del punteggio. I numeri modificabili stanno in PESI, ADDITIVI,
+// PENALITA (allevamento.js) e nel campo `ambiente` delle certificazioni.
 import { analizzaIngredienti } from './ingredienti.js';
 import { trovaCertificazioni } from './certificazioni.js';
+import { trovaAllevamento, PENALITA, METODI_UOVA } from './allevamento.js';
 import { trovaCategoria, senzaLingua } from './categorie.js';
 import { LIVELLI, CARNE_LAVORATA, CARNE_ROSSA, ALCOL } from './segnalati.js';
 
 export const PESI = { ambiente: 0.4, animali: 0.4, ingredienti: 0.2 };
+// Punti tolti sull'asse ingredienti per gli additivi in giallo
+export const ADDITIVI = { ognuno: 5, massimo: 25 };
 
-// base: punti di partenza quando l'etichetta non dice come vive l'animale.
-// tetto: massimo raggiungibile anche con tutte le certificazioni.
 const SPECIE = [
-  { id: 'maiale', nome: 'maiale', base: 15, tetto: 65, testo: /sui[nl]|maiale|pancetta|prosciutto|speck|guanciale|salsicci|mortadella|salame|strutto|\blardo|cotenn/i, tag: /(pork|ham|prosciutt|salami|mortadella|pancetta|speck|sausage)/ },
-  { id: 'pollame', nome: 'pollame', base: 15, tetto: 65, testo: /pollo|tacchin|pollame|avicol|anatra/i, tag: /(chicken(?!-egg)|poultr|turkey)/ },
-  { id: 'bovino', nome: 'bovino', base: 25, tetto: 65, testo: /bovin|manzo|vitell|scottona|bresaola/i, tag: /(beef|veal|bresaola)/ },
-  { id: 'altra-carne', nome: 'altra carne', base: 22, tetto: 65, testo: /agnell|cavall|equin|conigli|\bcarn[ei]\b|gelatina(?! vegetale)(?! di frutta)/i, tag: /(^meats$|lamb|rabbit|horse)/ },
-  { id: 'pesce', nome: 'pesce', base: 30, tetto: 65, testo: /tonn[oi]|salmon|acciug|\balici|merluzz|sgombr|sardin|\bpesce|nasello|platessa|\btrota|\borata|branzino|pangasio|surimi/i, tag: /(^fishes|tuna|salmon|anchov|sardine|mackerel|^seafood$)/ },
-  { id: 'molluschi', nome: 'crostacei o molluschi', base: 35, tetto: 65, testo: /gamber|calamar|cozz[ae]|vongol|seppi[ae]|\bpolpo\b|totan|crostace|mollusch/i, tag: /(shrimp|mollusc|crustacean|squid|mussel)/ },
-  { id: 'uova', nome: 'uova', base: 30, tetto: 85, testo: /\buov[oa]\b|albume|tuorl[oi]|ovoprodott/i, tag: /(chicken-eggs|^eggs$)/ },
-  { id: 'latte', nome: 'latte', base: 38, tetto: 85, testo: /siero (di|del) latte|latticell|casein|\blatte\b|\bpanna\b|\bburro\b|yogurt|formagg|mozzarella|ricotta|mascarpone|parmigiano|grana padano|pecorino|gorgonzola|provol|emmental|cagliata|lattosio/i, tag: /(^dairies$|^cheeses|^milks$|yogurts$|^butters$)/ },
-  { id: 'miele', nome: 'miele', base: 60, tetto: 85, testo: /\bmiele\b|pappa reale/i, tag: /^honeys$/ },
+  { id: 'maiale', nome: 'maiale', testo: /sui[nl]|maiale|pancetta|prosciutto|speck|guanciale|salsicci|mortadella|salame|strutto|\blardo|cotenn/i, tag: /(pork|ham|prosciutt|salami|mortadella|pancetta|speck|sausage)/ },
+  { id: 'pollame', nome: 'pollame', testo: /pollo|tacchin|pollame|avicol|anatra/i, tag: /(chicken(?!-egg)|poultr|turkey)/ },
+  { id: 'bovino', nome: 'bovino', testo: /bovin|manzo|vitell|scottona|bresaola/i, tag: /(beef|veal|bresaola)/ },
+  { id: 'altra-carne', nome: 'altra carne', testo: /agnell|cavall|equin|conigli|\bcarn[ei]\b|gelatina(?! vegetale)(?! di frutta)/i, tag: /(^meats$|lamb|rabbit|horse)/ },
+  { id: 'pesce', nome: 'pesce', testo: /tonn[oi]|salmon|acciug|\balici|merluzz|sgombr|sardin|\bpesce|nasello|platessa|\btrota|\borata|branzino|pangasio|surimi/i, tag: /(^fishes|tuna|salmon|anchov|sardine|mackerel|^seafood$)/ },
+  { id: 'molluschi', nome: 'crostacei o molluschi', testo: /gamber|calamar|cozz[ae]|vongol|seppi[ae]|\bpolpo\b|totan|crostace|mollusch/i, tag: /(shrimp|mollusc|crustacean|squid|mussel)/ },
+  { id: 'uova', nome: 'uova', testo: /\buov[oa]\b|albume|tuorl[oi]|ovoprodott/i, tag: /(chicken-eggs|^eggs$)/ },
+  { id: 'latte', nome: 'latte', testo: /siero (di|del) latte|latticell|casein|\blatte\b|\bpanna\b|\bburro\b|yogurt|formagg|mozzarella|ricotta|mascarpone|parmigiano|grana padano|pecorino|gorgonzola|provol|emmental|cagliata|lattosio/i, tag: /(^dairies$|^cheeses|^milks$|yogurts$|^butters$)/ },
+  { id: 'miele', nome: 'miele', testo: /\bmiele\b|pappa reale/i, tag: /^honeys$/ },
 ];
 const FINTI = /\b(latte|crema|yogurt|bevanda|burro|panna) (vegetale )?(di|a base di) ?(cocco|soia|mandorl\w*|avena|riso|cacao|karit[eé]|arachidi|nocciol\w*)|burro cacao|fagiol\w* (di spagna|burro)|noce di burro|acido lattico|fermenti lattici|senza (lattosio|latte|uova|glutine|burro)|(ad alto contenuto di|delattosat\w*)|privo di lattosio/gi;
 const PRINCIPALE = new Set(['salumi', 'carne', 'pesce', 'uova', 'formaggi', 'latticini']);
@@ -59,29 +60,25 @@ function valutaAnimali(p, voci, cat, cert) {
     return { punti: null, specie: [], motivi: [['?', 'Ingredienti non disponibili']] };
   }
 
-  const peggiore = trovate.reduce((a, b) => (b.base < a.base ? b : a));
-  let punti = peggiore.base;
-  motivi.push([null, `Contiene ${trovate.map((s) => s.nome).join(', ')}: si parte da ${punti}`]);
+  // Contenere ingredienti animali non toglie punti: conta come sono allevati.
+  const specie = trovate.map((s) => s.id);
+  const a = trovaAllevamento(p, specie, cert.some((c) => ['bio', 'demeter'].includes(c.id)));
   const primo = testi.findIndex((t) => trovate.some((s) => s.testo.test(t)));
-  let tetto = peggiore.tetto;
-  if (voci.length && !principale && primo > 2) { punti += 15; motivi.push(['+', 'Ingrediente animale presente in quantità minore (+15)']); }
-
-  const testoUova = `${p.nome} ${p.ingredienti} ${(p.etichette || []).join(' ')}`;
-  let info = false;
-  if (trovate.some((s) => s.id === 'uova') && /gabbi/i.test(testoUova) && !/senza gabbi|no gabbi/i.test(testoUova)) {
-    punti -= 25; info = true; motivi.push(['-', 'Uova da galline in gabbia (−25)']);
-  }
-  const conPunti = cert.filter((c) => c.animali).sort((a, b) => b.animali - a.animali);
-  conPunti.forEach((c, i) => {
-    // la prima certificazione vale per intero, le altre metà: spesso si sovrappongono
-    const v = i ? Math.round(c.animali / 2) : c.animali;
-    punti += v; info = true; motivi.push(['+', `${c.nome} (+${v})`]);
-  });
-  const testo = testi.join(' ');
-  if (!cert.some((c) => ['aperto', 'bio'].includes(c.id)) && /all.aperto/i.test(testo)) { punti += 18; info = true; motivi.push(['+', 'Etichetta: allevamento all’aperto (+18)']); }
-  else if (!cert.some((c) => ['terra', 'aperto', 'bio'].includes(c.id)) && /uov\w* .*a terra|allevate a terra/i.test(testo)) { punti += 8; info = true; motivi.push(['+', 'Uova da galline allevate a terra (+8)']); }
-  if (!info) motivi.push(['-', 'Non risultano informazioni su come vivono gli animali']);
-  return { punti: limita(punti, 0, tetto), specie: trovate.map((s) => s.id), motivi };
+  const minore = voci.length > 0 && !principale && primo > 2;
+  const togli = (n) => (minore ? Math.round(n / 2) : n);
+  let punti = 100;
+  motivi.push([null, `Contiene ${trovate.map((s) => s.nome).join(', ')}: si parte da 100`]);
+  if (a.codice != null) motivi.push([null, `Uova con codice ${a.codice}: ${METODI_UOVA[a.codice].nome.toLowerCase()}`]);
+  if (a.luogo === 'gabbia') { const n = togli(PENALITA.gabbia); punti -= n; motivi.push(['-', `Animali in gabbia (−${n})`]); }
+  if (a.luogo === 'chiuso') { const n = togli(PENALITA.chiuso); punti -= n; motivi.push(['-', `Animali allevati al chiuso (−${n})`]); }
+  if (a.luogo === 'aperto') motivi.push(['+', 'Animali con accesso all’aperto']);
+  if (a.luogo === 'mare') motivi.push(['+', 'Pescato, non allevato']);
+  if (a.mangime && !a.bio) { const n = togli(PENALITA.mangime); punti -= n; motivi.push(['-', `Nessun marchio biologico: mangime non biologico (−${n})`]); }
+  if (a.mangime && a.bio) motivi.push(['+', 'Mangime biologico']);
+  if (minore && punti < 100) motivi.push([null, 'Penalità dimezzate: ingrediente animale in quantità minore']);
+  const ignoto = !a.luogo;
+  if (ignoto) motivi.push(['?', a.pesce ? 'Non è indicato se è pescato o allevato: nessun punto tolto' : 'Non è indicato se gli animali vivono al chiuso o all’aperto: nessun punto tolto']);
+  return { punti: limita(punti), specie, motivi, ignoto, allevamento: a };
 }
 
 function valutaAmbiente(p, cat, cert, palma) {
@@ -122,6 +119,7 @@ export function valuta(p) {
   if (voci.length || alimento.length) {
     let punti = 100; const motivi = [];
     for (const s of segnalati) { const v = LIVELLI[s.livello].peso; punti -= v; motivi.push(['-', `${s.nome}, ${LIVELLI[s.livello].breve} (−${v})`]); }
+    if (gialli) { const v = Math.min(ADDITIVI.massimo, gialli * ADDITIVI.ognuno); punti -= v; motivi.push(['-', `${gialli === 1 ? '1 additivo' : `${gialli} additivi`} in giallo (−${v})`]); }
     if (p.nova === 4) { punti -= 15; motivi.push(['-', 'Alimento ultra-processato, NOVA 4 (−15)']); }
     if (!motivi.length) motivi.push(['+', 'Nessun ingrediente segnalato']);
     ingredienti = { punti: limita(punti), motivi };
@@ -135,15 +133,20 @@ export function valuta(p) {
   }
 
   const pro = []; const contro = [];
-  if (animali.punti === 100) pro.push('Senza ingredienti animali');
+  const vegetale = animali.punti != null && !animali.specie.length;
+  if (vegetale) pro.push('Senza ingredienti animali');
+  const luogo = animali.allevamento?.luogo;
+  if (luogo === 'aperto') pro.push(animali.allevamento.codice != null ? `Uova ${METODI_UOVA[animali.allevamento.codice].nome.toLowerCase()} (codice ${animali.allevamento.codice})` : 'Animali con accesso all’aperto');
+  if (luogo === 'mare') pro.push('Pescato, non allevato');
   for (const c of certificazioni) if (c.tipo === 'certificazione' && c.id !== 'fsc') pro.push(`Certificato ${c.nome}`);
-  for (const c of certificazioni) if (c.tipo === 'dichiarazione' && c.animali) pro.push(`${c.nome}, secondo l’etichetta`);
+  for (const c of certificazioni) if (c.tipo === 'dichiarazione' && c.temi.includes('animali') && !['vegan', 'vegetariano', 'aperto', 'terra'].includes(c.id)) pro.push(`${c.nome}, secondo l’etichetta`);
   if (!ambiente.stima && ambiente.punti >= 70) pro.push('Impatto ambientale basso');
   if (voci.length && !segnalati.length) pro.push('Nessun ingrediente segnalato in rosso');
   if (voci.length && !segnalati.length && !gialli) pro.push('Nessun additivo riconosciuto');
   if (p.nova === 1) pro.push('Alimento non lavorato o quasi');
-  if (animali.specie.length && !animali.motivi.some(([s, t]) => s === '+' && !/minore/.test(t))) contro.push('Nessuna informazione su come vivono gli animali');
-  if (animali.motivi.some(([, t]) => /in gabbia/.test(t))) contro.push('Uova da galline in gabbia');
+  if (luogo === 'gabbia') contro.push('Animali allevati in gabbia');
+  if (luogo === 'chiuso') contro.push('Animali allevati al chiuso');
+  if (animali.ignoto) contro.push(animali.allevamento.pesce ? 'Non è indicato se è pescato o allevato' : 'Allevamento non dichiarato');
   if (!ambiente.stima && ambiente.punti < 40) contro.push('Impatto ambientale alto');
   if (ambiente.stima && ambiente.punti != null && ambiente.punti < 40) contro.push('Genere di prodotto con impatto ambientale alto');
   for (const s of segnalati) contro.push(`${s.nome}: ${LIVELLI[s.livello].nome.toLowerCase()}`);
@@ -152,5 +155,5 @@ export function valuta(p) {
   if (p.nova === 4) contro.push('Ultra-processato');
   if (!voci.length) contro.push('Lista ingredienti mancante');
 
-  return { totale, classe: classe(totale), categoria: cat, ambiente, animali, ingredienti, voci, segnalati, additivi: gialli, certificazioni, pro, contro, palma };
+  return { totale, classe: classe(totale), categoria: cat, ambiente, animali, ingredienti, voci, segnalati, additivi: gialli, certificazioni, pro, contro, palma, vegetale };
 }

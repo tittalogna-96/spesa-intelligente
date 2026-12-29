@@ -4,6 +4,7 @@ import { dividi, analizzaIngredienti } from '../src/regole/ingredienti.js';
 import { valuta } from '../src/regole/punteggio.js';
 import { trovaSupermercati } from '../src/regole/supermercati.js';
 import { normalizza } from '../src/regole/normalizza.js';
+import { leggiCodiceUovo } from '../src/regole/allevamento.js';
 import { SEGNALATI, CARNE_LAVORATA } from '../src/regole/segnalati.js';
 
 const p = (x) => ({ nome: 'x', marca: '', categorie: [], etichette: [], ingredienti: '', additivi: [], analisi: [], origini: [], imballaggi: [], ambiente: null, nova: null, ...x });
@@ -39,7 +40,7 @@ test('il biologico alza il punteggio degli animali', () => {
 test('salume: gruppo 1 e punteggio basso', () => {
   const v = valuta(p({ categorie: ['en:meats', 'en:prepared-meats'], ingredienti: 'carne di suino, sale, nitrito di sodio' }));
   assert.equal(v.segnalati[0], CARNE_LAVORATA);
-  assert.ok('DE'.includes(v.classe));
+  assert.equal(v.ingredienti.punti, 30);
 });
 test('senza dati non inventa un voto', () => assert.equal(valuta(p({})).totale, null));
 test('attribuisce il supermercato da negozio o marchio', () => {
@@ -71,6 +72,30 @@ test('additivi: aggiunge quelli rilevati solo da Open Food Facts, ignora quelli 
   assert.equal(valuta(p({ ingredienti: 'wheat flour, raising agent', lingua: 'en', additivi: ['en:e500', 'en:e500ii'] })).additivi, 1);
   assert.equal(valuta(p({ ingredienti: 'pomodoro, sale, senza conservanti' })).additivi, 0);
   assert.equal(valuta(p({ ingredienti: 'tartara di zucchine, guarnizione, crema esteriore, ciliegie nere 100%' })).additivi, 0);
+});
+test('animali: si parte da 100 e si toglie solo per l’allevamento', () => {
+  const uova = (x) => valuta(p({ categorie: ['en:eggs'], nome: 'Uova', ...x })).animali;
+  assert.equal(uova({ etichette: ['en:organic'] }).punti, 100);
+  assert.equal(uova({ categorie: ['en:eggs', 'en:free-range-chicken-eggs'] }).punti, 85);
+  assert.equal(uova({ categorie: ['en:eggs', 'en:barn-chicken-eggs'] }).punti, 55);
+  assert.equal(uova({ categorie: ['en:eggs', 'en:cage-chicken-eggs'] }).punti, 35);
+  assert.equal(uova({ codiceUovo: '3 IT 001 TO 036' }).punti, 35);
+  const ignote = uova({});
+  assert.equal(ignote.punti, 85); assert.equal(ignote.ignoto, true);
+});
+test('"a terra" in etichetta vince sul tag free-range, "non in gabbia" non è gabbia', () => {
+  const x = { ingredienti: 'uova da allevamento a terra, farina', etichette: ['en:free-range'] };
+  assert.equal(valuta(p(x)).animali.allevamento.codice, '2');
+  assert.deepEqual(valuta(p(x)).certificazioni.map((c) => c.id), ['terra']);
+  assert.equal(valuta(p({ ingredienti: 'uova di galline non allevate in gabbia' })).animali.allevamento.luogo, 'chiuso');
+});
+test('codice dell’uovo', () => {
+  assert.deepEqual(['cifra', 'paese', 'comune', 'provincia', 'azienda'].map((k) => leggiCodiceUovo('2it001to036')[k]), ['2', 'IT', '001', 'TO', '036']);
+  assert.equal(leggiCodiceUovo('0').nome, 'Biologico');
+  assert.equal(leggiCodiceUovo('5IT001TO036'), null);
+});
+test('gli additivi in giallo tolgono 5 punti l’uno, al massimo 25', () => {
+  assert.equal(valuta(p({ ingredienti: 'farina, acido citrico, pectina' })).ingredienti.punti, 90);
 });
 test('ogni segnalazione ha spiegazione e fonte', () => {
   for (const s of SEGNALATI) { assert.ok(s.perche.length > 40, s.id); assert.ok(s.fonti.length, s.id); }

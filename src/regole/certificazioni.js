@@ -1,51 +1,51 @@
 // Certificazioni e diciture riconosciute.
 // tipo: 'certificazione' = c'è un disciplinare e qualcuno che controlla;
 //       'dichiarazione'  = lo afferma il produttore.
-// ambiente / animali = punti aggiunti (vedi punteggio.js).
+// ambiente = punti aggiunti quando l'impatto è stimato (vedi punteggio.js).
 export const CERTIFICAZIONI = [
-  { id: 'bio', nome: 'Biologico UE', sigla: 'BIO', tipo: 'certificazione', temi: ['ambiente', 'animali'], ambiente: 15, animali: 25,
-    tag: /^(organic|eu-organic|it-bio-\d+|.*-bio-\d+|biologico|bio|ab-agriculture-biologique|eu-organic-.*|.*organic-certification.*)$/,
+  { id: 'bio', nome: 'Biologico UE', sigla: 'BIO', tipo: 'certificazione', temi: ['ambiente', 'animali'], ambiente: 15,
+    tag: /^(organic|organic-(chicken-)?eggs|eu-organic|it-bio-\d+|.*-bio-\d+|biologico|bio|ab-agriculture-biologique|eu-organic-.*|.*organic-certification.*)$/,
     significa: 'Almeno il 95% degli ingredienti agricoli viene da agricoltura biologica: niente pesticidi e concimi chimici di sintesi, niente OGM. Gli animali hanno più spazio, accesso all’aperto quando possibile e mangime biologico.',
     limiti: 'Non garantisce che il prodotto sia locale, né assenza di sofferenza in trasporto e macellazione.', chi: 'Regolamento (UE) 2018/848, organismi di controllo autorizzati' },
-  { id: 'demeter', nome: 'Demeter (biodinamico)', sigla: 'DEM', tipo: 'certificazione', temi: ['ambiente', 'animali'], ambiente: 5, animali: 5,
+  { id: 'demeter', nome: 'Demeter (biodinamico)', sigla: 'DEM', tipo: 'certificazione', temi: ['ambiente', 'animali'], ambiente: 5,
     tag: /^(demeter|biodynamic.*|biodinamico)$/,
     significa: 'Parte dalle regole del biologico e aggiunge vincoli propri, come più superficie per la biodiversità e il divieto di tagliare le corna ai bovini.',
     limiti: 'Alcune pratiche, come i preparati biodinamici, non hanno prove scientifiche di efficacia.', chi: 'Associazione privata Demeter' },
-  { id: 'sqnba', nome: 'Sistema di Qualità Nazionale Benessere Animale', sigla: 'SQNBA', tipo: 'certificazione', temi: ['animali'], animali: 12,
+  { id: 'sqnba', nome: 'Sistema di Qualità Nazionale Benessere Animale', sigla: 'SQNBA', tipo: 'certificazione', temi: ['animali'],
     tag: /(sqnba|sistema-di-qualita-nazionale-(per-il-)?benessere-animale)/,
     significa: 'Marchio volontario dello Stato italiano. Gli allevamenti devono superare requisiti su salute, gestione e uso dei farmaci, verificati da organismi accreditati.',
     limiti: 'Il marchio da solo non dice se gli animali escono all’aperto.', chi: 'Decreto interministeriale 2 agosto 2022, Accredia' },
-  { id: 'benessere', nome: 'Benessere animale dichiarato', sigla: 'BA', tipo: 'dichiarazione', temi: ['animali'], animali: 6,
+  { id: 'benessere', nome: 'Benessere animale dichiarato', sigla: 'BA', tipo: 'dichiarazione', temi: ['animali'],
     tag: /(benessere-animale|benessere-degli-animali|animal-welfare|classyfarm|crenba)/,
     significa: 'La confezione parla di benessere animale, spesso con una verifica fatta su un protocollo come ClassyFarm.',
     limiti: 'I criteri cambiano da marchio a marchio e possono essere di poco superiori alla legge. Cerca in etichetta quale standard viene citato.', chi: 'Produttore o ente da lui incaricato' },
-  { id: 'aperto', nome: 'Allevato all’aperto', sigla: 'APE', tipo: 'dichiarazione', temi: ['animali'], animali: 20,
+  { id: 'aperto', nome: 'Allevato all’aperto', sigla: 'APE', tipo: 'dichiarazione', temi: ['animali'],
     tag: /(free-range|all-aperto|allevat[oaie]-all-aperto|outdoor-bred|open-air)/,
     significa: 'Gli animali hanno accesso a uno spazio esterno. Per le uova corrisponde al codice 1 stampato sul guscio.',
     limiti: 'Il tempo e la qualità dello spazio esterno variano.', chi: 'Per uova e pollame, regole dell’Unione europea' },
-  { id: 'terra', nome: 'Allevato a terra', sigla: 'TER', tipo: 'dichiarazione', temi: ['animali'], animali: 8,
-    tag: /(cage-free|allevat[eoia]+-a-terra|galline-a-terra|barn-eggs|uova-da-allevamento-a-terra)/,
+  { id: 'terra', nome: 'Allevato a terra', sigla: 'TER', tipo: 'dichiarazione', temi: ['animali'],
+    tag: /(cage-free|allevat[eoia]+-a-terra|galline-a-terra|barn-(chicken-)?eggs|uova-da-allevamento-a-terra)/,
     significa: 'Le galline non stanno in gabbia e si muovono dentro un capannone. È il codice 2 sul guscio.',
     limiti: 'Non è previsto l’accesso all’aperto. Per i polli da carne la dicitura descrive la norma, non un vantaggio.', chi: 'Per le uova, regole dell’Unione europea' },
-  { id: 'fieno', nome: 'Latte fieno o da pascolo', sigla: 'STG', tipo: 'certificazione', temi: ['animali', 'ambiente'], ambiente: 5, animali: 15,
+  { id: 'fieno', nome: 'Latte fieno o da pascolo', sigla: 'STG', tipo: 'certificazione', temi: ['animali', 'ambiente'], ambiente: 5,
     tag: /(latte-fieno|haymilk|heumilch|grass-fed|pasture|latte-da-pascolo|pascolo)/,
     significa: 'Gli animali mangiano erba, fieno e cereali, senza insilati. Il latte fieno è una Specialità Tradizionale Garantita europea.',
     limiti: '“Da pascolo” senza il marchio STG è una dichiarazione del produttore.', chi: 'Unione europea per il latte fieno STG' },
-  { id: 'msc', nome: 'MSC, pesca sostenibile', sigla: 'MSC', tipo: 'certificazione', temi: ['ambiente', 'animali'], ambiente: 12, animali: 8,
+  { id: 'msc', nome: 'MSC, pesca sostenibile', sigla: 'MSC', tipo: 'certificazione', temi: ['ambiente', 'animali'], ambiente: 12,
     tag: /(^msc$|marine-stewardship|sustainable-seafood-msc|sustainable-fishery$)/,
     significa: 'Il pesce viene da una pesca valutata su stato degli stock, impatto sull’ecosistema e gestione, con tracciabilità lungo la filiera.',
     limiti: 'Alcune organizzazioni ambientaliste contestano singole pesche certificate. Non valuta la sofferenza dei pesci.', chi: 'Marine Stewardship Council, certificatori indipendenti' },
-  { id: 'asc', nome: 'ASC, acquacoltura responsabile', sigla: 'ASC', tipo: 'certificazione', temi: ['ambiente', 'animali'], ambiente: 10, animali: 12,
+  { id: 'asc', nome: 'ASC, acquacoltura responsabile', sigla: 'ASC', tipo: 'certificazione', temi: ['ambiente', 'animali'], ambiente: 10,
     tag: /(^asc$|aquaculture-stewardship|responsible-aquaculture|farmed-responsibly-asc)/,
     significa: 'Il pesce allevato rispetta limiti su inquinamento, farmaci, mangimi e condizioni di lavoro.',
     limiti: 'Riduce gli impatti dell’allevamento intensivo in acqua, non li elimina.', chi: 'Aquaculture Stewardship Council' },
   { id: 'friend-sea', nome: 'Friend of the Sea', sigla: 'FOS', tipo: 'certificazione', temi: ['ambiente'], ambiente: 6,
     tag: /friend-of-the-sea/, significa: 'Certifica pesca e allevamento che rispettano criteri su stock, fondali e catture accidentali.',
     limiti: 'Standard privato, giudicato meno esigente di altri da alcune organizzazioni.', chi: 'Friend of the Sea' },
-  { id: 'dolphin', nome: 'Dolphin Safe', sigla: 'DS', tipo: 'dichiarazione', temi: ['animali'], animali: 4,
+  { id: 'dolphin', nome: 'Dolphin Safe', sigla: 'DS', tipo: 'dichiarazione', temi: ['animali'],
     tag: /dolphin-safe/, significa: 'Il tonno è pescato senza inseguire o uccidere intenzionalmente i delfini.',
     limiti: 'Non dice nulla su squali, tartarughe e altre catture accidentali.', chi: 'Programmi diversi, soprattutto Earth Island Institute' },
-  { id: 'canna', nome: 'Pescato a canna', sigla: 'CAN', tipo: 'dichiarazione', temi: ['ambiente', 'animali'], ambiente: 8, animali: 8,
+  { id: 'canna', nome: 'Pescato a canna', sigla: 'CAN', tipo: 'dichiarazione', temi: ['ambiente', 'animali'], ambiente: 8,
     tag: /(pole-and-line|pescato-a-canna|line-caught|hand-line)/, significa: 'I tonni sono presi uno alla volta. Le catture accidentali sono molte meno rispetto alle reti.',
     limiti: 'Da solo non garantisce che lo stock sia in salute.', chi: 'Produttore' },
   { id: 'vegan', nome: 'Vegano', sigla: 'VEG', tipo: 'dichiarazione', temi: ['animali'],
@@ -83,7 +83,7 @@ export const CERTIFICAZIONI = [
   { id: 'fsc', nome: 'Confezione FSC o PEFC', sigla: 'FSC', tipo: 'certificazione', temi: ['ambiente'], ambiente: 2,
     tag: /(^fsc|forest-stewardship|pefc)/, significa: 'La carta o il cartone vengono da foreste gestite in modo responsabile o da materiale riciclato.',
     limiti: 'Riguarda solo la confezione, non l’alimento.', chi: 'Forest Stewardship Council, PEFC' },
-  { id: 'no-antibiotici', nome: 'Senza uso di antibiotici', sigla: 'NOAB', tipo: 'dichiarazione', temi: ['animali'], animali: 4,
+  { id: 'no-antibiotici', nome: 'Senza uso di antibiotici', sigla: 'NOAB', tipo: 'dichiarazione', temi: ['animali'],
     tag: /(antibiotic-free|raised-without-antibiotics|senza-(uso-di-)?antibiotici|no-antibiotics|without-antibiotics)/, significa: 'Gli animali sono cresciuti senza antibiotici, per tutta la vita o da una certa età. Aiuta contro i batteri resistenti.',
     limiti: 'Non dice quanto spazio hanno. Controlla se vale “dalla nascita” o solo “negli ultimi mesi”.', chi: 'Produttore, spesso con ente terzo' },
   { id: 'no-ogm', nome: 'Senza OGM', sigla: 'NOGM', tipo: 'dichiarazione', temi: ['ambiente'], ambiente: 1,
@@ -98,6 +98,12 @@ const togliLingua = (t) => String(t).replace(/^[a-z]{2}:/, '').toLowerCase()
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
 
 export function trovaCertificazioni(p) {
-  const tag = (p.etichette || []).map(togliLingua);
-  return CERTIFICAZIONI.filter((c) => tag.some((t) => c.tag.test(t)));
+  const tag = [...(p.etichette || []), ...(p.categorie || []).filter((c) => /(barn|free-range|organic)-.*eggs/.test(c))].map(togliLingua);
+  const trovate = CERTIFICAZIONI.filter((c) => tag.some((t) => c.tag.test(t)));
+  // In etichetta c'è scritto "a terra" ma il tag dice "free range": vale l'etichetta
+  if (/(allevat\w+|allevamento) a terra/i.test(p.ingredienti || '') && trovate.some((c) => c.id === 'aperto')) {
+    const terra = CERTIFICAZIONI.find((c) => c.id === 'terra');
+    return [...trovate.filter((c) => !['aperto', 'terra'].includes(c.id)), terra];
+  }
+  return trovate;
 }
