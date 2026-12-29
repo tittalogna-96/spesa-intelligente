@@ -41,6 +41,25 @@ Quando il metodo di allevamento non risulta, chi guarda la scheda può scrivere 
 { "8001120713971": "2IT001TO036" }
 ```
 
+## Aggiungere o correggere prodotti
+
+In `dati/aggiunte.json` puoi correggere un prodotto o aggiungerne uno nuovo. Scrivi solo i campi che servono:
+
+```json
+{
+  "8001234567890": {
+    "nome": "Yogurt bianco intero",
+    "marca": "Marca",
+    "negozi": ["esselunga", "coop"],
+    "categorie": ["en:yogurts"],
+    "ingredienti": "latte intero, fermenti lattici",
+    "etichette": ["en:organic"]
+  }
+}
+```
+
+I prodotti che nessuno ha collegato a un supermercato stanno in `dati/prodotti-altri.jsonl`.
+
 ## Dove si modifica cosa
 
 | Cosa | File |

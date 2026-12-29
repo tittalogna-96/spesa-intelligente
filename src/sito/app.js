@@ -7,6 +7,7 @@ import { valuta, classe, GIUDIZI, PESI, ADDITIVI } from './regole/punteggio.js';
 import { ATTREZZI, GUIDA, NOTA_DECRETI, ZONE_FAO, ZONE_MED, tracciaProdotto } from './regole/tracciabilita.js';
 import { PUNTI_ZUCCHERI } from './regole/zuccheri.js';
 import { FONTI } from './regole/fonti.js';
+import { comeTesto, creaArchivio, riassunto } from './carrelli.js';
 import { CAMPI, normalizza } from './regole/normalizza.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,12 +22,21 @@ const nomeCert = Object.fromEntries(CERTIFICAZIONI.map((c) => [c.id, c.nome]));
 const ADDITIVI_ROSSI = new Set(SEGNALATI.filter((s) => s.additivi.length).map((s) => s.id));
 let prodotti = []; let cifre = 2;
 let catena = ''; let mostrati = PASSO; let trovati = [];
-const pronto = fetch('dati/indice.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
-  cifre = d.cifre;
-  prodotti = d.prodotti.map(([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto, prezzo, zuccheri]) => (
-    { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, vegetale, ignoto, prezzo, zuccheri, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) }));
+const daRiga = ([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto, prezzo, zuccheri]) => (
+  { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, vegetale, ignoto, prezzo, zuccheri, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) });
+const scarica = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+let quantiAltri = 0; let altriPronti = false; const ALTRI = 'altri';
+const pronto = scarica('dati/indice.json').then((d) => {
+  cifre = d.cifre; quantiAltri = d.altri || 0;
+  prodotti = d.prodotti.map(daRiga);
   if (d.aggiornato) $('data').textContent = `Ultima modifica nei dati: ${new Date(d.aggiornato * 1000).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
 });
+// I prodotti senza supermercato pesano parecchio: si scaricano solo su richiesta
+async function caricaAltri() {
+  if (altriPronti) return;
+  const d = await scarica('dati/indice-altri.json');
+  if (!altriPronti) { prodotti = prodotti.concat(d.prodotti.map(daRiga)); altriPronti = true; }
+}
 
 /* Confezione disegnata, usata quando la foto manca */
 const FORME = {
@@ -52,19 +62,19 @@ const quanti = (f) => prodotti.reduce((n, p) => n + (f(p) ? 1 : 0), 0);
 
 function preparaFiltri() {
   const catene = SUPERMERCATI.map((s) => [s.id, s.nome, quanti((p) => p.catene.includes(s.id))]).filter((x) => x[2]).sort((a, b) => b[2] - a[2]);
-  $('catene').innerHTML = [['', 'Tutti', prodotti.length], ...catene].map(([id, n, q]) => `<button type="button" data-c="${id}" aria-pressed="${id === catena}">${esc(n)} <small>${q.toLocaleString('it-IT')}</small></button>`).join('');
+  $('catene').innerHTML = [['', 'Tutti', quanti((p) => p.catene.length)], ...catene, ...(quantiAltri ? [[ALTRI, 'Supermercato non indicato', quantiAltri]] : [])].map(([id, n, q]) => `<button type="button" data-c="${id}" aria-pressed="${id === catena}">${esc(n)} <small>${q.toLocaleString('it-IT')}</small></button>`).join('');
   scelte($('f-genere'), 'Tutti i generi', GENERI.map((g) => [g.id, g.nome, quanti((p) => p.genere === g.id)]).filter((x) => x[2]));
   scelte($('f-cert'), 'Qualsiasi', CERTIFICAZIONI.map((c) => [c.id, c.nome, quanti((p) => p.cert.includes(c.id))]).filter((x) => x[2]).sort((a, b) => b[2] - a[2]));
 }
 
 function tessera(p) {
-  return `<li><a href="#p-${esc(p.codice)}"><span class="foto">${immagine(p.foto, p.genere)}</span><span class="cartellino"><b>${esc(p.nome)}</b><span>${esc(p.marca || 'Marca non indicata')}</span>${voto(p.voto)}${p.prezzo ? `<em class="p">${euro(p.prezzo[0])} <small>${meseAnno(p.prezzo[1])}</small></em>` : ''}${p.rossi.length ? `<em class="r">${p.rossi.length === 1 ? '1 voce in rosso' : `${p.rossi.length} voci in rosso`}</em>` : ''}${p.additivi ? `<em class="g">${p.additivi === 1 ? '1 additivo' : `${p.additivi} additivi`}</em>` : ''}${p.zuccheri ? '<em class="z">Zuccheri aggiunti</em>' : ''}${p.cert.length ? `<em class="m">${p.cert.slice(0, 2).map((c) => esc(nomeCert[c])).join(', ')}${p.cert.length > 2 ? ` e altre ${p.cert.length - 2}` : ''}</em>` : ''}${p.ignoto ? '<em class="m">Allevamento non dichiarato</em>' : ''}</span></a></li>`;
+  return `<li><a href="#p-${esc(p.codice)}"><span class="foto">${immagine(p.foto, p.genere)}</span><span class="cartellino"><b>${esc(p.nome)}</b><span>${esc(p.marca || 'Marca non indicata')}</span>${voto(p.voto)}${p.prezzo ? `<em class="p">${euro(p.prezzo[0])} <small>${meseAnno(p.prezzo[1])}</small></em>` : ''}${p.rossi.length ? `<em class="r">${p.rossi.length === 1 ? '1 voce in rosso' : `${p.rossi.length} voci in rosso`}</em>` : ''}${p.additivi ? `<em class="g">${p.additivi === 1 ? '1 additivo' : `${p.additivi} additivi`}</em>` : ''}${p.zuccheri ? '<em class="z">Zuccheri aggiunti</em>' : ''}${p.cert.length ? `<em class="m">${p.cert.slice(0, 2).map((c) => esc(nomeCert[c])).join(', ')}${p.cert.length > 2 ? ` e altre ${p.cert.length - 2}` : ''}</em>` : ''}${p.ignoto ? '<em class="m">Allevamento non dichiarato</em>' : ''}</span></a><button type="button" class="metti" data-metti="${esc(p.codice)}" aria-label="Metti ${esc(p.nome)} nel carrello">Nel carrello</button></li>`;
 }
 
 function filtra() {
   const q = piatto($('q').value.trim()).split(/\s+/).filter(Boolean);
   const genere = $('f-genere').value; const cert = $('f-cert').value;
-  trovati = prodotti.filter((p) => (!catena || p.catene.includes(catena)) && (!genere || p.genere === genere) && (!cert || p.cert.includes(cert))
+  trovati = prodotti.filter((p) => (catena === ALTRI ? !p.catene.length : catena ? p.catene.includes(catena) : p.catene.length) && (!genere || p.genere === genere) && (!cert || p.cert.includes(cert))
     && (!$('f-rosso').checked || (!p.rossi.length && p.additivi != null)) && (!$('f-add').checked || (p.additivi === 0 && !p.rossi.some((r) => ADDITIVI_ROSSI.has(r)))) && (!$('f-zuccheri').checked || p.zuccheri === 0) && (!$('f-veg').checked || p.vegetale) && (!$('f-prezzo').checked || p.prezzo) && q.every((x) => p.testo.includes(x)));
   const per = { voto: (p) => -(p.voto ?? -1), peggiore: (p) => p.voto ?? 999, ambiente: (p) => -(p.ambiente ?? -1), animali: (p) => -(p.animali ?? -1) }[$('f-ordine').value];
   trovati.sort(per ? (a, b) => per(a) - per(b) : (a, b) => a.nome.localeCompare(b.nome, 'it'));
@@ -75,14 +85,19 @@ function filtra() {
   }
 }
 function mostra() {
-  $('conta').textContent = trovati.length ? `${trovati.length.toLocaleString('it-IT')} prodotti${catena ? ` da ${nomeCatena[catena]}` : ''}, di cui ${trovati.filter((p) => p.voto != null).length.toLocaleString('it-IT')} con abbastanza dati per un voto` : 'Nessun prodotto con questi filtri. Prova a toglierne uno.';
+  $('conta').textContent = trovati.length ? `${trovati.length.toLocaleString('it-IT')} prodotti${catena === ALTRI ? ' senza supermercato indicato' : catena ? ` da ${nomeCatena[catena]}` : ''}, di cui ${trovati.filter((p) => p.voto != null).length.toLocaleString('it-IT')} con abbastanza dati per un voto` : 'Nessun prodotto con questi filtri. Prova a toglierne uno.';
   $('lista').innerHTML = trovati.slice(0, mostrati).map(tessera).join('');
   $('altri').hidden = trovati.length <= mostrati;
 }
-$('catene').addEventListener('click', (e) => {
+$('catene').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   catena = b.dataset.c;
   for (const x of $('catene').children) x.setAttribute('aria-pressed', x === b);
+  if (catena === ALTRI && !altriPronti) {
+    $('conta').textContent = 'Carico gli altri prodotti…';
+    try { await caricaAltri(); } catch { $('conta').textContent = 'Non riesco a caricare questi prodotti. Riprova tra poco.'; return; }
+    if (catena !== ALTRI) return;
+  }
   filtra();
 });
 let attesa;
@@ -175,7 +190,7 @@ function disegna(el, p) {
   <div class="banda apertura"><a class="indietro" href="#prodotti">Torna ai prodotti</a>
     <div class="capo"><div class="foto">${immagine(p.immagine, v.categoria.id)}</div>
     <div><h1>${esc(p.nome)}</h1><p>${esc([p.marca, p.quantita, nomeGenere[v.categoria.id]].filter(Boolean).join(', '))}</p>
-    <p>${p.supermercati.length ? `<b>Segnalato da:</b> ${p.supermercati.map((s) => esc(nomeCatena[s])).join(', ')}` : 'Supermercato non indicato'}</p>${p.immagine ? '' : `<p><a href="https://it.openfoodfacts.org/prodotto/${esc(p.codice)}">Manca la foto: aggiungila su Open Food Facts</a></p>`}</div>${voto(v.totale)}</div></div>
+    <p>${p.supermercati.length ? `<b>Segnalato da:</b> ${p.supermercati.map((s) => esc(nomeCatena[s])).join(', ')}` : 'Supermercato non indicato'}</p><form class="metti-form"><label for="quale">Carrello</label><select id="quale">${carrelli.stato.carrelli.map((c) => `<option value="${esc(c.id)}"${c.id === carrelli.stato.attivo ? ' selected' : ''}>${esc(c.nome)}</option>`).join('')}<option value="">Nuovo carrello…</option></select><button class="pieno">Metti nel carrello</button></form>${p.immagine ? '' : `<p><a href="https://it.openfoodfacts.org/prodotto/${esc(p.codice)}">Manca la foto: aggiungila su Open Food Facts</a></p>`}</div>${voto(v.totale)}</div></div>
   <div class="banda"><div class="assi">${asse('Ambiente', v.ambiente, v.ambiente.stima ? (v.ambiente.punti != null ? '<p class="nota">È una stima nostra: mancano i dati per il calcolo preciso. <a href="#metodo">Come la facciamo</a></p>' : '') : cita([FONTI.green, schedaOFF(p, 'dati del prodotto')]))}${asse('Animali', v.animali, `${v.animali.ignoto ? '<p class="nota">Manca un’informazione, quindi il voto reale potrebbe essere diverso.</p>' : ''}${cita([...(p.codiceUovo ? [{ titolo: 'codice letto sul guscio', url: '#tracciabilita' }] : []), ...(v.animali.specie.includes('uova') ? [FONTI.uova] : []), schedaOFF(p, 'etichetta su Open Food Facts')])}`)}${asse('Ingredienti', v.ingredienti, cita([...(p.nova ? [FONTI.nova] : []), schedaOFF(p, 'etichetta su Open Food Facts')]))}</div></div>
   <div class="banda piano"><h2>Prezzi rilevati</h2>${prezzi(p)}</div>
   <div class="banda"><div class="due"><div><h2>Pro</h2><ul>${v.pro.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessun punto di forza rilevato</li>'}</ul></div><div class="contro"><h2>Contro</h2><ul>${v.contro.map((t) => `<li${v.segnalati.some((s) => t.startsWith(`${s.nome}:`)) ? ' class="r"' : /in giallo$/.test(t) ? ' class="g"' : /^Zuccheri aggiunti/.test(t) ? ' class="z"' : ''}>${esc(t)}</li>`).join('') || '<li>Nessun punto debole rilevato</li>'}</ul></div></div></div>
@@ -185,7 +200,14 @@ function disegna(el, p) {
     ${v.segnalati.length ? '<p>Il <b class="rosso">rosso</b> indica quanto è solida la prova di un legame con il cancro, non quanto rischi con una porzione. <a href="#ingredienti">Cosa significano i livelli</a></p>' : ''}${v.additivi ? '<p>Il <b class="evid">giallo</b> indica un additivo autorizzato: non è sospetto, ma toglie qualche punto agli ingredienti.</p>' : ''}${v.zuccheri.presenti ? '<p>Il <b class="evid z">viola</b> indica uno zucchero aggiunto, comprese le forme meno evidenti come sciroppi, destrosio e succhi concentrati.</p>' : ''}
     <dl class="ingr">${alimento.map((s) => segnalata(s)).join('')}${righe}</dl>${v.voci.length ? '' : '<p>Nessuno ha ancora trascritto la lista degli ingredienti di questo prodotto.</p>'}</div>
   <div class="banda"><h2>Certificazioni e diciture</h2>${v.certificazioni.length ? cita([schedaOFF(p, 'marchi registrati su Open Food Facts')]) : ''}${v.certificazioni.map(certificazione).join('') || '<p>Non risultano certificazioni per questo prodotto.</p>'}</div>
-  <div class="banda piano">${p.immagine ? `<p>${p.immagine.startsWith(FOTO) ? `Foto: volontari di <a href="${schedaOFF(p).url}">Open Food Facts</a>, licenza CC BY-SA.` : 'Foto caricata da chi cura il sito.'}</p>` : ''}<p>Hai notato un errore? <a href="https://it.openfoodfacts.org/prodotto/${esc(p.codice)}">Correggi la scheda su Open Food Facts</a>. Codice a barre ${esc(p.codice)}.</p></div>`;
+  <div class="banda piano">${p.immagine ? `<p>${p.immagine.startsWith(FOTO) ? `Foto: volontari di <a href="${schedaOFF(p).url}">Open Food Facts</a>, licenza CC BY-SA.` : 'Foto caricata da chi cura il sito.'}</p>` : ''}${p.aMano ? '<p>Alcuni dati di questa scheda sono stati aggiunti a mano da chi cura il sito.</p>' : ''}<p>Hai notato un errore? <a href="https://it.openfoodfacts.org/prodotto/${esc(p.codice)}">Correggi la scheda su Open Food Facts</a>. Codice a barre ${esc(p.codice)}.</p></div>`;
+  el.querySelector('.metti-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = el.querySelector('#quale').value || carrelli.crea().id;
+    metti({ codice: p.codice, nome: p.nome, marca: p.marca, genere: v.categoria.id, foto: p.immagine, voto: v.totale, ambiente: v.ambiente.punti, animali: v.animali.punti, rossi: v.segnalati.length, additivi: v.additivi, zuccheri: v.zuccheri.presenti ? 1 : 0, prezzo: p.prezzi ? [p.prezzi[0].prezzo, p.prezzi[0].data] : 0 }, id);
+    const scelta = el.querySelector('#quale');
+    if (!scelta.value) { scelta.insertAdjacentHTML('afterbegin', `<option value="${esc(id)}">${esc(carrelli.trova(id).nome)}</option>`); scelta.value = id; }
+  });
   el.querySelector('.uovo')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const testo = el.querySelector('#codice-uovo').value.trim();
@@ -195,6 +217,76 @@ function disegna(el, p) {
     el.querySelector('#codice-uovo').focus();
   });
 }
+
+/* ---------- carrelli ---------- */
+const carrelli = creaArchivio((() => { try { return window.localStorage; } catch { return null; } })());
+let timerAvviso; let annulla = null;
+function avvisa(testo, indietro) {
+  annulla = indietro || null;
+  $('avviso').innerHTML = `<span>${esc(testo)}</span>${indietro ? '<button type="button">Annulla</button>' : '<a href="#carrelli">Apri</a>'}`;
+  $('avviso').hidden = false; clearTimeout(timerAvviso); timerAvviso = setTimeout(() => { $('avviso').hidden = true; }, 6000);
+}
+$('avviso').addEventListener('click', (e) => { if (e.target.closest('button')) annulla?.(); $('avviso').hidden = true; });
+function metti(prodotto, id) {
+  const c = carrelli.aggiungi(prodotto, id); const n = c.voci.find((x) => x.codice === prodotto.codice).quanti;
+  avvisa(`${prodotto.nome}: ${n > 1 ? `ora sono ${n}` : 'aggiunto'} in “${c.nome}”`);
+}
+$('lista').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-metti]'); if (!b) return;
+  const p = trovati.find((x) => x.codice === b.dataset.metti);
+  if (p) metti({ codice: p.codice, nome: p.nome, marca: p.marca, genere: p.genere, foto: p.foto, voto: p.voto, ambiente: p.ambiente, animali: p.animali, rossi: p.rossi.length, additivi: p.additivi, zuccheri: p.zuccheri ? 1 : 0, prezzo: p.prezzo });
+});
+const plurale = (n, uno, tanti) => `${n} ${n === 1 ? uno : tanti}`;
+function rigaCarrello(v) {
+  const segni = [v.rossi && '<em class="r">In rosso</em>', v.additivi && '<em class="g">Additivi</em>', v.zuccheri && '<em class="z">Zuccheri aggiunti</em>'].filter(Boolean).join('');
+  return `<li data-c="${esc(v.codice)}"${v.preso ? ' class="preso"' : ''}><input type="checkbox" id="preso-${esc(v.codice)}"${v.preso ? ' checked' : ''} aria-label="${esc(v.nome)}: preso">
+  <span class="mini">${immagine(v.foto || '', v.genere)}</span><div class="cosa"><a href="#p-${esc(v.codice)}">${esc(v.nome)}</a><span>${esc(v.marca || '')}${v.prezzo ? `${v.marca ? ', ' : ''}${euro(v.prezzo[0])} (${meseAnno(v.prezzo[1])})` : ''}</span><span class="segni">${segni}</span></div>
+  <strong class="voto c-${classe(v.voto)}">${v.voto ?? '?'}</strong>
+  <div class="quanti"><button type="button" data-f="meno" aria-label="Uno in meno di ${esc(v.nome)}">−</button><b>${v.quanti}</b><button type="button" data-f="piu" aria-label="Uno in più di ${esc(v.nome)}">+</button><button type="button" data-f="togli" class="piano-b" aria-label="Togli ${esc(v.nome)}">Togli</button></div></li>`;
+}
+function disegnaCarrelli() {
+  const { carrelli: tutti, attivo } = carrelli.stato; const c = carrelli.attivo; const s = riassunto(c.voci);
+  const barra = (n, t) => `<div><span>${t}</span><b>${n ?? '?'}</b><div class="barra"><div class="c-${classe(n)}" style="width:${n ?? 0}%"></div></div></div>`;
+  $('v-carrelli').innerHTML = `<div class="banda apertura"><h1>I miei carrelli</h1>
+    <div class="salti" role="group" aria-label="Scegli il carrello">${tutti.map((x) => `<button type="button" data-id="${esc(x.id)}" aria-pressed="${x.id === attivo}">${esc(x.nome)} <small>${riassunto(x.voci).pezzi}</small></button>`).join('')}</div>
+    <form id="nuovo-carrello"><label for="nome-nuovo">Nuovo carrello</label><div><input id="nome-nuovo" type="text" maxlength="60" autocomplete="off" placeholder="Per esempio: spesa da Lidl"><button>Crea</button></div></form></div>
+  <div class="banda"><form id="rinomina"><label for="nome-carrello">Nome</label><div><input id="nome-carrello" type="text" maxlength="60" autocomplete="off" value="${esc(c.nome)}"><button>Rinomina</button></div></form>
+    ${c.voci.length ? `<div class="somma"><div>${voto(s.voto)}<p>Media di ${plurale(s.pezzi, 'pezzo', 'pezzi')}${s.senzaVoto ? `, ${plurale(s.senzaVoto, 'prodotto', 'prodotti')} senza voto` : ''}</p></div>
+      <div class="medie">${barra(s.ambiente, 'Ambiente')}${barra(s.animali, 'Animali')}</div>
+      <ul><li><b class="rosso">${s.rossi}</b> con voci in rosso</li><li><b>${s.additivi}</b> con additivi in giallo</li><li><b class="viola-t">${s.zuccheri}</b> con zuccheri aggiunti</li><li>${s.conPrezzo ? `<b>${euro(s.totale)}</b> per ${s.conPrezzo} su ${plurale(c.voci.length, 'prodotto', 'prodotti')}, con gli ultimi prezzi rilevati` : 'Nessun prezzo rilevato per questi prodotti'}</li></ul></div>
+      <ul class="voci">${c.voci.map(rigaCarrello).join('')}</ul>` : '<p class="vuoto-c">Questo carrello è vuoto. <a href="#prodotti">Cerca un prodotto</a> e premi “Nel carrello”.</p>'}
+    <div class="azioni"><button type="button" data-a="copia"${c.voci.length ? '' : ' disabled'}>Copia la lista</button><button type="button" data-a="duplica">Duplica</button><button type="button" data-a="svuota"${c.voci.length ? '' : ' disabled'}>Svuota</button><button type="button" data-a="elimina">Elimina il carrello</button></div>
+    <p class="nota">I carrelli restano in questo browser: non si vedono da altri dispositivi e si perdono se cancelli i dati del sito.</p></div>`;
+}
+const aggiornaCesto = () => { $('quanti').textContent = riassunto(carrelli.attivo.voci).pezzi; if (!$('v-carrelli').hidden) ridisegna(); };
+function ridisegna() {
+  // conserva il punto in cui si trovava la tastiera
+  const a = document.activeElement; const riga = a?.closest?.('.voci li')?.dataset.c; const f = a?.dataset?.f; const id = a?.id;
+  disegnaCarrelli();
+  const el = id ? $(id) : riga && f ? $('v-carrelli').querySelector(`[data-c="${CSS.escape(riga)}"] [data-f="${f}"]`) : null;
+  el?.focus({ preventScroll: true });
+}
+carrelli.quandoCambia(aggiornaCesto);
+addEventListener('storage', (e) => { if (e.key === 'spesa-carrelli') carrelli.ricarica(); });
+$('v-carrelli').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (e.target.id === 'nuovo-carrello') { const n = $('nome-nuovo').value; $('nome-nuovo').value = ''; carrelli.crea(n); } else carrelli.rinomina(carrelli.stato.attivo, $('nome-carrello').value);
+});
+$('v-carrelli').addEventListener('change', (e) => { if (e.target.type === 'checkbox') carrelli.preso(carrelli.stato.attivo, e.target.closest('li').dataset.c, e.target.checked); });
+$('v-carrelli').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = carrelli.attivo; const codice = b.closest('.voci li')?.dataset.c; const v = c.voci.find((x) => x.codice === codice);
+  if (b.dataset.id) carrelli.scegli(b.dataset.id);
+  else if (b.dataset.f === 'piu') carrelli.quantita(c.id, codice, v.quanti + 1);
+  else if (b.dataset.f === 'meno' && v.quanti > 1) carrelli.quantita(c.id, codice, v.quanti - 1);
+  else if (b.dataset.f) avvisa(`${v.nome} tolto da “${c.nome}”`, carrelli.togli(c.id, codice));
+  else if (b.dataset.a === 'duplica') carrelli.duplica(c.id);
+  else if (b.dataset.a === 'svuota') avvisa(`“${c.nome}” svuotato`, carrelli.svuota(c.id));
+  else if (b.dataset.a === 'elimina') avvisa(`“${c.nome}” eliminato`, carrelli.elimina(c.id));
+  else if (b.dataset.a === 'copia') {
+    try { await navigator.clipboard.writeText(comeTesto(c)); b.textContent = 'Lista copiata'; } catch { b.textContent = 'Copia non riuscita'; }
+  }
+});
 
 /* ---------- pagine fisse ---------- */
 $('v-ingredienti').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono dire i colori</h1><p class="intro">Il rosso segnala un sospetto documentato. Accanto trovi quanto è forte la prova e da dove viene. Il giallo segnala tutti gli altri additivi, il viola gli zuccheri aggiunti.</p></div>
@@ -242,7 +334,7 @@ $('v-metodo').innerHTML = `<div class="banda apertura"><h1>Come nasce il voto</h
 ${cita([FONTI.iarc, FONTI.additivi, FONTI.nova])}<h2>Quello che il voto non sa</h2><ul><li>I dati arrivano da volontari: una scheda può essere vecchia o incompleta.</li><li>Il supermercato è quello segnalato dagli utenti, quindi il prodotto può non esserci nel tuo punto vendita.</li><li>Se mancano i dati su ambiente o animali non diamo un voto.</li><li>I pesi sono una scelta nostra, non uno standard ufficiale. Il voto non misura le qualità nutrizionali.</li></ul></div>`;
 
 /* ---------- navigazione ---------- */
-const VISTE = ['tracciabilita', 'fonti', 'prodotti', 'ingredienti', 'certificazioni', 'metodo'];
+const VISTE = ['carrelli', 'tracciabilita', 'fonti', 'prodotti', 'ingredienti', 'certificazioni', 'metodo'];
 let prima = true; let scorrimento = 0;
 async function vai() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'prodotti';
@@ -253,11 +345,13 @@ async function vai() {
   for (const a of document.querySelectorAll('nav a')) { if (a.hash === `#${vista}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   document.title = 'Spesa intelligente';
   if (codice) scheda(codice);
+  if (vista === 'carrelli') disegnaCarrelli();
   if (!prima) scrollTo(0, vista === 'prodotti' ? scorrimento : 0);
   prima = false;
 }
 let ultimo = 0;
 addEventListener('scroll', () => { if (!$('v-prodotti').hidden) ultimo = scrollY; }, { passive: true });
 addEventListener('hashchange', vai);
+aggiornaCesto();
 vai();
 pronto.then(() => { preparaFiltri(); filtra(); }).catch(() => { $('conta').textContent = 'Non riesco a caricare i prodotti. Controlla la connessione e ricarica la pagina.'; });

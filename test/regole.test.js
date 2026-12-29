@@ -8,6 +8,7 @@ import { leggiCodiceUovo } from '../src/regole/allevamento.js';
 import { CERTIFICAZIONI } from '../src/regole/certificazioni.js';
 import { GLOSSARIO, fontiDi } from '../src/regole/glossario.js';
 import { ATTREZZI, GUIDA, tracciaProdotto } from '../src/regole/tracciabilita.js';
+import { creaArchivio, riassunto } from '../src/sito/carrelli.js';
 import { SEGNALATI, CARNE_LAVORATA } from '../src/regole/segnalati.js';
 
 const p = (x) => ({ nome: 'x', marca: '', categorie: [], etichette: [], ingredienti: '', additivi: [], analisi: [], origini: [], imballaggi: [], ambiente: null, nova: null, ...x });
@@ -136,6 +137,19 @@ test('la guida usa solo certificazioni e fonti esistenti', () => {
     for (const x of [...s.fonti, ...(s.blocchi || []).flatMap((b) => b.fonti || [])]) assert.match(x?.url || '', /^https:/, s.id);
   }
   for (const a of ATTREZZI) assert.ok(a.fonti.every((x) => x?.url), a.nome);
+});
+test('carrelli: più carrelli, quantità, annulla e salvataggio', () => {
+  const m = new Map(); const memoria = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  const a = creaArchivio(memoria); const primo = a.attivo.id;
+  a.aggiungi({ codice: '1', nome: 'Pasta', voto: 90, prezzo: [1.5, '2026-01-01'] }); a.aggiungi({ codice: '1', nome: 'Pasta', voto: 90 });
+  a.crea('Lidl'); a.aggiungi({ codice: '2', nome: 'Salame', voto: 30, rossi: 2 });
+  assert.equal(a.stato.carrelli.length, 2); assert.equal(a.attivo.nome, 'Lidl');
+  a.scegli(primo); a.aggiungi({ codice: '2', nome: 'Salame', voto: 30, rossi: 2 });
+  assert.deepEqual([riassunto(a.attivo.voci).voto, riassunto(a.attivo.voci).totale, riassunto(a.attivo.voci).rossi], [70, 3, 1]);
+  const indietro = a.elimina(primo); assert.equal(a.stato.carrelli.length, 1); indietro(); assert.equal(a.stato.carrelli.length, 2);
+  assert.equal(creaArchivio(memoria).trova(primo).voci[0].quanti, 2);
+  a.elimina(a.stato.carrelli[0].id); a.elimina(a.stato.carrelli[0].id); assert.equal(a.stato.carrelli.length, 1);
+  assert.equal(creaArchivio(null).attivo.voci.length, 0);
 });
 test('ogni segnalazione ha spiegazione e fonte', () => {
   for (const s of SEGNALATI) { assert.ok(s.perche.length > 40, s.id); assert.ok(s.fonti.length, s.id); }
