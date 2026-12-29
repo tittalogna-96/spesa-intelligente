@@ -1,5 +1,5 @@
 import { SEGNALATI } from './segnalati.js';
-import { spiega, FUNZIONE } from './glossario.js';
+import { spiega, fontiDi, FUNZIONE } from './glossario.js';
 
 // Frammenti dell'etichetta che non sono ingredienti
 const SCARTI = /^((da agricoltura )?biologic[oaie]+|bio|ingredient[ie]|min(imo)?\.?|max|mg|kg|ui|ra|org|e|di cui|italia|ue|non ue|origine.*|in proporzion[ei] variabil[ei]|sul prodotto finito|certificato rainforest.*|componenti analitici|da allevament.*|equivalente a.*|pari a.*|g per ?g|[\d,.%\s]+(g|mg|ml|kg)?)$/i;
@@ -48,7 +48,7 @@ export function analizzaIngredienti(p) {
   const voci = dividi(p.ingredienti).map((v) => {
     const segnalato = NEGATO.test(v.testo) ? null : SEGNALATI.find((s) => s.testo.test(v.testo)) || null;
     const voce = spiega(v.testo);
-    return { ...v, segnalato, spiega: segnalato?.perche || voce?.spiega || '', gruppo: segnalato ? 'additivo' : NEGATO.test(v.testo) ? '' : voce?.gruppo || '', voce };
+    return { ...v, segnalato, spiega: segnalato?.perche || voce?.spiega || '', gruppo: segnalato ? 'additivo' : NEGATO.test(v.testo) ? '' : voce?.gruppo || '', voce, fonti: segnalato?.fonti || fontiDi(voce) };
   });
   const trovati = new Map();
   for (const v of voci) if (v.segnalato) trovati.set(v.segnalato.id, v.segnalato);
@@ -58,7 +58,7 @@ export function analizzaIngredienti(p) {
     if (trovati.has(s.id)) continue;
     if (additivi.some((a) => s.additivi.some((x) => a === x || (a.startsWith(x) && /^[ivx]+$/.test(a.slice(x.length)))))) {
       trovati.set(s.id, s);
-      voci.push({ testo: s.nome, livello: 0, segnalato: s, spiega: s.perche, gruppo: 'additivo', daOFF: true });
+      voci.push({ testo: s.nome, livello: 0, segnalato: s, spiega: s.perche, gruppo: 'additivo', fonti: s.fonti, daOFF: true });
     }
   }
   // Additivi (in giallo): quelli letti in etichetta più quelli che Open Food
@@ -77,7 +77,7 @@ export function analizzaIngredienti(p) {
   for (const sigla of new Set(additivi.map((a) => /^e\d{3,4}[a-f]?/.exec(a)?.[0]).filter(Boolean))) {
     const voce = spiega(sigla.toUpperCase());
     if (rossi.has(sigla) || (voce && letti.has(voce)) || additivi.some((a) => a !== sigla && a.startsWith(sigla) && /^[a-f]/.test(a.slice(sigla.length)))) continue;
-    voci.push({ testo: sigla.toUpperCase().replace(/[A-F]$/, (x) => x.toLowerCase()), livello: 0, segnalato: null, additivo: true, gruppo: 'additivo', daOFF: true, spiega: voce?.spiega || 'Additivo alimentare autorizzato nell’Unione europea.' });
+    voci.push({ testo: sigla.toUpperCase().replace(/[A-F]$/, (x) => x.toLowerCase()), livello: 0, segnalato: null, additivo: true, gruppo: 'additivo', daOFF: true, fonti: fontiDi(voce || { spiega: '', gruppo: 'additivo' }), spiega: voce?.spiega || 'Additivo alimentare autorizzato nell’Unione europea.' });
     gialli.add(sigla);
   }
   return { voci, segnalati: [...trovati.values()], additivi: gialli.size };

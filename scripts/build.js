@@ -20,6 +20,11 @@ for (const f of await readdir(new URL('foto/', R))) {
 }
 
 const uova = JSON.parse(await readFile(new URL('dati/uova.json', R), 'utf8'));
+const prezzi = new Map();
+const righe = await readFile(new URL('dati/prezzi.jsonl', R), 'utf8').catch(() => '');
+for (const { codice, ...x } of righe.split('\n').filter(Boolean).map((r) => JSON.parse(r)).sort((a, b) => (a.data < b.data ? 1 : -1))) {
+  (prezzi.get(codice) || prezzi.set(codice, []).get(codice)).push(x);
+}
 const prodotti = (await readFile(new URL('dati/prodotti.jsonl', R), 'utf8')).split('\n').filter(Boolean).map((r) => JSON.parse(r))
   .map((p) => (p.negozi ? { ...p, supermercati: trovaSupermercati(p.negozi, p.marca.split(',')) } : p))
   .filter((p) => p.supermercati.length && !nonAlimento(p));
@@ -31,10 +36,16 @@ const indice = [];
 for (const p of prodotti) {
   if (proprie.has(p.codice)) p.immagine = proprie.get(p.codice);
   if (uova[p.codice]) p.codiceUovo = String(uova[p.codice]);
+  const suoi = prezzi.get(p.codice);
+  if (suoi) {
+    p.prezzi = suoi.slice(0, 8);
+    // un prezzo rilevato in una catena dice anche che il prodotto lì si vende
+    p.supermercati = [...new Set([...p.supermercati, ...suoi.flatMap((x) => trovaSupermercati([x.catena, x.negozio]))])];
+  }
   const v = valuta(p);
   indice.push([p.codice, p.nome, p.marca, p.supermercati, v.categoria.id, v.totale, v.ambiente.punti, v.animali.punti,
     v.segnalati.map((s) => s.id), v.certificazioni.map((c) => c.id), p.immagine.startsWith(PREFISSO) ? p.immagine.slice(PREFISSO.length) : proprie.get(p.codice) || '',
-    v.voci.length ? v.additivi : null, v.vegetale ? 1 : 0, v.animali.ignoto ? 1 : 0]);
+    v.voci.length ? v.additivi : null, v.vegetale ? 1 : 0, v.animali.ignoto ? 1 : 0, suoi ? [suoi[0].prezzo, suoi[0].data] : 0]);
   const k = p.codice.slice(-CIFRE);
   (gruppi.get(k) || gruppi.set(k, []).get(k)).push(p);
 }
@@ -45,4 +56,4 @@ for (const [k, lista] of gruppi) {
   await writeFile(new URL(`dati/schede/${k}.json`, D), JSON.stringify(Object.fromEntries(lista.map((p) => [p.codice, p]))));
 }
 for (const c of proprie.keys()) if (!prodotti.some((p) => p.codice === c)) console.warn(`foto/${c}: nessun prodotto con questo codice`);
-console.log(`${proprie.size} foto proprie, ${prodotti.length} prodotti, ${SUPERMERCATI.length} supermercati → dist/`);
+console.log(`${proprie.size} foto proprie, ${prodotti.filter((p) => p.prezzi).length} prodotti con prezzo, ${prodotti.length} prodotti, ${SUPERMERCATI.length} supermercati → dist/`);

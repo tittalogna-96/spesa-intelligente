@@ -5,6 +5,8 @@ import { valuta } from '../src/regole/punteggio.js';
 import { trovaSupermercati } from '../src/regole/supermercati.js';
 import { normalizza } from '../src/regole/normalizza.js';
 import { leggiCodiceUovo } from '../src/regole/allevamento.js';
+import { CERTIFICAZIONI } from '../src/regole/certificazioni.js';
+import { GLOSSARIO, fontiDi } from '../src/regole/glossario.js';
 import { SEGNALATI, CARNE_LAVORATA } from '../src/regole/segnalati.js';
 
 const p = (x) => ({ nome: 'x', marca: '', categorie: [], etichette: [], ingredienti: '', additivi: [], analisi: [], origini: [], imballaggi: [], ambiente: null, nova: null, ...x });
@@ -81,7 +83,7 @@ test('animali: si parte da 100 e si toglie solo per l’allevamento', () => {
   assert.equal(uova({ categorie: ['en:eggs', 'en:cage-chicken-eggs'] }).punti, 35);
   assert.equal(uova({ codiceUovo: '3 IT 001 TO 036' }).punti, 35);
   const ignote = uova({});
-  assert.equal(ignote.punti, 85); assert.equal(ignote.ignoto, true);
+  assert.equal(ignote.punti, 70); assert.equal(ignote.ignoto, true);
 });
 test('"a terra" in etichetta vince sul tag free-range, "non in gabbia" non è gabbia', () => {
   const x = { ingredienti: 'uova da allevamento a terra, farina', etichette: ['en:free-range'] };
@@ -96,6 +98,11 @@ test('codice dell’uovo', () => {
 });
 test('gli additivi in giallo tolgono 5 punti l’uno, al massimo 25', () => {
   assert.equal(valuta(p({ ingredienti: 'farina, acido citrico, pectina' })).ingredienti.punti, 90);
+});
+test('ogni certificazione, additivo e segnalazione cita una fonte valida', () => {
+  for (const c of CERTIFICAZIONI) assert.match(c.fonte?.url || '', /^https:/, c.id);
+  for (const s of SEGNALATI) for (const x of s.fonti) assert.match(x?.url || '', /^https:/, s.id);
+  for (const v of GLOSSARIO) if (v.gruppo === 'additivo') assert.ok(fontiDi(v).every((x) => x?.url) && fontiDi(v).length, v.spiega);
 });
 test('ogni segnalazione ha spiegazione e fonte', () => {
   for (const s of SEGNALATI) { assert.ok(s.perche.length > 40, s.id); assert.ok(s.fonti.length, s.id); }

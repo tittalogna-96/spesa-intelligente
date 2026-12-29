@@ -109,3 +109,7 @@ footer{background:var(--salvia);color:var(--ink);padding-block:28px;font-size:15
 .metodi li{background:var(--piano);border:2px solid transparent;border-radius:8px;padding:14px;font-size:16px}.metodi strong{display:block;font:800 44px/1 "Barlow Condensed",sans-serif;margin-bottom:6px}
 .metodi [aria-current]{border-color:var(--bosco);background:var(--salvia)}
 @media(max-width:900px){.metodi{grid-template-columns:1fr 1fr}}@media(max-width:480px){.metodi{grid-template-columns:1fr}.metodi li{display:flex;gap:14px}}
+.cartellino .p{font:800 24px/1.1 "Barlow Condensed",sans-serif}.cartellino .p small{font:400 14px Barlow,sans-serif;color:var(--tenue)}
+.prezzi{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.prezzi li{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--riga);border-radius:8px;padding:12px 14px}.prezzi strong{flex:none;font:800 32px/1 "Barlow Condensed",sans-serif}.prezzi small{font-size:14px;color:var(--tenue)}
+dl.ingr .fonti{font-size:14px;margin-top:3px}

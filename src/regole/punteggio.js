@@ -75,9 +75,9 @@ function valutaAnimali(p, voci, cat, cert) {
   if (a.luogo === 'mare') motivi.push(['+', 'Pescato, non allevato']);
   if (a.mangime && !a.bio) { const n = togli(PENALITA.mangime); punti -= n; motivi.push(['-', `Nessun marchio biologico: mangime non biologico (−${n})`]); }
   if (a.mangime && a.bio) motivi.push(['+', 'Mangime biologico']);
-  if (minore && punti < 100) motivi.push([null, 'Penalità dimezzate: ingrediente animale in quantità minore']);
   const ignoto = !a.luogo;
-  if (ignoto) motivi.push(['?', a.pesce ? 'Non è indicato se è pescato o allevato: nessun punto tolto' : 'Non è indicato se gli animali vivono al chiuso o all’aperto: nessun punto tolto']);
+  if (ignoto) { const n = togli(PENALITA.ignoto); punti -= n; motivi.push(['-', `${a.pesce ? 'Non è indicato se è pescato o allevato' : 'Allevamento non dichiarato'} (−${n})`]); }
+  if (minore && punti < 100) motivi.push([null, 'Penalità dimezzate: ingrediente animale in quantità minore']);
   return { punti: limita(punti), specie, motivi, ignoto, allevamento: a };
 }
 

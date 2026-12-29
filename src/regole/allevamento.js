@@ -1,15 +1,13 @@
 // Come vivono gli animali: cosa si riesce a leggere e quanti punti si tolgono.
-// Il voto parte da 100. Si toglie solo per ciò che risulta dall'etichetta.
-export const PENALITA = { gabbia: 50, chiuso: 30, mangime: 15 };
+// Il voto parte da 100. `ignoto` si applica quando l'allevamento non è dichiarato.
+export const PENALITA = { gabbia: 50, chiuso: 30, mangime: 15, ignoto: 15 };
 
-const F_UOVA = [['Camera di commercio di Torino, guida alle etichette delle uova', 'https://portale-etichettatura.lab-to.camcom.it/media/questions/institutions/2/docs/7_guida_etichette_uova.pdf']];
 export const METODI_UOVA = {
   0: { nome: 'Biologico', luogo: 'aperto', bio: true, spiega: 'Le galline escono all’aperto e mangiano mangime biologico.' },
   1: { nome: 'All’aperto', luogo: 'aperto', bio: false, spiega: 'Le galline possono uscire durante il giorno. Il mangime non è biologico.' },
   2: { nome: 'A terra', luogo: 'chiuso', bio: false, spiega: 'Le galline stanno in un capannone chiuso, senza gabbie e senza uscire.' },
   3: { nome: 'In gabbia', luogo: 'gabbia', bio: false, spiega: 'Le galline vivono in gabbia dentro un capannone.' },
 };
-export const FONTI_UOVA = F_UOVA;
 
 /** Legge il codice sul guscio, per esempio "2 IT 001 TO 036". Basta anche la prima cifra. */
 export function leggiCodiceUovo(testo) {

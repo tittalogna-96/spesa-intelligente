@@ -1,3 +1,5 @@
+import { FONTI } from './fonti.js';
+
 // Spiegazioni degli ingredienti. Vince la prima voce che combacia: le voci più
 // specifiche vanno in alto. gruppo: 'additivo' | 'animale' | 'zuccheri' | ''
 const g = (testo, spiega, gruppo = '') => ({ testo, spiega, gruppo });
@@ -12,7 +14,7 @@ export const GLOSSARIO = [
   g(/acido lattico|\blattat[oi]\b|\bE ?270|\bE ?32[567]/i, 'Regola l’acidità. Di solito si ottiene fermentando zuccheri vegetali.', 'additivo'),
   g(/acido malico|acido tartarico|tartrat[oi]|tartarico|acido fumarico|\bE ?296|\bE ?33[4-7]/i, 'Regola l’acidità. Si trova naturalmente nella frutta.', 'additivo'),
   g(/acido sorbico|\bE ?200\b/i, 'Conservante contro le muffe, parente del sorbato di potassio.', 'additivo'),
-  g(/benzoat|acido benzoico|\bE ?21[0-3]/i, 'Conservante per prodotti acidi. Con la vitamina C può formare tracce di benzene.', 'additivo'),
+  g(/benzoat|acido benzoico|\bE ?21[0-3]/i, 'Conservante per prodotti acidi.', 'additivo'),
   g(/propionat|acido propionico|\bE ?28[0-3]/i, 'Conservante contro le muffe, usato nel pane confezionato.', 'additivo'),
   g(/solfit|anidride solforosa|bisolfito|\bE ?22[0-8]/i, 'Conservante e antiossidante. È un allergene da dichiarare.', 'additivo'),
   g(/acetat|diacetat|acido acetico|\bE ?26[0-3]/i, 'Regola l’acidità e conserva. L’acido acetico è quello dell’aceto.', 'additivo'),
@@ -69,9 +71,9 @@ export const GLOSSARIO = [
   g(/siero|latticell|caseina|caseinat|proteine del latte|lattosio|latte|panna|burro|yogurt|formagg|mozzarella|ricotta|mascarpone|parmigiano|grana padano|pecorino|gorgonzola|provol|emmental|cagliata|crema di latte/i, 'Latte o derivato del latte. Contiene lattosio o proteine del latte, che sono un allergene.', 'animale'),
   g(/strutto|lardo|sugna|cotenn/i, 'Grasso di maiale.', 'animale'),
   g(/budell|involucro/i, 'Involucro del salume. Può essere naturale (intestino) o di collagene.', 'animale'),
-  g(/sui[nl]|maiale|prosciutto|pancetta|speck|guanciale|salsicci|mortadella|salame/i, 'Carne di maiale. Senza indicazioni si tratta quasi sempre di allevamento intensivo.', 'animale'),
-  g(/bovin|manzo|vitell|scottona|bresaola/i, 'Carne bovina: è l’ingrediente con le emissioni più alte per chilo.', 'animale'),
-  g(/pollo|tacchin|pollame|avicol|gallin/i, 'Carne di pollame. Senza indicazioni si tratta quasi sempre di allevamento intensivo.', 'animale'),
+  g(/sui[nl]|maiale|prosciutto|pancetta|speck|guanciale|salsicci|mortadella|salame/i, 'Carne di maiale. Senza indicazioni non si può sapere come è stato allevato l’animale.', 'animale'),
+  g(/bovin|manzo|vitell|scottona|bresaola/i, 'Carne bovina: in genere è l’alimento con le emissioni più alte per chilo.', 'animale'),
+  g(/pollo|tacchin|pollame|avicol|gallin/i, 'Carne di pollame. Senza indicazioni non si può sapere come è stato allevato l’animale.', 'animale'),
   g(/agnell|ovin|cavall|equin|conigli|anatra|carne/i, 'Carne.', 'animale'),
   g(/tonn|salmon|acciug|alici|merluzz|sgombr|sardin|pesce|nasello|platessa|trota|orata|branzino|pangasio|surimi/i, 'Pesce. In etichetta dovresti trovare specie, zona e metodo di pesca o allevamento.', 'animale'),
   g(/gamber|calamar|cozz|vongol|seppi|polp[oi]\b|totan|crostace|mollusch/i, 'Crostacei o molluschi, entrambi allergeni.', 'animale'),
@@ -88,7 +90,7 @@ export const GLOSSARIO = [
   g(/ceci|lenticch|fagiol|pisell|fave|lupin|legum|edamame/i, 'Legume: proteine e fibre con un impatto ambientale basso.'),
   g(/nocciol|mandorl|noci|anacard|pistacch|arachid|pinoli|pecan|macadamia/i, 'Frutta secca: grassi buoni e proteine. È un allergene.'),
   g(/sesamo|semi di|chia|lino|zucca semi/i, 'Semi ricchi di grassi e fibre. Il sesamo è un allergene.'),
-  g(/cacao|cioccolat/i, 'Dal cacao. È una coltura a rischio di deforestazione e lavoro minorile: Fairtrade e Rainforest aiutano a scegliere.'),
+  g(/cacao|cioccolat/i, 'Dal cacao. L’Unione europea lo include tra le colture legate alla deforestazione.'),
   g(/caff[eè]|\bt[eè]\b|matcha/i, 'Caffè o tè, stimolante naturale coltivato in Paesi tropicali.'),
   g(/lievit|pasta madre/i, 'Fa crescere l’impasto con la fermentazione.'),
   g(/ferment|coltur|probiotic|bacillus|bifido|streptococcus|lactobacill|lactococcus/i, 'Batteri utili che trasformano latte, carne o verdure.'),
@@ -111,3 +113,16 @@ export const GLOSSARIO = [
 // Solo una funzione ("emulsionante", "conservanti"), senza dire quale additivo
 export const FUNZIONE = /^(correttor[ei]|regolator[ei]|acidificant[ei]|sali di fusione|agent[ei]( \w+)*|additiv[oi]|stabilizzant[ei]|addensant[ei]|gelificant[ei]|emulsionant[ei]|conservant[ei]|antiossidant[ei]|edulcorant[ei]|dolcificant[ei]|colorant[ei]|sequestrant[ei]|umidificant[ei]|antiagglomerant[ei]|esaltator[ei])( (di|dell[ao'’]|del) ?[\wà]+)*$/i;
 export const spiega = (nome) => GLOSSARIO.find((v) => v.testo.test(nome)) || null;
+
+const REGOLE_FONTI = [
+  [/OMS consiglia di non superare/, 'sale'], [/OMS consiglia di restare/, 'zuccheri'], [/acrilammide/, 'acrilammide'],
+  [/emissioni/, 'emissioni'], [/deforestazione/, 'deforestazione'], [/grassi trans/, 'trans'], [/specie, zona e metodo/, 'pesce'],
+  [/codice di allevamento/, 'uova'], [/allergen|celiaci|lassativ|gravidanza|va indicat|deve essere indicato/, 'etichette'],
+];
+/** Fonti di una spiegazione. Vuoto = descrizione generale scritta per il sito. */
+export function fontiDi(voce) {
+  if (!voce) return [];
+  const chiavi = REGOLE_FONTI.filter(([r]) => r.test(voce.spiega)).map(([, k]) => k);
+  if (voce.gruppo === 'additivo') chiavi.unshift('additivi');
+  return [...new Set(chiavi)].map((k) => FONTI[k]);
+}
