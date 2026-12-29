@@ -1,8 +1,9 @@
 // Segnala le fonti che non rispondono. Non blocca nulla: molti siti rifiutano
 // i controlli automatici (403) pur funzionando nel browser.
 import { FONTI } from '../src/regole/fonti.js';
+import { ADDITIVI } from '../src/regole/additivi.js';
 const extra = process.argv.slice(2).map((url) => ({ titolo: 'extra', url }));
-for (const { titolo, url } of [...Object.values(FONTI), ...extra]) {
+for (const { titolo, url } of [...new Map([...Object.values(FONTI), ...ADDITIVI.map((a) => a.valutazione).filter(Boolean), ...extra].map((x) => [x.url, x])).values()]) {
   let esito;
   try {
     const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (SpesaIntelligente, controllo link)' }, signal: AbortSignal.timeout(20000) });
