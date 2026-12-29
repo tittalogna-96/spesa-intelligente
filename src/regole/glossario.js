@@ -76,7 +76,7 @@ export const GLOSSARIO = [
   g(/pollo|tacchin|pollame|avicol|gallin/i, 'Carne di pollame. Senza indicazioni non si può sapere come è stato allevato l’animale.', 'animale'),
   g(/agnell|ovin|cavall|equin|conigli|anatra|carne/i, 'Carne.', 'animale'),
   g(/tonn|salmon|acciug|alici|merluzz|sgombr|sardin|pesce|nasello|platessa|trota|orata|branzino|pangasio|surimi/i, 'Pesce. In etichetta dovresti trovare specie, zona e metodo di pesca o allevamento.', 'animale'),
-  g(/gamber|calamar|cozz|vongol|seppi|polp[oi]\b|totan|crostace|mollusch/i, 'Crostacei o molluschi, entrambi allergeni.', 'animale'),
+  g(/frutti di mare|gamber|calamar|cozz|vongol|seppi|polp[oi]\b|totan|crostace|mollusch/i, 'Crostacei o molluschi, entrambi allergeni.', 'animale'),
   // vegetali e base
   g(/\bacqua\b|\bacqua$/i, 'Acqua. Se è tra i primi ingredienti il prodotto è diluito.'),
   g(/^sale|\bsale\b|cloruro di sodio/i, 'Sale. L’OMS consiglia di non superare 5 g al giorno in totale.'),

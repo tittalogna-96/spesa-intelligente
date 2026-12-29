@@ -4,7 +4,7 @@ import { CERTIFICAZIONI } from './regole/certificazioni.js';
 import { SEGNALATI, LIVELLI, CARNE_LAVORATA, CARNE_ROSSA, ALCOL } from './regole/segnalati.js';
 import { METODI_UOVA, PENALITA, leggiCodiceUovo } from './regole/allevamento.js';
 import { valuta, classe, GIUDIZI, PESI, ADDITIVI } from './regole/punteggio.js';
-import { GUIDA, NOTA_DECRETI, tracciaProdotto } from './regole/tracciabilita.js';
+import { ATTREZZI, GUIDA, NOTA_DECRETI, ZONE_FAO, ZONE_MED, tracciaProdotto } from './regole/tracciabilita.js';
 import { PUNTI_ZUCCHERI } from './regole/zuccheri.js';
 import { FONTI } from './regole/fonti.js';
 import { CAMPI, normalizza } from './regole/normalizza.js';
@@ -36,7 +36,7 @@ const FORME = {
   vaschetta: '<path d="M6 82h88l-9 52H15z"/><path d="M6 74h88v8H6z" fill-opacity=".65"/>',
   busta: '<path d="M18 18c20 6 44 6 64 0-5 38-5 78 0 116-20-6-44-6-64 0 5-38 5-78 0-116z"/>',
 };
-const TINTE = { salumi: ['vaschetta', '#b0606a'], carne: ['vaschetta', '#9c4a45'], pesce: ['vaschetta', '#3d7fa6'], uova: ['vaschetta', '#a9814f'], formaggi: ['vaschetta', '#c79a2b'], latticini: ['vasetto', '#5b8fb9'], gelati: ['vasetto', '#a8739b'], condimenti: ['bottiglia', '#6f7d2a'], bevande: ['bottiglia', '#33877a'], alcolici: ['bottiglia', '#5c3b54'], 'frutta-verdura': ['busta', '#4f8a3a'], snack: ['busta', '#bf6a22'], legumi: ['busta', '#7f6a35'], cereali: ['scatola', '#345f95'], dolci: ['scatola', '#7a4b35'], sostituti: ['scatola', '#3f8060'] };
+const TINTE = { salumi: ['vaschetta', '#b0606a'], carne: ['vaschetta', '#9c4a45'], pesce: ['vaschetta', '#3d7fa6'], uova: ['vaschetta', '#a9814f'], formaggi: ['vaschetta', '#c79a2b'], latticini: ['vasetto', '#5b8fb9'], gelati: ['vasetto', '#a8739b'], condimenti: ['bottiglia', '#6f7d2a'], bevande: ['bottiglia', '#33877a'], alcolici: ['bottiglia', '#5c3b54'], 'frutta-verdura': ['busta', '#4f8a3a'], snack: ['busta', '#bf6a22'], legumi: ['busta', '#7f6a35'], cereali: ['scatola', '#345f95'], farine: ['busta', '#a58b52'], confetture: ['vasetto', '#7d4a6e'], dolci: ['scatola', '#7a4b35'], sostituti: ['scatola', '#3f8060'] };
 const disegno = (g) => { const [f, t] = TINTE[g] || ['scatola', '#77706a']; return `<svg viewBox="0 0 100 140" fill="${t}" aria-hidden="true">${FORME[f]}<path d="M30 88h34v22H30z" fill="#fff" fill-opacity=".85"/></svg>`; };
 const immagine = (url, g) => (url.startsWith(FOTO) || /^foto\/\d+\.\w+$/.test(url) ? `<img src="${esc(url)}" alt="" loading="lazy" data-g="${esc(g)}">` : disegno(g));
 document.addEventListener('error', (e) => { if (e.target.dataset?.g) e.target.outerHTML = disegno(e.target.dataset.g); }, true);
@@ -139,7 +139,7 @@ function ricorda(c, valore) {
 function traccia(p, v) {
   const { guida, righe } = tracciaProdotto(p, v);
   const g = GUIDA.find((x) => x.id === guida);
-  return `<dl class="traccia">${righe.map(([k, x]) => `<div${x ? '' : ' class="vuoto"'}><dt>${esc(k)}</dt><dd>${x ? esc(x) : 'Non risulta dai dati'}</dd></div>`).join('')}</dl>
+  return `<dl class="traccia">${righe.map(([k, x, nota]) => `<div${x ? '' : ' class="vuoto"'}><dt>${esc(k)}</dt><dd>${x ? esc(x) : 'Non risulta dai dati'}${x && nota ? `<small>${esc(nota)}</small>` : ''}</dd></div>`).join('')}</dl>
   <p class="nota">“Non risulta” vuol dire che nessuno l’ha trascritto: può comunque essere sulla confezione. <a href="#tracciabilita">Cosa cercare in etichetta: ${esc(g.nome.toLowerCase())}</a></p>${cita([schedaOFF(p, 'etichetta su Open Food Facts'), ...g.fonti.slice(0, 2)])}`;
 }
 
@@ -203,11 +203,22 @@ $('v-ingredienti').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono di
 <div class="banda piano"><h2>Cosa segnaliamo</h2><dl class="ingr">${[CARNE_LAVORATA, ALCOL, CARNE_ROSSA, ...SEGNALATI].map((s) => segnalata(s)).join('')}</dl></div>
 <div class="banda"><h2>Perché non tutti gli emulsionanti</h2><p>Gli emulsionanti sono una famiglia molto varia. Nello studio francese del 2024 le associazioni più robuste riguardavano i mono- e digliceridi e le carragenine. Lecitine e altri emulsionanti sono in giallo, perché oggi non c’è una prova sufficiente per metterli in rosso.</p><h2>Cosa vuol dire il giallo</h2><dl class="ingr"><div class="giallo"><dt>Lecitina di soia<br><span class="livello">Additivo</span></dt><dd>Esempio. In giallo c’è ogni additivo che riconosciamo: emulsionanti, conservanti, coloranti, addensanti, dolcificanti, correttori di acidità e così via. Alcuni sono di sintesi, altri di origine naturale, come la vitamina C o la pectina. Sono tutti autorizzati. Ognuno toglie ${ADDITIVI.ognuno} punti agli ingredienti, fino a ${ADDITIVI.massimo}.</dd></div></dl>${cita([FONTI.additivi])}<h2>Cosa vuol dire il viola</h2><dl class="ingr"><div class="viola"><dt>Sciroppo di glucosio<br><span class="livello">Zucchero aggiunto</span></dt><dd>Esempio. In viola ci sono zucchero, sciroppi, destrosio, fruttosio, miele e succhi concentrati usati per dolcificare. Non segnaliamo gli zuccheri già presenti in latte e frutta. Tolgono ${PUNTI_ZUCCHERI.tanto} punti agli ingredienti se sono tra i primi tre, altrimenti ${PUNTI_ZUCCHERI.poco}: la lista va dal più al meno presente.</dd></div></dl>${cita([FONTI.zuccheri, FONTI.senzaZuccheri, FONTI.etichette])}</div>`;
 $('v-certificazioni').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono dire i marchi</h1><p class="intro">Il cerchio continuo è una certificazione con controlli. Il cerchio tratteggiato è una dichiarazione del produttore.</p></div><div class="banda">${CERTIFICAZIONI.map(certificazione).join('')}</div>`;
+const griglia = (o) => `<ul class="zone">${Object.entries(o).map(([k, n]) => `<li><strong>${k}</strong> ${esc(n)}</li>`).join('')}</ul>`;
+function blocco(b) {
+  const corpo = `${b.testo ? `<p>${esc(b.testo)}</p>` : ''}${b.righe ? `<dl class="guida">${b.righe.map(([k, t]) => `<div><dt>${esc(k)}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>` : ''}
+  ${b.attrezzi ? `<p>Dal più delicato al più pesante per fondali e altre specie, in linea generale. Conta molto anche come è gestita la singola pesca.</p><div class="attrezzi">${ATTREZZI.map((a) => `<div><h4>${esc(a.nome)}</h4><p>${esc(a.come)}</p><p><b>Sul mare.</b> ${esc(a.mare)}</p><p><b>Sulla qualità.</b> ${esc(a.qualita)}</p>${cita(a.fonti)}</div>`).join('')}</div>` : ''}
+  ${b.zone ? `${griglia(ZONE_FAO)}<h4>Dentro la zona 37</h4>${griglia(ZONE_MED)}` : ''}${b.fonti ? cita(b.fonti) : ''}`;
+  return b.chiuso ? `<details><summary>${esc(b.titolo)}</summary>${corpo}</details>` : `<h3>${esc(b.titolo)}</h3>${corpo}`;
+}
 const STATO = { Obbligatorio: 'si', Facoltativo: 'no', 'Decreto italiano': 'temp' };
-$('v-tracciabilita').innerHTML = `<div class="banda apertura"><h1>Da dove viene quello che mangi</h1><p class="intro">Cosa deve dire l’etichetta, genere per genere, e cosa invece dipende dalla volontà del produttore.</p>
+$('v-tracciabilita').innerHTML = `<div class="banda apertura"><h1>Da dove viene quello che mangi</h1><p class="intro">Cosa deve dire l’etichetta, genere per genere, e cosa invece dipende dalla volontà del produttore. Dove non c’è una fonte, il testo è una spiegazione generale di questo sito.</p>
 <div class="salti">${GUIDA.map((g) => `<button type="button" data-g="${g.id}">${esc(g.nome)}</button>`).join('')}</div></div>
-${GUIDA.map((g, i) => `<div class="banda${i % 2 ? ' piano' : ''}" id="g-${g.id}"><h2>${esc(g.nome)}</h2><p>${esc(g.intro)}</p>${g.id === 'uova' ? `<div id="lettore-uova">${lettore('', null, 'codice-libero')}</div>` : ''}
-<dl class="guida">${g.righe.map(([k, t, o]) => `<div><dt>${esc(k)}<br><span class="obbligo ${STATO[o]}">${o}</span></dt><dd>${esc(t)}</dd></div>`).join('')}</dl>${g.righe.some((x) => x[2] === 'Decreto italiano') ? `<p class="nota">${esc(NOTA_DECRETI)}</p>` : ''}${cita(g.fonti)}</div>`).join('')}`;
+${GUIDA.map((g, i) => `<div class="banda${i % 2 ? ' piano' : ''}" id="g-${g.id}"><h2>${esc(g.nome)}</h2><p>${esc(g.intro)}</p>
+${g.codice ? `<ol class="codice" aria-label="Esempio di codice: ${g.codice.map((x) => x[0]).join(' ')}">${g.codice.map(([c, k, t]) => `<li><strong>${c}</strong><b>${esc(k)}</b><span>${esc(t)}</span></li>`).join('')}</ol><h3>Prova con il tuo uovo</h3><div id="lettore-uova">${lettore('', null, 'codice-libero')}</div>` : ''}
+<h3>Cosa cercare in etichetta</h3><dl class="guida">${g.righe.map(([k, t, o]) => `<div><dt>${esc(k)}<br><span class="obbligo ${STATO[o]}">${o}</span></dt><dd>${esc(t)}</dd></div>`).join('')}</dl>
+${g.righe.some((x) => x[2] === 'Decreto italiano') ? `<p class="nota">${esc(NOTA_DECRETI)}</p>` : ''}${cita(g.fonti)}
+${(g.blocchi || []).map(blocco).join('')}
+${g.marchi ? `<details><summary>Cosa vogliono dire le certificazioni (${g.marchi.length})</summary><dl class="guida">${g.marchi.map((id) => CERTIFICAZIONI.find((c) => c.id === id)).map((c) => `<div><dt>${esc(c.nome)}<br><span class="obbligo ${c.tipo === 'certificazione' ? 'si' : 'no'}">${c.tipo === 'certificazione' ? 'Con controlli' : 'Dichiarazione'}</span></dt><dd>${esc(c.significa)} <b>Cosa non garantisce.</b> ${esc(c.limiti)}${cita([c.fonte])}</dd></div>`).join('')}</dl></details>` : ''}</div>`).join('')}`;
 document.querySelector('.salti').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const t = $(`g-${b.dataset.g}`); t.scrollIntoView(); t.tabIndex = -1; t.focus({ preventScroll: true });

@@ -7,7 +7,7 @@ import { normalizza } from '../src/regole/normalizza.js';
 import { leggiCodiceUovo } from '../src/regole/allevamento.js';
 import { CERTIFICAZIONI } from '../src/regole/certificazioni.js';
 import { GLOSSARIO, fontiDi } from '../src/regole/glossario.js';
-import { tracciaProdotto } from '../src/regole/tracciabilita.js';
+import { ATTREZZI, GUIDA, tracciaProdotto } from '../src/regole/tracciabilita.js';
 import { SEGNALATI, CARNE_LAVORATA } from '../src/regole/segnalati.js';
 
 const p = (x) => ({ nome: 'x', marca: '', categorie: [], etichette: [], ingredienti: '', additivi: [], analisi: [], origini: [], imballaggi: [], ambiente: null, nova: null, ...x });
@@ -121,6 +121,21 @@ test('tracciabilità del singolo prodotto', () => {
   assert.equal(tr({ categorie: ['en:cheeses'], ingredienti: 'latte. Paese di mungitura: Italia' })['Paese di mungitura'], 'Italia');
   assert.equal(tr({ categorie: ['en:fishes'], ingredienti: 'trota, pescato in acque dolci' })['Pescato o allevato'], 'Pescato in acque dolci');
   assert.equal(tr({ categorie: ['en:beef'], ingredienti: 'carne di bovino. Nato in Francia, allevato in Italia, macellato in Italia' })['Nato in'], 'Francia');
+});
+test('confetture e farine sono generi a parte', () => {
+  const g = (nome, categorie = []) => valuta(p({ nome, categorie })).categoria.id;
+  assert.equal(g('Confettura extra di fragole'), 'confetture');
+  assert.equal(g('x', ['en:sweet-spreads', 'en:fruit-jams', 'en:jams']), 'confetture');
+  assert.equal(g('Crostata alla marmellata di albicocche'), 'dolci');
+  assert.equal(g('Farina di grano tenero tipo 00'), 'farine');
+  assert.equal(g('Spaghetti di semola'), 'cereali');
+});
+test('la guida usa solo certificazioni e fonti esistenti', () => {
+  for (const s of GUIDA) {
+    for (const id of s.marchi || []) assert.ok(CERTIFICAZIONI.some((c) => c.id === id), id);
+    for (const x of [...s.fonti, ...(s.blocchi || []).flatMap((b) => b.fonti || [])]) assert.match(x?.url || '', /^https:/, s.id);
+  }
+  for (const a of ATTREZZI) assert.ok(a.fonti.every((x) => x?.url), a.nome);
 });
 test('ogni segnalazione ha spiegazione e fonte', () => {
   for (const s of SEGNALATI) { assert.ok(s.perche.length > 40, s.id); assert.ok(s.fonti.length, s.id); }

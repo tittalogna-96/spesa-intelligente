@@ -17,7 +17,7 @@ const SPECIE = [
   { id: 'bovino', nome: 'bovino', testo: /bovin|manzo|vitell|scottona|bresaola/i, tag: /(beef|veal|bresaola)/ },
   { id: 'altra-carne', nome: 'altra carne', testo: /agnell|cavall|equin|conigli|\bcarn[ei]\b|gelatina(?! vegetale)(?! di frutta)/i, tag: /(^meats$|lamb|rabbit|horse)/ },
   { id: 'pesce', nome: 'pesce', testo: /tonn[oi]|salmon|acciug|\balici|merluzz|sgombr|sardin|\bpesce|nasello|platessa|\btrota|\borata|branzino|pangasio|surimi/i, tag: /(^fishes|tuna|salmon|anchov|sardine|mackerel|^seafood$)/ },
-  { id: 'molluschi', nome: 'crostacei o molluschi', testo: /gamber|calamar|cozz[ae]|vongol|seppi[ae]|\bpolpo\b|totan|crostace|mollusch/i, tag: /(shrimp|mollusc|crustacean|squid|mussel)/ },
+  { id: 'molluschi', nome: 'crostacei o molluschi', testo: /frutti di mare|gamber|calamar|cozz[ae]|vongol|seppi[ae]|\bpolpo\b|totan|crostace|mollusch/i, tag: /(shrimp|mollusc|crustacean|squid|mussel)/ },
   { id: 'uova', nome: 'uova', testo: /\buov[oa]\b|albume|tuorl[oi]|ovoprodott/i, tag: /(chicken-eggs|^eggs$)/ },
   { id: 'latte', nome: 'latte', testo: /siero (di|del) latte|latticell|casein|\blatte\b|\bpanna\b|\bburro\b|yogurt|formagg|mozzarella|ricotta|mascarpone|parmigiano|grana padano|pecorino|gorgonzola|provol|emmental|cagliata|lattosio/i, tag: /(^dairies$|^cheeses|^milks$|yogurts$|^butters$)/ },
   { id: 'miele', nome: 'miele', testo: /\bmiele\b|pappa reale/i, tag: /^honeys$/ },
@@ -25,7 +25,7 @@ const SPECIE = [
 const FINTI = /\b(latte|crema|yogurt|bevanda|burro|panna) (vegetale )?(di|a base di) ?(cocco|soia|mandorl\w*|avena|riso|cacao|karit[eé]|arachidi|nocciol\w*)|burro cacao|fagiol\w* (di spagna|burro)|noce di burro|acido lattico|fermenti lattici|senza (lattosio|latte|uova|glutine|burro)|(ad alto contenuto di|delattosat\w*)|privo di lattosio/gi;
 const PRINCIPALE = new Set(['salumi', 'carne', 'pesce', 'uova', 'formaggi', 'latticini']);
 // Generi vegetali anche quando la lista degli ingredienti manca
-const VEGETALE = new Set(['frutta-verdura', 'legumi', 'bevande', 'alcolici', 'sostituti']);
+const VEGETALE = new Set(['frutta-verdura', 'legumi', 'bevande', 'alcolici', 'sostituti', 'farine', 'confetture']);
 const CEREALI_SEMPLICI = /\b(riso|farina|semola|spaghett\w+|penne|fusilli|rigatoni|linguine|farro|orzo|quinoa|polenta|cous ?cous|avena|patate)\b/i;
 const limita = (n, a = 0, b = 100) => Math.round(Math.min(b, Math.max(a, n)));
 
