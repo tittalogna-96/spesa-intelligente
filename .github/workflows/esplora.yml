@@ -1,0 +1,16 @@
+name: Esplora (temporaneo)
+on:
+  push:
+    branches: [prima-versione]
+    paths: ['scripts/esplora.js']
+permissions:
+  contents: read
+jobs:
+  esplora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: curl -fsSL -A "SpesaIntelligente/0.1 (https://github.com/tittalogna-96/spesa-intelligente)" https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz | gzip -dc | LC_ALL=C grep -F '"en:italy"' | node scripts/esplora.js
