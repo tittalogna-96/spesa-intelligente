@@ -45,10 +45,10 @@
 {"id":30490,"codice":"20289119","prezzo":1.29,"data":"2024-07-22","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Milano","quantita":null,"unita":""}
 {"id":30491,"codice":"8000262000253","prezzo":1.79,"data":"2024-07-22","offerta":false,"pieno":null,"negozio":"Barbarano Romano","catena":"","citta":"Barbarano Romano","quantita":1000,"unita":"ml"}
 {"id":30570,"codice":"20319229","prezzo":1.09,"data":"2024-07-24","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Lucca","quantita":160,"unita":"g"}
-{"id":30571,"codice":"20166090","prezzo":0.69,"data":"2024-07-24","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Lucca","quantita":255,"unita":"g"}
 {"id":30572,"codice":"20009809","prezzo":0.59,"data":"2024-07-24","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Lucca","quantita":null,"unita":""}
 {"id":30573,"codice":"8001129850509","prezzo":1.39,"data":"2024-07-24","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Lucca","quantita":null,"unita":""}
 {"id":30574,"codice":"4056489721062","prezzo":1.29,"data":"2024-07-24","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Lucca","quantita":1000,"unita":"g"}
+{"id":30575,"codice":"4056489228745","prezzo":4.39,"data":"2024-07-24","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Lucca","quantita":null,"unita":""}
 {"id":30576,"codice":"8001129850059","prezzo":1.39,"data":"2024-07-24","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Lucca","quantita":null,"unita":""}
 {"id":30577,"codice":"4056489524465","prezzo":1.98,"data":"2024-07-24","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Lucca","quantita":null,"unita":""}
 {"id":30578,"codice":"4056489163213","prezzo":0.99,"data":"2024-07-24","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Lucca","quantita":1000,"unita":"g"}
@@ -148,7 +148,7 @@
 {"id":33773,"codice":"8034066371714","prezzo":1.79,"data":"2024-09-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Mazara del Vallo","quantita":200,"unita":"g"}
 {"id":33774,"codice":"8003170076877","prezzo":0.12,"data":"2024-09-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Mazara del Vallo","quantita":null,"unita":""}
 {"id":33775,"codice":"8003160420246","prezzo":1.49,"data":"2024-09-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Mazara del Vallo","quantita":300,"unita":"g"}
-{"id":33778,"codice":"8033256002438","prezzo":1.15,"data":"2024-09-10","offerta":false,"pieno":null,"negozio":"Decò","catena":"Decò","citta":"Mazara del Vallo","quantita":180,"unita":"g"}
+{"id":33779,"codice":"8076809529709","prezzo":1.59,"data":"2024-09-10","offerta":false,"pieno":null,"negozio":"Decò","catena":"Decò","citta":"Mazara del Vallo","quantita":300,"unita":"g"}
 {"id":33780,"codice":"8033256107256","prezzo":1.99,"data":"2024-09-10","offerta":false,"pieno":null,"negozio":"Decò","catena":"Decò","citta":"Mazara del Vallo","quantita":null,"unita":""}
 {"id":33781,"codice":"8032595384540","prezzo":0.2,"data":"2024-09-10","offerta":false,"pieno":null,"negozio":"Decò","catena":"Decò","citta":"Mazara del Vallo","quantita":null,"unita":""}
 {"id":33782,"codice":"8076809572187","prezzo":1.99,"data":"2024-09-10","offerta":false,"pieno":null,"negozio":"Decò","catena":"Decò","citta":"Mazara del Vallo","quantita":250,"unita":"g"}
@@ -157,7 +157,6 @@
 {"id":33785,"codice":"8033256009666","prezzo":2.09,"data":"2024-09-10","offerta":false,"pieno":null,"negozio":"Decò","catena":"Decò","citta":"Mazara del Vallo","quantita":120,"unita":"g"}
 {"id":33786,"codice":"8033256095232","prezzo":2.99,"data":"2024-09-10","offerta":false,"pieno":null,"negozio":"Decò","catena":"Decò","citta":"Mazara del Vallo","quantita":200,"unita":"g"}
 {"id":33787,"codice":"8032595384540","prezzo":0.2,"data":"2024-09-10","offerta":false,"pieno":null,"negozio":"Decò","catena":"Decò","citta":"Mazara del Vallo","quantita":null,"unita":""}
-{"id":33788,"codice":"8003170076877","prezzo":0.12,"data":"2024-09-10","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Mazara del Vallo","quantita":null,"unita":""}
 {"id":33789,"codice":"8076809529709","prezzo":1.99,"data":"2024-09-10","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Mazara del Vallo","quantita":300,"unita":"g"}
 {"id":33790,"codice":"8034066371714","prezzo":1.79,"data":"2024-09-10","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Mazara del Vallo","quantita":200,"unita":"g"}
 {"id":33791,"codice":"8034066371714","prezzo":1.79,"data":"2024-09-12","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Mazara del Vallo","quantita":200,"unita":"g"}
@@ -220,10 +219,9 @@
 {"id":44530,"codice":"8010265640202","prezzo":2.89,"data":"2024-09-30","offerta":false,"pieno":null,"negozio":"Decò","catena":"Decò","citta":"Mazara del Vallo","quantita":375,"unita":"g"}
 {"id":44531,"codice":"8032595384540","prezzo":0.2,"data":"2024-09-30","offerta":false,"pieno":null,"negozio":"Decò","catena":"Decò","citta":"Mazara del Vallo","quantita":null,"unita":""}
 {"id":44581,"codice":"8002004215079","prezzo":5.49,"data":"2024-11-09","offerta":true,"pieno":null,"negozio":"Esselunga","catena":"Esselunga","citta":"Milano","quantita":400,"unita":"g"}
+{"id":44582,"codice":"8004127000693","prezzo":4.19,"data":"2024-11-09","offerta":true,"pieno":5.99,"negozio":"Esselunga","catena":"Esselunga","citta":"Milano","quantita":300,"unita":"g"}
 {"id":44583,"codice":"8015895000037","prezzo":3.99,"data":"2024-11-09","offerta":false,"pieno":null,"negozio":"Esselunga","catena":"Esselunga","citta":"Milano","quantita":null,"unita":""}
-{"id":44584,"codice":"8034066371868","prezzo":1.63,"data":"2024-11-09","offerta":false,"pieno":null,"negozio":"Esselunga","catena":"Esselunga","citta":"Milano","quantita":null,"unita":""}
 {"id":44585,"codice":"8002330013882","prezzo":0.99,"data":"2024-11-09","offerta":false,"pieno":null,"negozio":"Esselunga","catena":"Esselunga","citta":"Milano","quantita":80,"unita":"g"}
-{"id":44586,"codice":"8002330022266","prezzo":2.59,"data":"2024-11-09","offerta":false,"pieno":null,"negozio":"Esselunga","catena":"Esselunga","citta":"Milano","quantita":130,"unita":"g"}
 {"id":44587,"codice":"8032644911123","prezzo":5.2,"data":"2024-11-09","offerta":false,"pieno":null,"negozio":"Esselunga","catena":"Esselunga","citta":"Milano","quantita":300,"unita":"g"}
 {"id":44588,"codice":"8002330005528","prezzo":5.45,"data":"2024-11-09","offerta":true,"pieno":7.79,"negozio":"Esselunga","catena":"Esselunga","citta":"Milano","quantita":null,"unita":""}
 {"id":44589,"codice":"8076809532372","prezzo":1.69,"data":"2024-11-09","offerta":false,"pieno":null,"negozio":"Esselunga","catena":"Esselunga","citta":"Milano","quantita":330,"unita":"g"}
@@ -267,14 +265,7 @@
 {"id":52609,"codice":"9005300803321","prezzo":2.69,"data":"2024-11-26","offerta":false,"pieno":null,"negozio":"MPREIS","catena":"MPREIS","citta":"St. Pauls - San Paolo","quantita":150,"unita":"g"}
 {"id":52978,"codice":"5410041001204","prezzo":3.5,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":100,"unita":"g"}
 {"id":52979,"codice":"7622300571351","prezzo":3.5,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":100,"unita":"g"}
-{"id":52980,"codice":"5410041143508","prezzo":3.5,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":100,"unita":"g"}
-{"id":52981,"codice":"5000396021189","prezzo":2.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":200,"unita":"g"}
-{"id":52982,"codice":"8000090600205","prezzo":3.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":85,"unita":"g"}
-{"id":52983,"codice":"7622202032134","prezzo":2.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":null,"unita":""}
 {"id":52984,"codice":"8003130167928","prezzo":3.29,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":null,"unita":""}
-{"id":52985,"codice":"8003130127922","prezzo":3.29,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":150,"unita":"g"}
-{"id":52986,"codice":"8003130141782","prezzo":3.29,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":null,"unita":""}
-{"id":52987,"codice":"8003130332791","prezzo":3.19,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":120,"unita":"g"}
 {"id":52988,"codice":"8003130332753","prezzo":3.19,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":null,"unita":""}
 {"id":52989,"codice":"8410199021168","prezzo":3.1,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":140,"unita":"g"}
 {"id":52990,"codice":"8003130144974","prezzo":3.19,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":190,"unita":"g"}
@@ -285,13 +276,11 @@
 {"id":52995,"codice":"8008342000179","prezzo":6.4,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":null,"unita":""}
 {"id":52996,"codice":"4017100020520","prezzo":2.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":null,"unita":""}
 {"id":52997,"codice":"8005740092836","prezzo":3.42,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":90,"unita":"g"}
-{"id":52998,"codice":"7622300292508","prezzo":5.25,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":180,"unita":"g"}
 {"id":52999,"codice":"7622210453327","prezzo":5.25,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":156,"unita":"g"}
 {"id":53000,"codice":"7622210635396","prezzo":5.25,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":150,"unita":"g"}
 {"id":53001,"codice":"7622201137052","prezzo":3.27,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":110,"unita":"g"}
 {"id":53002,"codice":"8076809580670","prezzo":4.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":300,"unita":"g"}
 {"id":53003,"codice":"8076809580694","prezzo":4.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":300,"unita":"g"}
-{"id":53004,"codice":"8013355999501","prezzo":4.12,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":165,"unita":"g"}
 {"id":53005,"codice":"7614500003466","prezzo":8.52,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":100,"unita":"g"}
 {"id":53006,"codice":"8000500391228","prezzo":4.59,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":250,"unita":"g"}
 {"id":53007,"codice":"8007640818844","prezzo":2.65,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":null,"unita":""}
@@ -303,11 +292,7 @@
 {"id":53013,"codice":"8000500269169","prezzo":3.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":128,"unita":"g"}
 {"id":53014,"codice":"8076809574969","prezzo":4.12,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":168,"unita":"g"}
 {"id":53015,"codice":"4021700900021","prezzo":2.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":200,"unita":"g"}
-{"id":53017,"codice":"8076809569699","prezzo":8.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":672,"unita":"g"}
-{"id":53018,"codice":"8009750922442","prezzo":1.69,"data":"2024-11-29","offerta":true,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":null,"unita":""}
-{"id":53019,"codice":"8001311043603","prezzo":8.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":500,"unita":"g"}
-{"id":53020,"codice":"8009750922411","prezzo":1.69,"data":"2024-11-29","offerta":true,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":null,"unita":""}
-{"id":53025,"codice":"8076809523820","prezzo":1.45,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
+{"id":53016,"codice":"3103220059647","prezzo":2.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Autogrill","catena":"Autogrill","citta":"Salbertrand","quantita":175,"unita":"g"}
 {"id":53026,"codice":"8076802085738","prezzo":1.15,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
 {"id":53027,"codice":"8076800000139","prezzo":1.15,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
 {"id":53028,"codice":"8076800195033","prezzo":1.15,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
@@ -317,7 +302,6 @@
 {"id":53032,"codice":"8076800315097","prezzo":1.15,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
 {"id":53033,"codice":"8076802085837","prezzo":1.15,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
 {"id":53034,"codice":"8076809523844","prezzo":1.45,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
-{"id":53035,"codice":"8076802085493","prezzo":1.15,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
 {"id":53036,"codice":"8076800315271","prezzo":1.15,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
 {"id":53037,"codice":"8076809532938","prezzo":1.59,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
 {"id":53038,"codice":"8076809532891","prezzo":1.59,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
@@ -333,7 +317,6 @@
 {"id":53049,"codice":"80007104","prezzo":6.65,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":250,"unita":"g"}
 {"id":53050,"codice":"8000070036253","prezzo":8.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
 {"id":53051,"codice":"80007128","prezzo":5.29,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":250,"unita":"g"}
-{"id":53052,"codice":"80007340","prezzo":5.09,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":250,"unita":"g"}
 {"id":53053,"codice":"8000070038028","prezzo":8.59,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"g"}
 {"id":53054,"codice":"8003753915050","prezzo":7.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":250,"unita":"g"}
 {"id":53055,"codice":"8003753900490","prezzo":7.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":250,"unita":"g"}
@@ -343,7 +326,6 @@
 {"id":53059,"codice":"8001800001954","prezzo":7.59,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":null,"unita":""}
 {"id":53060,"codice":"80000822","prezzo":5.25,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":100,"unita":"g"}
 {"id":53061,"codice":"80000815","prezzo":5.35,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":100,"unita":"g"}
-{"id":53062,"codice":"7613037067446","prezzo":6.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":100,"unita":"g"}
 {"id":53063,"codice":"8012666017119","prezzo":2.59,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":null,"unita":""}
 {"id":53064,"codice":"8012666011612","prezzo":4.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":null,"unita":""}
 {"id":53065,"codice":"8012666028047","prezzo":3.59,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":null,"unita":""}
@@ -355,69 +337,76 @@
 {"id":53071,"codice":"8056269710145","prezzo":2.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":null,"unita":""}
 {"id":53073,"codice":"8012666071111","prezzo":1.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53074,"codice":"5411188115366","prezzo":3.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53075,"codice":"5411188110835","prezzo":3.55,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53076,"codice":"5411188122661","prezzo":3.55,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53077,"codice":"5411188128311","prezzo":3.39,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53078,"codice":"5411188124689","prezzo":3.65,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53079,"codice":"8006040257109","prezzo":1.85,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":230,"unita":"g"}
-{"id":53080,"codice":"8012666063604","prezzo":1.65,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":750,"unita":"ml"}
-{"id":53082,"codice":"8012666021789","prezzo":2.35,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":null,"unita":""}
-{"id":53084,"codice":"5411188513469","prezzo":1.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":500,"unita":"ml"}
-{"id":53085,"codice":"5411188553304","prezzo":3.25,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53086,"codice":"8000500398418","prezzo":6.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":750,"unita":"g"}
 {"id":53087,"codice":"8000500426494","prezzo":4.85,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":350,"unita":"g"}
 {"id":53088,"codice":"80051411","prezzo":3.25,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":220,"unita":"g"}
 {"id":53089,"codice":"80176527","prezzo":2.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":400,"unita":"g"}
 {"id":53090,"codice":"8006380226001","prezzo":4.85,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":200,"unita":"g"}
 {"id":53091,"codice":"8012666500369","prezzo":9.39,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Torino","quantita":null,"unita":""}
-{"id":53155,"codice":"8012666049684","prezzo":2.09,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53156,"codice":"8076800315479","prezzo":1.15,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":500,"unita":"g"}
-{"id":53157,"codice":"8076809523844","prezzo":1.39,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":500,"unita":"g"}
-{"id":53159,"codice":"8012666052998","prezzo":1.89,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53161,"codice":"8012666041275","prezzo":1.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53163,"codice":"8012666052202","prezzo":0.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53165,"codice":"8012666052196","prezzo":0.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53168,"codice":"8012666054763","prezzo":0.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":500,"unita":"ml"}
 {"id":53176,"codice":"8014207000208","prezzo":3.75,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":500,"unita":"g"}
-{"id":53177,"codice":"8012666053377","prezzo":5.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53178,"codice":"8012666031238","prezzo":4.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53180,"codice":"8012666031184","prezzo":5.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":500,"unita":"ml"}
-{"id":53181,"codice":"8012666031191","prezzo":9.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53182,"codice":"8012666031221","prezzo":9.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53183,"codice":"8012666012411","prezzo":10.9,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
 {"id":53184,"codice":"8002114018232","prezzo":13.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53186,"codice":"8012666507719","prezzo":12.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53187,"codice":"8012666502509","prezzo":12.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53189,"codice":"8012666069095","prezzo":6.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53190,"codice":"8012666016921","prezzo":2.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53191,"codice":"8012666069071","prezzo":6.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53192,"codice":"8012666058464","prezzo":4.19,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53194,"codice":"8012666069088","prezzo":6.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53195,"codice":"8012666053223","prezzo":2.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":500,"unita":"ml"}
-{"id":53197,"codice":"8001720011033","prezzo":4.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"g"}
-{"id":53198,"codice":"8012666009411","prezzo":2.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
-{"id":53199,"codice":"8012666014026","prezzo":6.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
+{"id":53202,"codice":"8012666009466","prezzo":2.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
+{"id":53203,"codice":"8001780150239","prezzo":5.29,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":560,"unita":"ml"}
+{"id":53205,"codice":"8001780150031","prezzo":6.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":560,"unita":"ml"}
+{"id":53208,"codice":"80050865","prezzo":4.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
+{"id":53209,"codice":"80051411","prezzo":3.19,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":220,"unita":"g"}
+{"id":53211,"codice":"8034097877131","prezzo":2.29,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":290,"unita":"g"}
+{"id":53212,"codice":"8000500310427","prezzo":3.55,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":304,"unita":"g"}
+{"id":53214,"codice":"8076809577274","prezzo":2.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":68,"unita":"g"}
+{"id":53216,"codice":"8000500391228","prezzo":3.39,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":250,"unita":"g"}
+{"id":53217,"codice":"8000500227848","prezzo":1.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":132,"unita":"g"}
+{"id":53219,"codice":"8000500301609","prezzo":3.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
 {"id":53220,"codice":"0800300195204","prezzo":6.39,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
+{"id":53221,"codice":"8000500310397","prezzo":2.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":166,"unita":"g"}
+{"id":53223,"codice":"3560071483357","prezzo":1.59,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
+{"id":53224,"codice":"8012666054961","prezzo":1.95,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":350,"unita":"g"}
+{"id":53225,"codice":"8000500426494","prezzo":4.85,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":350,"unita":"g"}
+{"id":53226,"codice":"8076809573252","prezzo":3.09,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":260,"unita":"g"}
+{"id":53227,"codice":"8000500398418","prezzo":6.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":750,"unita":"g"}
+{"id":53228,"codice":"8076809580618","prezzo":2.35,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":330,"unita":"g"}
+{"id":53230,"codice":"8076809585576","prezzo":2.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":300,"unita":"g"}
+{"id":53231,"codice":"8076809578578","prezzo":2.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":300,"unita":"g"}
+{"id":53233,"codice":"8013355501230","prezzo":2.59,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":320,"unita":"g"}
+{"id":53234,"codice":"8000500415573","prezzo":8.1,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":950,"unita":"g"}
+{"id":53236,"codice":"8013355998702","prezzo":2.75,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":400,"unita":"g"}
+{"id":53237,"codice":"8000500179864","prezzo":5.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":600,"unita":"g"}
+{"id":53238,"codice":"8076809580748","prezzo":2.35,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
+{"id":53240,"codice":"8001100070551","prezzo":3.05,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":700,"unita":"g"}
+{"id":53246,"codice":"8012666048403","prezzo":0.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
+{"id":53247,"codice":"8012666051267","prezzo":1.25,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
+{"id":53248,"codice":"8001350020474","prezzo":1.45,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
 {"id":53249,"codice":"8009310000412","prezzo":1.19,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":500,"unita":"ml"}
 {"id":53250,"codice":"8009310000368","prezzo":1.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53251,"codice":"8003130145506","prezzo":2.95,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
 {"id":53252,"codice":"8009310000337","prezzo":1.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53254,"codice":"5053990156009","prezzo":2.65,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":175,"unita":"g"}
-{"id":53255,"codice":"8003843103305","prezzo":2.09,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53257,"codice":"8002670169713","prezzo":1.85,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53258,"codice":"3497917001973","prezzo":2.39,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
 {"id":53259,"codice":"8002670168662","prezzo":1.85,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
+{"id":53260,"codice":"5053990162734","prezzo":2.65,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":175,"unita":"g"}
 {"id":53262,"codice":"8003843103398","prezzo":0.89,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
+{"id":53264,"codice":"8003130146619","prezzo":2.15,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":60,"unita":"g"}
 {"id":53265,"codice":"8002580027004","prezzo":1.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53266,"codice":"8002724003840","prezzo":1.95,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53267,"codice":"5053990155354","prezzo":2.65,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":175,"unita":"g"}
 {"id":53269,"codice":"8002724003727","prezzo":1.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53272,"codice":"3229820800417","prezzo":2.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53274,"codice":"3229820803074","prezzo":3.19,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53276,"codice":"3229820796413","prezzo":2.89,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53278,"codice":"3229820803098","prezzo":2.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
 {"id":53279,"codice":"8003843103381","prezzo":0.89,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":500,"unita":"ml"}
+{"id":53281,"codice":"7613035510579","prezzo":2.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":41,"unita":"g"}
+{"id":53282,"codice":"40052496","prezzo":2.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":124,"unita":"g"}
+{"id":53283,"codice":"7613035512474","prezzo":2.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":124,"unita":"g"}
 {"id":53284,"codice":"8012666041244","prezzo":1.69,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53285,"codice":"7613035312050","prezzo":4.59,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":300,"unita":"g"}
 {"id":53286,"codice":"8012666052998","prezzo":1.89,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
 {"id":53287,"codice":"8445290039781","prezzo":2.15,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":126,"unita":"g"}
+{"id":53288,"codice":"5900951311390","prezzo":3.19,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":225,"unita":"g"}
 {"id":53289,"codice":"5411188136613","prezzo":2.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53290,"codice":"5000159560061","prezzo":2.15,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":150,"unita":"g"}
 {"id":53291,"codice":"5411188115496","prezzo":2.59,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53292,"codice":"5000159559362","prezzo":2.09,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":150,"unita":"g"}
 {"id":53293,"codice":"5411188116998","prezzo":2.7,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":1000,"unita":"ml"}
@@ -440,7 +429,6 @@
 {"id":53310,"codice":"80310167","prezzo":1.99,"data":"2024-11-29","offerta":true,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":126,"unita":"g"}
 {"id":53311,"codice":"4008400320328","prezzo":2.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":129,"unita":"g"}
 {"id":53312,"codice":"8000500121436","prezzo":2.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":39,"unita":"g"}
-{"id":53313,"codice":"3017620690969","prezzo":4.25,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":43,"unita":"g"}
 {"id":53314,"codice":"5413548280189","prezzo":2.99,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":125,"unita":"g"}
 {"id":53315,"codice":"8000500071083","prezzo":3.29,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":200,"unita":"g"}
 {"id":53316,"codice":"8000500042793","prezzo":1.79,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
@@ -478,12 +466,14 @@
 {"id":53479,"codice":"6035100280803","prezzo":1.39,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53480,"codice":"8002790066282","prezzo":1.89,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53481,"codice":"3045140105502","prezzo":1.39,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":100,"unita":"g"}
+{"id":53482,"codice":"4056489043195","prezzo":1.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53483,"codice":"20165536","prezzo":1.29,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53484,"codice":"20165741","prezzo":1.69,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53485,"codice":"7622300631574","prezzo":1.39,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":100,"unita":"g"}
 {"id":53486,"codice":"20165567","prezzo":1.49,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53487,"codice":"4056489724186","prezzo":2.45,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":211,"unita":"g"}
 {"id":53488,"codice":"8002580004166","prezzo":1.89,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53489,"codice":"4056489724193","prezzo":2.45,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":211,"unita":"g"}
 {"id":53490,"codice":"8002580017821","prezzo":1.59,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53491,"codice":"4056489420477","prezzo":1.35,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53492,"codice":"8006380215258","prezzo":1.89,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":100,"unita":"g"}
@@ -491,6 +481,8 @@
 {"id":53494,"codice":"20823061","prezzo":0.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53495,"codice":"4056489030034","prezzo":2.59,"data":"2024-11-30","offerta":true,"pieno":2.99,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":300,"unita":"g"}
 {"id":53496,"codice":"20823054","prezzo":1.05,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53497,"codice":"20633905","prezzo":1.19,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53498,"codice":"20003401","prezzo":2.39,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":200,"unita":"g"}
 {"id":53499,"codice":"4056489720300","prezzo":0.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53500,"codice":"4056489161219","prezzo":1.89,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":320,"unita":"g"}
 {"id":53501,"codice":"20530136","prezzo":1.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
@@ -501,6 +493,7 @@
 {"id":53506,"codice":"4056489632399","prezzo":0.49,"data":"2024-11-30","offerta":true,"pieno":0.55,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"g"}
 {"id":53507,"codice":"4056489546849","prezzo":0.79,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":15,"unita":"g"}
 {"id":53508,"codice":"4056489347682","prezzo":0.79,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
+{"id":53509,"codice":"4056489633969","prezzo":1.59,"data":"2024-11-30","offerta":true,"pieno":1.69,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53510,"codice":"20593735","prezzo":3.49,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":750,"unita":"g"}
 {"id":53511,"codice":"20682255","prezzo":3.49,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":50,"unita":"g"}
 {"id":53512,"codice":"4056489719830","prezzo":1.49,"data":"2024-11-30","offerta":true,"pieno":1.69,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"ml"}
@@ -510,8 +503,10 @@
 {"id":53516,"codice":"80050865","prezzo":4.49,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53517,"codice":"20457105","prezzo":1.89,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":400,"unita":"g"}
 {"id":53518,"codice":"4056489469551","prezzo":1.49,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53519,"codice":"4056489891529","prezzo":2.29,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":350,"unita":"g"}
 {"id":53520,"codice":"4056489469544","prezzo":1.59,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53521,"codice":"4056489440918","prezzo":1.89,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":425,"unita":"g"}
+{"id":53522,"codice":"20927448","prezzo":1.99,"data":"2024-11-30","offerta":true,"pieno":2.49,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":500,"unita":"g"}
 {"id":53523,"codice":"20622374","prezzo":1.79,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":480,"unita":"g"}
 {"id":53524,"codice":"4056489441809","prezzo":1.55,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53525,"codice":"4056489796701","prezzo":0.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"g"}
@@ -528,10 +523,13 @@
 {"id":53536,"codice":"4056489795827","prezzo":1.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":160,"unita":"g"}
 {"id":53537,"codice":"20047382","prezzo":1.79,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":160,"unita":"g"}
 {"id":53538,"codice":"20047412","prezzo":1.79,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":160,"unita":"g"}
+{"id":53539,"codice":"4335619023338","prezzo":1.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":160,"unita":"g"}
 {"id":53540,"codice":"4056489893417","prezzo":1.79,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53541,"codice":"4335619023345","prezzo":1.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":160,"unita":"g"}
 {"id":53542,"codice":"20969233","prezzo":1.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":250,"unita":"g"}
 {"id":53543,"codice":"4335619023352","prezzo":1.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":160,"unita":"g"}
+{"id":53544,"codice":"4056489068204","prezzo":1.19,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":180,"unita":"g"}
+{"id":53545,"codice":"20968601","prezzo":2.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":400,"unita":"g"}
 {"id":53546,"codice":"20159252","prezzo":1.49,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":300,"unita":"g"}
 {"id":53547,"codice":"20050429","prezzo":0.89,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":250,"unita":"g"}
 {"id":53548,"codice":"4335619023314","prezzo":1.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":150,"unita":"g"}
@@ -540,6 +538,7 @@
 {"id":53551,"codice":"4335619027251","prezzo":1.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":180,"unita":"g"}
 {"id":53552,"codice":"4056489172390","prezzo":2.49,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":227,"unita":"g"}
 {"id":53553,"codice":"20047368","prezzo":1.79,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":160,"unita":"g"}
+{"id":53554,"codice":"4056489469087","prezzo":2.29,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":200,"unita":"g"}
 {"id":53555,"codice":"20848927","prezzo":2.29,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":200,"unita":"g"}
 {"id":53556,"codice":"20848873","prezzo":2.29,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53557,"codice":"4056489722663","prezzo":1.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":90,"unita":"g"}
@@ -548,7 +547,6 @@
 {"id":53560,"codice":"4056489230403","prezzo":2.29,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":200,"unita":"g"}
 {"id":53561,"codice":"4056489978107","prezzo":1.79,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53562,"codice":"4056489891079","prezzo":2.49,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":150,"unita":"g"}
-{"id":53563,"codice":"20968595","prezzo":1.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
 {"id":53564,"codice":"20562199","prezzo":2.79,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":1000,"unita":"g"}
 {"id":53566,"codice":"4056489055921","prezzo":2.29,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":100,"unita":"g"}
 {"id":53567,"codice":"8003130144462","prezzo":1.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Torino","quantita":null,"unita":""}
@@ -565,104 +563,44 @@
 {"id":53587,"codice":"8019428006145","prezzo":3.45,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
 {"id":53588,"codice":"8019428006084","prezzo":3.1,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
 {"id":53589,"codice":"8021581180716","prezzo":2.6,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53591,"codice":"8004263911723","prezzo":0.75,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":null,"unita":""}
-{"id":53592,"codice":"8003180033921","prezzo":2.6,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53593,"codice":"8004263911716","prezzo":1.3,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":null,"unita":""}
-{"id":53595,"codice":"8004263911693","prezzo":1.25,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":null,"unita":""}
-{"id":53596,"codice":"8002670501810","prezzo":2.38,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53597,"codice":"8004263911730","prezzo":1.3,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":null,"unita":""}
-{"id":53598,"codice":"5411188110835","prezzo":2.8,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53599,"codice":"5411188122661","prezzo":2.7,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53600,"codice":"8002670169621","prezzo":1.7,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":1000,"unita":"ml"}
-{"id":53601,"codice":"5411188115366","prezzo":2.8,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53602,"codice":"8002670169607","prezzo":1.75,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":1000,"unita":"ml"}
-{"id":53603,"codice":"5411188124689","prezzo":2.85,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53605,"codice":"5411188127697","prezzo":3,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53606,"codice":"5411188128311","prezzo":2.8,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53607,"codice":"5411188136613","prezzo":3,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53608,"codice":"5411188115458","prezzo":3.55,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53609,"codice":"5411188115496","prezzo":2.4,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53611,"codice":"5411188553304","prezzo":2.45,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53612,"codice":"8006040250964","prezzo":2.1,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53613,"codice":"8006040000378","prezzo":2,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53614,"codice":"8006040251015","prezzo":2.55,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53615,"codice":"80000815","prezzo":6,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":100,"unita":"g"}
-{"id":53616,"codice":"8006040251381","prezzo":2.85,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53617,"codice":"7613037043914","prezzo":6.6,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":100,"unita":"g"}
-{"id":53618,"codice":"8006040480002","prezzo":2.61,"data":"2024-11-30","offerta":true,"pieno":2.9,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53619,"codice":"80000839","prezzo":5.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":100,"unita":"g"}
-{"id":53620,"codice":"8006040490001","prezzo":2.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53622,"codice":"8051938540047","prezzo":2.42,"data":"2024-11-30","offerta":true,"pieno":2.85,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":750,"unita":"ml"}
-{"id":53623,"codice":"3033710047765","prezzo":4,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":140,"unita":"g"}
-{"id":53624,"codice":"7613032712037","prezzo":5.7,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":280,"unita":"g"}
-{"id":53626,"codice":"8004263922200","prezzo":1.8,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53627,"codice":"8004263922217","prezzo":1.25,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53628,"codice":"8004263681039","prezzo":2.1,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53629,"codice":"8004263922217","prezzo":1.75,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53630,"codice":"8004263922491","prezzo":1.85,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
-{"id":53631,"codice":"8004263922477","prezzo":1.75,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53632,"codice":"4008400221021","prezzo":3.8,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":210,"unita":"g"}
-{"id":53633,"codice":"8004263922514","prezzo":1.25,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53634,"codice":"80310167","prezzo":2.7,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":126,"unita":"g"}
-{"id":53636,"codice":"8000500071083","prezzo":3.5,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":200,"unita":"g"}
-{"id":53639,"codice":"8004263922187","prezzo":1.8,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53640,"codice":"8002790015532","prezzo":2.49,"data":"2024-11-30","offerta":true,"pieno":3,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53590,"codice":"8003180000145","prezzo":2.18,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53594,"codice":"8003180000121","prezzo":2.11,"data":"2024-11-30","offerta":true,"pieno":2.35,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53604,"codice":"8002580017111","prezzo":1.75,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":1000,"unita":"ml"}
+{"id":53610,"codice":"5411188116998","prezzo":2.4,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"ml"}
+{"id":53621,"codice":"80000822","prezzo":4.75,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":100,"unita":"g"}
+{"id":53625,"codice":"8051938540092","prezzo":2.42,"data":"2024-11-30","offerta":true,"pieno":2.85,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":750,"unita":"ml"}
+{"id":53635,"codice":"8004263922224","prezzo":1.85,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
+{"id":53637,"codice":"8004263684504","prezzo":1.85,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
+{"id":53638,"codice":"4008400320328","prezzo":2.7,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":129,"unita":"g"}
 {"id":53641,"codice":"8004263922484","prezzo":1.85,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
 {"id":53642,"codice":"5411188130635","prezzo":1.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":500,"unita":"ml"}
-{"id":53643,"codice":"5000159560061","prezzo":2.2,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":150,"unita":"g"}
 {"id":53644,"codice":"5411188138877","prezzo":1.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
 {"id":53645,"codice":"5000159562232","prezzo":3.4,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":227,"unita":"g"}
 {"id":53646,"codice":"5411188138891","prezzo":1.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
 {"id":53647,"codice":"5411188513469","prezzo":1.45,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":500,"unita":"ml"}
-{"id":53648,"codice":"7613287116819","prezzo":3.6,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":null,"unita":""}
-{"id":53649,"codice":"5000159557542","prezzo":3.55,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":57,"unita":"g"}
-{"id":53650,"codice":"5000159559362","prezzo":2.2,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":150,"unita":"g"}
-{"id":53651,"codice":"8445290039781","prezzo":2.1,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":126,"unita":"g"}
 {"id":53652,"codice":"8000500398418","prezzo":7.5,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":750,"unita":"g"}
-{"id":53653,"codice":"8000500227848","prezzo":2.6,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":132,"unita":"g"}
 {"id":53654,"codice":"8000500426494","prezzo":4.5,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":350,"unita":"g"}
+{"id":53655,"codice":"8000500179864","prezzo":5.5,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":600,"unita":"g"}
 {"id":53657,"codice":"80050865","prezzo":4.5,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
 {"id":53658,"codice":"80946458","prezzo":1.6,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":90,"unita":"g"}
-{"id":53659,"codice":"8076809577274","prezzo":2.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":68,"unita":"g"}
 {"id":53660,"codice":"80051411","prezzo":3,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":220,"unita":"g"}
-{"id":53661,"codice":"8076809573252","prezzo":2.5,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":260,"unita":"g"}
 {"id":53662,"codice":"8004263673898","prezzo":1.8,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
 {"id":53663,"codice":"8004263679234","prezzo":2.2,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
 {"id":53664,"codice":"8004263668719","prezzo":2.15,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53665,"codice":"8076809583039","prezzo":3.4,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":240,"unita":"g"}
 {"id":53666,"codice":"8006380226001","prezzo":4.4,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":200,"unita":"g"}
 {"id":53667,"codice":"8006380226032","prezzo":5.9,"data":"2024-11-30","offerta":true,"pieno":7.1,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":350,"unita":"g"}
+{"id":53668,"codice":"8052575090131","prezzo":4.36,"data":"2024-11-30","offerta":true,"pieno":4.85,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":325,"unita":"g"}
 {"id":53669,"codice":"8052575090179","prezzo":4.77,"data":"2024-11-30","offerta":true,"pieno":5.3,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":650,"unita":"g"}
 {"id":53670,"codice":"8052575090223","prezzo":4.86,"data":"2024-11-30","offerta":true,"pieno":5.4,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":325,"unita":"g"}
 {"id":53671,"codice":"8052575090209","prezzo":4.95,"data":"2024-11-30","offerta":true,"pieno":5.5,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53672,"codice":"8052575090148","prezzo":8,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":650,"unita":"g"}
-{"id":53673,"codice":"8001505001884","prezzo":4.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":330,"unita":"g"}
 {"id":53674,"codice":"8052575090186","prezzo":9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":650,"unita":"g"}
-{"id":53675,"codice":"8003340005096","prezzo":5.5,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":200,"unita":"g"}
-{"id":53676,"codice":"8009750923838","prezzo":5.2,"data":"2024-11-30","offerta":true,"pieno":6.5,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":175,"unita":"g"}
-{"id":53677,"codice":"8001505001938","prezzo":4.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":330,"unita":"g"}
-{"id":53678,"codice":"8001130001709","prezzo":12.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":750,"unita":"g"}
-{"id":53679,"codice":"8004263917398","prezzo":4.8,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":200,"unita":"g"}
-{"id":53680,"codice":"8004263915561","prezzo":3.2,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":190,"unita":"g"}
 {"id":53681,"codice":"8001505001983","prezzo":4.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":330,"unita":"g"}
-{"id":53682,"codice":"9312091331811","prezzo":6.45,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":510,"unita":"g"}
-{"id":53683,"codice":"8004263917169","prezzo":9.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":750,"unita":"g"}
-{"id":53684,"codice":"8002885003406","prezzo":3.85,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":350,"unita":"g"}
-{"id":53685,"codice":"8011176101400","prezzo":3.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
 {"id":53686,"codice":"8001505002119","prezzo":4.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":330,"unita":"g"}
-{"id":53687,"codice":"80444916","prezzo":3.1,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":200,"unita":"g"}
 {"id":53688,"codice":"0043647400017","prezzo":4.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":340,"unita":"g"}
-{"id":53690,"codice":"8001100064727","prezzo":5.49,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":750,"unita":"g"}
-{"id":53692,"codice":"8004263917121","prezzo":9.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":750,"unita":"g"}
-{"id":53693,"codice":"8001100051062","prezzo":6.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"g"}
-{"id":53694,"codice":"8001100058979","prezzo":5.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":750,"unita":"g"}
-{"id":53695,"codice":"8034097877049","prezzo":14.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":1000,"unita":"g"}
-{"id":53696,"codice":"8002540000467","prezzo":6.99,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53698,"codice":"8001720414346","prezzo":8.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":750,"unita":"g"}
-{"id":53699,"codice":"8001720425847","prezzo":5.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":700,"unita":"g"}
+{"id":53689,"codice":"8004263922583","prezzo":7.5,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":1000,"unita":"g"}
+{"id":53691,"codice":"8001100059068","prezzo":5.49,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":750,"unita":"g"}
 {"id":53700,"codice":"8000500222706","prezzo":3.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53703,"codice":"8004263681886","prezzo":6.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":null,"unita":""}
-{"id":53704,"codice":"8004263919705","prezzo":2.3,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":150,"unita":"g"}
+{"id":53701,"codice":"8000500313299","prezzo":2.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Torino","quantita":40,"unita":"g"}
 {"id":53843,"codice":"4001743810686","prezzo":2.49,"data":"2024-12-01","offerta":false,"pieno":null,"negozio":"In's Mercato","catena":"In's Mercato","citta":"Torino","quantita":null,"unita":""}
 {"id":53844,"codice":"4001743710689","prezzo":2.49,"data":"2024-12-01","offerta":false,"pieno":null,"negozio":"In's Mercato","catena":"In's Mercato","citta":"Torino","quantita":null,"unita":""}
 {"id":53845,"codice":"4001743010697","prezzo":2.49,"data":"2024-12-01","offerta":false,"pieno":null,"negozio":"In's Mercato","catena":"In's Mercato","citta":"Torino","quantita":null,"unita":""}
@@ -759,6 +697,7 @@
 {"id":59700,"codice":"8001130409031","prezzo":12.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":750,"unita":"g"}
 {"id":59701,"codice":"8001130830361","prezzo":12.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":750,"unita":"g"}
 {"id":59702,"codice":"8001130830385","prezzo":12.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":750,"unita":"g"}
+{"id":59703,"codice":"8001130817409","prezzo":12.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":750,"unita":"g"}
 {"id":59704,"codice":"8001130830354","prezzo":12.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":750,"unita":"g"}
 {"id":59705,"codice":"8001130833355","prezzo":12.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Pam","catena":"Pam","citta":"Cavoretto","quantita":750,"unita":"g"}
 {"id":59711,"codice":"8003170055827","prezzo":1.18,"data":"2024-12-17","offerta":true,"pieno":1.29,"negozio":"Conad","catena":"Conad","citta":"San Carlo","quantita":100,"unita":"g"}
@@ -834,7 +773,7 @@
 {"id":62069,"codice":"8019730038988","prezzo":1.35,"data":"2024-12-27","offerta":false,"pieno":null,"negozio":"MD","catena":"MD","citta":"Rentsch - Rencio","quantita":240,"unita":"g"}
 {"id":62587,"codice":"4750641000000001000000","prezzo":2.49,"data":"2024-12-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Milano","quantita":746,"unita":"g"}
 {"id":62590,"codice":"4056489891529","prezzo":2.29,"data":"2024-12-30","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Milano","quantita":350,"unita":"g"}
-{"id":62790,"codice":"9070000001032","prezzo":1.49,"data":"2024-12-31","offerta":false,"pieno":null,"negozio":"MPREIS","catena":"MPREIS","citta":"St. Pauls - San Paolo","quantita":500,"unita":"ml"}
+{"id":62804,"codice":"4104420253629","prezzo":3.45,"data":"2024-12-31","offerta":false,"pieno":null,"negozio":"MPREIS","catena":"MPREIS","citta":"St. Pauls - San Paolo","quantita":400,"unita":"g"}
 {"id":62805,"codice":"9009473009788","prezzo":1.29,"data":"2024-12-31","offerta":false,"pieno":null,"negozio":"MPREIS","catena":"MPREIS","citta":"St. Pauls - San Paolo","quantita":1000,"unita":"ml"}
 {"id":63010,"codice":"8002885004212","prezzo":2.49,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":100,"unita":"g"}
 {"id":63011,"codice":"8002885006049","prezzo":2.75,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":null,"unita":""}
@@ -843,7 +782,15 @@
 {"id":63014,"codice":"8002885003390","prezzo":2.09,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":120,"unita":"g"}
 {"id":63015,"codice":"8002885000207","prezzo":2.15,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":120,"unita":"g"}
 {"id":63016,"codice":"8002885007909","prezzo":2.09,"data":"2024-11-29","offerta":false,"pieno":null,"negozio":"Carrefour Market","catena":"Carrefour Market","citta":"Torino","quantita":100,"unita":"g"}
+{"id":63616,"codice":"8058669981286","prezzo":3.7,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
+{"id":63617,"codice":"8058150360170","prezzo":5.4,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
 {"id":63618,"codice":"8058669980005","prezzo":3.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
+{"id":63619,"codice":"8058150360118","prezzo":4.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
+{"id":63620,"codice":"8058669980401","prezzo":3.2,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
+{"id":63621,"codice":"8058150360620","prezzo":5.3,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
+{"id":63622,"codice":"8058669981262","prezzo":3.5,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
+{"id":63623,"codice":"8058150360132","prezzo":5.3,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
+{"id":63624,"codice":"8058669980029","prezzo":3.7,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
 {"id":63861,"codice":"8022734000103","prezzo":7.59,"data":"2025-01-04","offerta":false,"pieno":null,"negozio":"Poli","catena":"","citta":"St. Michael - San Michele","quantita":250,"unita":"ml"}
 {"id":64089,"codice":"4005500087762","prezzo":2,"data":"2025-01-04","offerta":false,"pieno":null,"negozio":"Poli","catena":"","citta":"St. Michael - San Michele","quantita":250,"unita":"ml"}
 {"id":64090,"codice":"8019730036038","prezzo":0.85,"data":"2025-01-05","offerta":false,"pieno":null,"negozio":"MD","catena":"MD","citta":"Monterusciello","quantita":500,"unita":"g"}
@@ -853,6 +800,13 @@
 {"id":64671,"codice":"4099200063591","prezzo":1.59,"data":"2025-01-05","offerta":false,"pieno":null,"negozio":"Aldi","catena":"ALDI","citta":"Bolzano - Bozen","quantita":125,"unita":"g"}
 {"id":64672,"codice":"4099200063539","prezzo":1.59,"data":"2025-01-05","offerta":false,"pieno":null,"negozio":"Aldi","catena":"ALDI","citta":"Bolzano - Bozen","quantita":125,"unita":"g"}
 {"id":64673,"codice":"4061462245961","prezzo":1.99,"data":"2025-01-05","offerta":false,"pieno":null,"negozio":"Aldi","catena":"ALDI","citta":"Bolzano - Bozen","quantita":null,"unita":""}
+{"id":65394,"codice":"8002004120311","prezzo":0.9,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
+{"id":65395,"codice":"8002733001196","prezzo":1.6,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
+{"id":66008,"codice":"8033378096957","prezzo":3.2,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
+{"id":66009,"codice":"8033378096964","prezzo":3.2,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
+{"id":66010,"codice":"8056326860035","prezzo":3.65,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":500,"unita":"g"}
+{"id":66011,"codice":"8056326861025","prezzo":3.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
+{"id":66012,"codice":"8056326861018","prezzo":3.95,"data":"2024-11-30","offerta":false,"pieno":null,"negozio":"Biraghi","catena":"","citta":"Torino","quantita":null,"unita":""}
 {"id":66579,"codice":"8008703000503","prezzo":2.09,"data":"2025-01-07","offerta":false,"pieno":null,"negozio":"Poli","catena":"","citta":"St. Michael - San Michele","quantita":250,"unita":"g"}
 {"id":66679,"codice":"8017596002723","prezzo":3.49,"data":"2025-01-09","offerta":false,"pieno":null,"negozio":"EuroSpin","catena":"EuroSpin","citta":"Rentsch - Rencio","quantita":40,"unita":"g"}
 {"id":66680,"codice":"8017596104564","prezzo":2.79,"data":"2025-01-09","offerta":false,"pieno":null,"negozio":"EuroSpin","catena":"EuroSpin","citta":"Rentsch - Rencio","quantita":200,"unita":"g"}
@@ -1089,6 +1043,7 @@
 {"id":171259,"codice":"4041973853206","prezzo":4.49,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":30,"unita":"g"}
 {"id":171260,"codice":"8009750923852","prezzo":3.96,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":175,"unita":"g"}
 {"id":171261,"codice":"8003435004942","prezzo":3.98,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":150,"unita":"g"}
+{"id":171262,"codice":"3033610067504","prezzo":11.9,"data":"2025-12-07","offerta":true,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":220,"unita":"g"}
 {"id":171263,"codice":"8003410247722","prezzo":5.69,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":250,"unita":"g"}
 {"id":171264,"codice":"4009600851643","prezzo":2.29,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":25,"unita":"g"}
 {"id":171265,"codice":"3033610067498","prezzo":11.9,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":230,"unita":"g"}
@@ -1102,10 +1057,8 @@
 {"id":171274,"codice":"8001100072197","prezzo":8.9,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171275,"codice":"8034097878039","prezzo":12.9,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171276,"codice":"8003170080652","prezzo":3.1,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
-{"id":171277,"codice":"8033749233059","prezzo":4.6,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171278,"codice":"8005834009184","prezzo":16.9,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171279,"codice":"8005834009191","prezzo":7.2,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
-{"id":171280,"codice":"4009600851339","prezzo":3.19,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171281,"codice":"4009600851032","prezzo":1.99,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171282,"codice":"8003170059368","prezzo":1.35,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":150,"unita":"g"}
 {"id":171283,"codice":"8034028334535","prezzo":13.9,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
@@ -1114,36 +1067,37 @@
 {"id":171286,"codice":"4041973006183","prezzo":4.49,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171287,"codice":"4041973853138","prezzo":4.99,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171288,"codice":"4041973853121","prezzo":4.69,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
-{"id":171313,"codice":"8008440412218","prezzo":2.3,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":330,"unita":"ml"}
-{"id":171315,"codice":"8003170077010","prezzo":0.74,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":330,"unita":"ml"}
-{"id":171316,"codice":"8714800007191","prezzo":1.25,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":500,"unita":"ml"}
-{"id":171317,"codice":"5010677714006","prezzo":16.9,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":700,"unita":"ml"}
-{"id":171318,"codice":"8410066143368","prezzo":2.74,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":250,"unita":"g"}
-{"id":171320,"codice":"87157215","prezzo":2.05,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":250,"unita":"g"}
-{"id":171321,"codice":"8076809581202","prezzo":5.11,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":380,"unita":"g"}
 {"id":171322,"codice":"8003170061989","prezzo":1.49,"data":"2025-12-07","offerta":true,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":400,"unita":"g"}
-{"id":171323,"codice":"80038252","prezzo":1.99,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":190,"unita":"g"}
 {"id":171324,"codice":"8031424840899","prezzo":5.2,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":180,"unita":"g"}
-{"id":171325,"codice":"8001420011760","prezzo":1.29,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":40,"unita":"g"}
 {"id":171326,"codice":"8006890383409","prezzo":3.98,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171327,"codice":"8031424840929","prezzo":3.49,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":212,"unita":"ml"}
 {"id":171328,"codice":"8003000116025","prezzo":1.8,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171332,"codice":"8003170105386","prezzo":1.72,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171333,"codice":"8003170077362","prezzo":1.2,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
-{"id":171334,"codice":"8000050009802","prezzo":2.34,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":200,"unita":"g"}
 {"id":171335,"codice":"7622300605438","prezzo":2.65,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":220,"unita":"g"}
 {"id":171336,"codice":"8000050009604","prezzo":1.3,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":100,"unita":"g"}
 {"id":171337,"codice":"5410041339000","prezzo":2.05,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":150,"unita":"g"}
 {"id":171338,"codice":"8003160520052","prezzo":3.59,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":250,"unita":"g"}
+{"id":171339,"codice":"8001663500519","prezzo":2.39,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":1000,"unita":"ml"}
+{"id":171340,"codice":"8721800400808","prezzo":3.07,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":160,"unita":"g"}
+{"id":171341,"codice":"8721800406008","prezzo":2.6,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":125,"unita":"g"}
+{"id":171342,"codice":"8009915008905","prezzo":3.55,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":250,"unita":"g"}
+{"id":171343,"codice":"8076800315264","prezzo":1.03,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":500,"unita":"g"}
 {"id":171344,"codice":"8000500111581","prezzo":5.25,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":300,"unita":"g"}
 {"id":171345,"codice":"8076800366273","prezzo":1.03,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171346,"codice":"8032817245185","prezzo":1.9,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":330,"unita":"g"}
 {"id":171349,"codice":"8058056343901","prezzo":6.19,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
+{"id":171350,"codice":"8710522998892","prezzo":1.79,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":250,"unita":"ml"}
+{"id":171352,"codice":"80038047","prezzo":2.85,"data":"2025-12-07","offerta":true,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":200,"unita":"g"}
+{"id":171353,"codice":"8003000373602","prezzo":0.97,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":60,"unita":"g"}
 {"id":171354,"codice":"8002240121028","prezzo":11.55,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171355,"codice":"8008440515025","prezzo":3.79,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171356,"codice":"5000281015279","prezzo":15.49,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
+{"id":171357,"codice":"7640175745097","prezzo":34.9,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
+{"id":171358,"codice":"8002230350599","prezzo":10.39,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171359,"codice":"8003170054905","prezzo":6.49,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":250,"unita":"g"}
 {"id":171360,"codice":"8003000373503","prezzo":1,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":50,"unita":"g"}
+{"id":171361,"codice":"8000070019232","prezzo":16.63,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":null,"unita":""}
 {"id":171362,"codice":"5941390048126","prezzo":2.69,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":35,"unita":"g"}
 {"id":171363,"codice":"8001040201640","prezzo":2.99,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":220,"unita":"ml"}
 {"id":171364,"codice":"8003000373701","prezzo":0.99,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":50,"unita":"g"}
@@ -1168,8 +1122,15 @@
 {"id":171383,"codice":"8003896001924","prezzo":14.5,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":900,"unita":"g"}
 {"id":171384,"codice":"8001100064703","prezzo":7.45,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":800,"unita":"g"}
 {"id":171385,"codice":"8001663003874","prezzo":2.39,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":1000,"unita":"ml"}
+{"id":171386,"codice":"8000070053847","prezzo":11.41,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":171,"unita":"g"}
+{"id":171388,"codice":"8003170074743","prezzo":2.59,"data":"2025-12-07","offerta":true,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":50,"unita":"g"}
+{"id":171389,"codice":"8003170086333","prezzo":3.15,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":50,"unita":"g"}
+{"id":171391,"codice":"8003170074767","prezzo":4.79,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":117,"unita":"g"}
+{"id":171392,"codice":"8004400012504","prezzo":14.69,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":700,"unita":"ml"}
+{"id":171393,"codice":"8032817248100","prezzo":2.19,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":360,"unita":"g"}
 {"id":171394,"codice":"8003170008946","prezzo":2.89,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":650,"unita":"g"}
 {"id":171395,"codice":"8002470029972","prezzo":8.66,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":1000,"unita":"ml"}
+{"id":171510,"codice":"8003170082557","prezzo":1.79,"data":"2025-12-07","offerta":false,"pieno":null,"negozio":"Conad","catena":"Conad","citta":"Roma","quantita":500,"unita":"g"}
 {"id":174739,"codice":"8007100069779","prezzo":1.99,"data":"2025-12-21","offerta":false,"pieno":null,"negozio":"Zero Gradi","catena":"","citta":"Capena","quantita":1000,"unita":"g"}
 {"id":174740,"codice":"8003045101024","prezzo":5.99,"data":"2025-12-21","offerta":false,"pieno":null,"negozio":"Zero Gradi","catena":"","citta":"Capena","quantita":null,"unita":""}
 {"id":175512,"codice":"8001392055137","prezzo":4.9,"data":"2024-12-27","offerta":false,"pieno":null,"negozio":"Alimentari Angelini","catena":"","citta":"Tartano","quantita":130,"unita":"g"}
@@ -1194,7 +1155,7 @@
 {"id":249313,"codice":"20283360","prezzo":0.95,"data":"2026-03-22","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Canegrate","quantita":500,"unita":"g"}
 {"id":249315,"codice":"9001475067933","prezzo":2.65,"data":"2026-03-22","offerta":false,"pieno":null,"negozio":"Tigotà","catena":"Tigotà","citta":"Dozza","quantita":null,"unita":""}
 {"id":257160,"codice":"8012666047529","prezzo":1.14,"data":"2026-03-31","offerta":false,"pieno":null,"negozio":"Carrefour","catena":"Carrefour","citta":"Roma","quantita":1000,"unita":"g"}
-{"id":262638,"codice":"40804651","prezzo":3.15,"data":"2026-03-31","offerta":false,"pieno":null,"negozio":"Iperal Cinisello Balsamo","catena":"Iperal","citta":"Cinisello Balsamo","quantita":670,"unita":"g"}
+{"id":262638,"codice":"40804651","prezzo":3.15,"data":"2026-03-31","offerta":false,"pieno":null,"negozio":"Iperal Cinisello Balsamo","catena":"Iperal","citta":"Cinisello Balsamo","quantita":360,"unita":"g"}
 {"id":262847,"codice":"8022095004420","prezzo":4.47,"data":"2026-03-31","offerta":false,"pieno":null,"negozio":"Iperal Cinisello Balsamo","catena":"Iperal","citta":"Cinisello Balsamo","quantita":550,"unita":"g"}
 {"id":263218,"codice":"4056489720683","prezzo":1.99,"data":"2026-04-08","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Falconara Marittima","quantita":180,"unita":"g"}
 {"id":263337,"codice":"5000112567632","prezzo":1.2,"data":"2026-04-09","offerta":false,"pieno":null,"negozio":"il gigante","catena":"","citta":"Paderno Dugnano","quantita":500,"unita":"ml"}
@@ -1310,8 +1271,8 @@
 {"id":318100,"codice":"8005110001802","prezzo":1.61,"data":"2026-08-24","offerta":false,"pieno":null,"negozio":"Esselunga","catena":"","citta":"Rentsch - Rencio","quantita":400,"unita":"g"}
 {"id":320407,"codice":"4056489890621","prezzo":3.25,"data":"2026-08-27","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Parmentello","quantita":300,"unita":"g"}
 {"id":321328,"codice":"8001120936813","prezzo":1.59,"data":"2026-08-28","offerta":false,"pieno":null,"negozio":"Coop","catena":"Coop","citta":"Palosco","quantita":175,"unita":"g"}
-{"id":322828,"codice":"8002330089894","prezzo":1.98,"data":"2026-08-27","offerta":false,"pieno":null,"negozio":"Esselunga","catena":"Esselunga","citta":"Marore","quantita":150,"unita":"g"}
 {"id":322829,"codice":"8020141810001","prezzo":0.35,"data":"2026-08-27","offerta":true,"pieno":0.59,"negozio":"Esselunga","catena":"Esselunga","citta":"Marore","quantita":9000,"unita":"ml"}
+{"id":322830,"codice":"8020141810001","prezzo":0.35,"data":"2026-08-27","offerta":true,"pieno":0.59,"negozio":"Esselunga","catena":"Esselunga","citta":"Marore","quantita":9000,"unita":"ml"}
 {"id":322831,"codice":"3502110003201","prezzo":2.69,"data":"2026-08-27","offerta":false,"pieno":null,"negozio":"Esselunga","catena":"Esselunga","citta":"Marore","quantita":1000,"unita":"ml"}
 {"id":323030,"codice":"8002724002966","prezzo":1.69,"data":"2026-08-29","offerta":false,"pieno":null,"negozio":"Esselunga","catena":"Esselunga","citta":"Lainate","quantita":null,"unita":""}
 {"id":323031,"codice":"20279943","prezzo":0.38,"data":"2026-08-19","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"Grancia-Pagliera","quantita":null,"unita":""}
@@ -1467,7 +1428,6 @@
 {"id":354108,"codice":"8052744760797","prezzo":1.99,"data":"2026-10-23","offerta":false,"pieno":null,"negozio":"Ipercoop","catena":"Ipercoop","citta":"Surbo","quantita":350,"unita":"g"}
 {"id":357935,"codice":"20083960","prezzo":2.49,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":500,"unita":"g"}
 {"id":357936,"codice":"4056489936183","prezzo":3.79,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":500,"unita":"g"}
-{"id":357937,"codice":"4056489633051","prezzo":0.99,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":null,"unita":""}
 {"id":357938,"codice":"8002670010367","prezzo":1.39,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":null,"unita":""}
 {"id":357939,"codice":"4056489719830","prezzo":1.59,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":1000,"unita":"ml"}
 {"id":357940,"codice":"20623067","prezzo":1.09,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":250,"unita":"g"}
@@ -1477,7 +1437,9 @@
 {"id":357944,"codice":"4056489419273","prezzo":1.19,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":null,"unita":""}
 {"id":357945,"codice":"4056489891727","prezzo":1.69,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":null,"unita":""}
 {"id":357946,"codice":"4056489978206","prezzo":1.99,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":null,"unita":""}
+{"id":357947,"codice":"4335619027923","prezzo":1.59,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":null,"unita":""}
 {"id":357948,"codice":"4335619029125","prezzo":1.79,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":150,"unita":"g"}
+{"id":357949,"codice":"4056489887546","prezzo":2.89,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":null,"unita":""}
 {"id":357950,"codice":"20003166","prezzo":0.89,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":500,"unita":"g"}
 {"id":357951,"codice":"20570095","prezzo":1.99,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":500,"unita":"g"}
 {"id":357952,"codice":"20039882","prezzo":2.99,"data":"2026-11-01","offerta":false,"pieno":null,"negozio":"Lidl","catena":"Lidl","citta":"San Giovanni la Punta","quantita":650,"unita":"g"}
