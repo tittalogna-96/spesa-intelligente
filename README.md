@@ -53,6 +53,7 @@ In `dati/aggiunte.json` puoi correggere un prodotto o aggiungerne uno nuovo. Scr
     "negozi": ["esselunga", "coop"],
     "categorie": ["en:yogurts"],
     "ingredienti": "latte intero, fermenti lattici",
+    "nutrienti": { "kcal": 64, "grassi": 3.6, "saturi": 2.5, "carboidrati": 4, "zuccheri": 4, "proteine": 3.8, "sale": 0.13 },
     "etichette": ["en:organic"]
   }
 }
@@ -67,6 +68,7 @@ I prodotti che nessuno ha collegato a un supermercato stanno in `dati/prodotti-a
 | Ingredienti in rosso, livelli e fonti | `src/regole/segnalati.js` |
 | Spiegazioni degli ingredienti | `src/regole/glossario.js` |
 | Allevamento, punti tolti e codice uova | `src/regole/allevamento.js` |
+| Valori nutrizionali e filtri | `src/regole/nutrizione.js` |
 | Zuccheri aggiunti | `src/regole/zuccheri.js` |
 | Guida alla tracciabilità e dati per prodotto | `src/regole/tracciabilita.js` |
 | Certificazioni | `src/regole/certificazioni.js` |

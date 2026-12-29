@@ -25,7 +25,7 @@ for await (const riga of createInterface({ input: process.stdin, crlfDelay: Infi
   if (p.supermercati.length) prodotti.set(p.codice, p);
   else if ((p.ingredienti || p.ambiente != null) && !nonAlimento(p)) altri.set(p.codice, p);
 }
-console.log(`${lette} schede lette, ${rotte} illeggibili, ${prodotti.size} prodotti nei supermercati (prima ${prima}), ${altri.size} senza supermercato`);
+console.log(`${lette} schede lette, ${rotte} illeggibili, ${prodotti.size} prodotti nei supermercati (prima ${prima}), ${altri.size} senza supermercato, ${[...prodotti.values(), ...altri.values()].filter((p) => p.nutrienti).length} con valori nutrizionali`);
 
 // Un archivio troncato non deve svuotare il sito
 if (!prodotti.size || prodotti.size < prima * 0.7) {

@@ -16,6 +16,7 @@ export const FONTI = {
   titanio: f('Regolamento (UE) 2022/63', 'https://eur-lex.europa.eu/eli/reg/2022/63/oj', 'Divieto del biossido di titanio'),
   additivi: f('Regolamento (CE) 1333/2008', 'https://eur-lex.europa.eu/eli/reg/2008/1333/oj', 'Additivi autorizzati e loro funzioni'),
   etichette: f('Regolamento (UE) 1169/2011', 'https://eur-lex.europa.eu/eli/reg/2011/1169/oj', 'Allergeni, avvertenze e informazioni in etichetta'),
+  nutrienti: f('Regolamento (UE) 1169/2011, allegato XIII', 'https://portale-etichettatura.lab-to.camcom.it/filer/canonical/1564739669/185', 'Assunzioni di riferimento giornaliere'),
   sale: f('OMS, riduzione del sodio', 'https://www.who.int/news-room/fact-sheets/detail/sodium-reduction', 'Limite consigliato per il sale'),
   zuccheri: f('OMS, alimentazione sana', 'https://www.who.int/news-room/fact-sheets/detail/healthy-diet', 'Limite consigliato per gli zuccheri'),
   acrilammide: f('EFSA, acrilammide', 'https://www.efsa.europa.eu/it/topics/topic/acrylamide', 'Acrilammide nei cibi fritti e tostati'),
