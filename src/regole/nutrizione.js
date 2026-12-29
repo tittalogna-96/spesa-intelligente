@@ -40,12 +40,15 @@ export function leggiNutrienti(p) {
   if (v.zuccheri > (v.carboidrati ?? 100) + 0.6) { delete v.zuccheri; delete v.carboidrati; }
   if (v.saturi > (v.grassi ?? 100) + 0.6) { delete v.saturi; delete v.grassi; }
   if ((v.grassi || 0) + (v.carboidrati || 0) + (v.proteine || 0) + (v.sale || 0) > 105) return null;
-  // calorie incompatibili con i nutrienti (spesso kJ scritti al posto delle kcal)
-  if (v.kcal != null && v.grassi != null && v.carboidrati != null && v.proteine != null) {
-    const attese = 9 * v.grassi + 4 * v.carboidrati + 4 * v.proteine + 2 * (v.fibre || 0);
-    if (attese > 40 && (v.kcal > attese * 1.6 + 60 && v.kcal > 300 || v.kcal < attese * 0.4)) delete v.kcal;
-  }
-  // tutti zero con zero calorie va bene per l'acqua; un solo valore non serve
+  if (v.fibre && (v.grassi || 0) + (v.carboidrati || 0) + (v.proteine || 0) + v.fibre > 105) delete v.fibre;
+  if (v.kcal != null) {
+    // grassi e proteine danno sempre energia: se le calorie sono molte meno, la tabella è sbagliata
+    const minime = 9 * (v.grassi || 0) + 4 * (v.proteine || 0);
+    if (minime > 40 && v.kcal < minime * 0.6) return null;
+    // molte più calorie del possibile: di solito sono kJ scritti al posto delle kcal
+    if (v.grassi != null && v.carboidrati != null && v.proteine != null && v.kcal > 300
+      && v.kcal > (minime + 4 * v.carboidrati + 2 * (v.fibre || 0)) * 1.6 + 60) delete v.kcal;
+  } else if (v.proteine > 40) return null; // proteine altissime senza calorie per verificarle
   if (Object.keys(v).length < 3) return null;
   if (set?.per === '100ml') v.ml = 1;
   if (set?.preparation === 'prepared') v.pronto = 1;
