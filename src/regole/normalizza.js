@@ -1,10 +1,11 @@
+import { leggiNutrienti, leggiPorzione } from './nutrizione.js';
 import { trovaSupermercati } from './supermercati.js';
 
 export const CAMPI = [
   'code', 'product_name', 'product_name_it', 'brands', 'quantity', 'stores_tags', 'categories_tags',
   'labels_tags', 'ingredients_text_it', 'ingredients_text', 'lang', 'additives_tags', 'ecoscore_score', 'environmental_score_score',
   'origins_tags', 'packaging_tags', 'nova_group', 'image_front_small_url', 'ingredients_analysis_tags',
-  'last_modified_t',
+  'last_modified_t', 'nutriments', 'serving_size',
 ];
 
 const ENTITA = { quot: '"', amp: '&', lt: '<', gt: '>', apos: '’', '#39': '’', nbsp: ' ' };
@@ -64,6 +65,8 @@ export function normalizza(p) {
     imballaggi: p.packaging_tags || [],
     nova: Number(p.nova_group) || null,
     immagine: foto(p),
+    nutrienti: leggiNutrienti(p),
+    porzione: leggiPorzione(p.serving_size),
     aggiornato: p.last_modified_t || 0,
   };
 }

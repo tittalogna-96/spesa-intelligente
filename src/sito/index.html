@@ -42,6 +42,7 @@
         <label>Ordina per<select id="f-ordine">
           <option value="voto">Voto migliore</option><option value="peggiore">Voto peggiore</option>
           <option value="ambiente">Ambiente</option><option value="animali">Animali</option><option value="nome">Nome</option>
+          <option value="n-zuccheri">Meno zuccheri</option><option value="n-proteine">Più proteine</option><option value="n-kcal">Meno calorie</option><option value="n-fibre">Più fibre</option><option value="n-sale">Meno sale</option>
         </select></label>
         <label class="spunta"><input type="checkbox" id="f-rosso">Niente in rosso</label>
         <label class="spunta"><input type="checkbox" id="f-add">Senza additivi</label>
@@ -49,6 +50,7 @@
         <label class="spunta"><input type="checkbox" id="f-veg">Senza ingredienti animali</label>
         <label class="spunta"><input type="checkbox" id="f-prezzo">Con prezzo</label>
       </div>
+      <details id="nutri"><summary>Valori nutrizionali <span id="nutri-attivi"></span></summary><div id="nutri-corpo"></div></details>
       <p id="conta" aria-live="polite">Carico i prodotti…</p>
       <ul id="lista" class="scaffale"></ul>
       <button id="altri" type="button" hidden>Mostra altri prodotti</button>

@@ -138,3 +138,9 @@ input[type=text]{display:block;width:100%;min-height:48px;padding:8px 12px;font:
 .voci .voto{grid-row:auto;grid-column:auto;font-size:28px;min-width:44px;padding:8px 6px 6px;align-self:center}.quanti{display:flex;align-items:center;gap:6px}.quanti b{min-width:26px;text-align:center}.quanti button{min-width:44px}.piano-b{border-color:transparent;background:none;text-decoration:underline}.preso .cosa a{text-decoration:line-through;color:var(--tenue)}
 .azioni{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 14px}button:disabled{opacity:.5;cursor:default}
 @media(max-width:700px){.somma{grid-template-columns:1fr}.voci li{grid-template-columns:26px 48px minmax(0,1fr) auto;gap:10px}.quanti{grid-column:3/5}.mini img,.mini svg{max-width:48px;height:48px}}
+#nutri{margin:0 0 18px}#nutri-attivi{font-weight:400;color:var(--tenue);margin-left:8px}
+.limiti{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:16px 0}.limiti label{font-weight:600}.limiti small{display:block;font-weight:400;color:var(--tenue);font-size:14px}
+input[type=number]{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #8fa396;border-radius:8px}
+table.nutri{margin-bottom:12px}.nutri td,.nutri th{text-align:right;white-space:nowrap}.nutri th:first-child{text-align:left}.nutri tbody th{font-weight:600}.nutri .figlio th{font-weight:400;padding-left:18px}
+.ar{display:inline-block;width:90px;height:10px;background:var(--riga);margin-right:10px;vertical-align:middle}.ar i{display:block;height:100%;background:var(--bosco)}
+@media(max-width:600px){.nutri{font-size:15px}.nutri td,.nutri th{padding-right:8px;white-space:normal}.ar{display:none}}

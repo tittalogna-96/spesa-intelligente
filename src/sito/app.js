@@ -6,6 +6,7 @@ import { METODI_UOVA, PENALITA, leggiCodiceUovo } from './regole/allevamento.js'
 import { valuta, classe, GIUDIZI, PESI, ADDITIVI } from './regole/punteggio.js';
 import { ATTREZZI, GUIDA, NOTA_DECRETI, ZONE_FAO, ZONE_MED, tracciaProdotto } from './regole/tracciabilita.js';
 import { PUNTI_ZUCCHERI } from './regole/zuccheri.js';
+import { eLiquido, FILTRI, NUTRIENTI, rispetta, SCORCIATOIE } from './regole/nutrizione.js';
 import { FONTI } from './regole/fonti.js';
 import { comeTesto, creaArchivio, riassunto } from './carrelli.js';
 import { CAMPI, normalizza } from './regole/normalizza.js';
@@ -22,8 +23,8 @@ const nomeCert = Object.fromEntries(CERTIFICAZIONI.map((c) => [c.id, c.nome]));
 const ADDITIVI_ROSSI = new Set(SEGNALATI.filter((s) => s.additivi.length).map((s) => s.id));
 let prodotti = []; let cifre = 2;
 let catena = ''; let mostrati = PASSO; let trovati = [];
-const daRiga = ([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto, prezzo, zuccheri]) => (
-  { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, vegetale, ignoto, prezzo, zuccheri, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) });
+const daRiga = ([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto, prezzo, zuccheri, nutri]) => (
+  { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, vegetale, ignoto, prezzo, zuccheri, nutri: nutri ? Object.fromEntries(FILTRI.map((f, i) => [f.id, nutri[i]])) : null, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) });
 const scarica = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
 let quantiAltri = 0; let altriPronti = false; const ALTRI = 'altri';
 const pronto = scarica('dati/indice.json').then((d) => {
@@ -67,8 +68,13 @@ function preparaFiltri() {
   scelte($('f-cert'), 'Qualsiasi', CERTIFICAZIONI.map((c) => [c.id, c.nome, quanti((p) => p.cert.includes(c.id))]).filter((x) => x[2]).sort((a, b) => b[2] - a[2]));
 }
 
+function notaNutri(p) {
+  const scelti = FILTRI.filter((f) => $(`n-${f.id}`).value !== '' || $('f-ordine').value === `n-${f.id}`);
+  const t = scelti.filter((f) => p.nutri?.[f.id] != null).map((f) => `${f.nome.toLowerCase()} ${numero(p.nutri[f.id])} ${f.unita}`).join(', ');
+  return t ? `<em class="m">Per 100: ${t}</em>` : '';
+}
 function tessera(p) {
-  return `<li><a href="#p-${esc(p.codice)}"><span class="foto">${immagine(p.foto, p.genere)}</span><span class="cartellino"><b>${esc(p.nome)}</b><span>${esc(p.marca || 'Marca non indicata')}</span>${voto(p.voto)}${p.prezzo ? `<em class="p">${euro(p.prezzo[0])} <small>${meseAnno(p.prezzo[1])}</small></em>` : ''}${p.rossi.length ? `<em class="r">${p.rossi.length === 1 ? '1 voce in rosso' : `${p.rossi.length} voci in rosso`}</em>` : ''}${p.additivi ? `<em class="g">${p.additivi === 1 ? '1 additivo' : `${p.additivi} additivi`}</em>` : ''}${p.zuccheri ? '<em class="z">Zuccheri aggiunti</em>' : ''}${p.cert.length ? `<em class="m">${p.cert.slice(0, 2).map((c) => esc(nomeCert[c])).join(', ')}${p.cert.length > 2 ? ` e altre ${p.cert.length - 2}` : ''}</em>` : ''}${p.ignoto ? '<em class="m">Allevamento non dichiarato</em>' : ''}</span></a><button type="button" class="metti" data-metti="${esc(p.codice)}" aria-label="Metti ${esc(p.nome)} nel carrello">Nel carrello</button></li>`;
+  return `<li><a href="#p-${esc(p.codice)}"><span class="foto">${immagine(p.foto, p.genere)}</span><span class="cartellino"><b>${esc(p.nome)}</b><span>${esc(p.marca || 'Marca non indicata')}</span>${voto(p.voto)}${p.prezzo ? `<em class="p">${euro(p.prezzo[0])} <small>${meseAnno(p.prezzo[1])}</small></em>` : ''}${notaNutri(p)}${p.rossi.length ? `<em class="r">${p.rossi.length === 1 ? '1 voce in rosso' : `${p.rossi.length} voci in rosso`}</em>` : ''}${p.additivi ? `<em class="g">${p.additivi === 1 ? '1 additivo' : `${p.additivi} additivi`}</em>` : ''}${p.zuccheri ? '<em class="z">Zuccheri aggiunti</em>' : ''}${p.cert.length ? `<em class="m">${p.cert.slice(0, 2).map((c) => esc(nomeCert[c])).join(', ')}${p.cert.length > 2 ? ` e altre ${p.cert.length - 2}` : ''}</em>` : ''}${p.ignoto ? '<em class="m">Allevamento non dichiarato</em>' : ''}</span></a><button type="button" class="metti" data-metti="${esc(p.codice)}" aria-label="Metti ${esc(p.nome)} nel carrello">Nel carrello</button></li>`;
 }
 
 function filtra() {
@@ -76,7 +82,9 @@ function filtra() {
   const genere = $('f-genere').value; const cert = $('f-cert').value;
   trovati = prodotti.filter((p) => (catena === ALTRI ? !p.catene.length : catena ? p.catene.includes(catena) : p.catene.length) && (!genere || p.genere === genere) && (!cert || p.cert.includes(cert))
     && (!$('f-rosso').checked || (!p.rossi.length && p.additivi != null)) && (!$('f-add').checked || (p.additivi === 0 && !p.rossi.some((r) => ADDITIVI_ROSSI.has(r)))) && (!$('f-zuccheri').checked || p.zuccheri === 0) && (!$('f-veg').checked || p.vegetale) && (!$('f-prezzo').checked || p.prezzo) && q.every((x) => p.testo.includes(x)));
-  const per = { voto: (p) => -(p.voto ?? -1), peggiore: (p) => p.voto ?? 999, ambiente: (p) => -(p.ambiente ?? -1), animali: (p) => -(p.animali ?? -1) }[$('f-ordine').value];
+  const limiti = leggiLimiti(); if (Object.keys(limiti).length) trovati = trovati.filter((p) => rispetta(p.nutri, limiti));
+  const nutriente = /^n-(.+)/.exec($('f-ordine').value)?.[1]; const segno = nutriente && FILTRI.find((f) => f.id === nutriente).verso === 'min' ? -1 : 1;
+  const per = nutriente ? (p) => (p.nutri?.[nutriente] == null ? 1e6 : segno * p.nutri[nutriente]) : { voto: (p) => -(p.voto ?? -1), peggiore: (p) => p.voto ?? 999, ambiente: (p) => -(p.ambiente ?? -1), animali: (p) => -(p.animali ?? -1) }[$('f-ordine').value];
   trovati.sort(per ? (a, b) => per(a) - per(b) : (a, b) => a.nome.localeCompare(b.nome, 'it'));
   mostrati = PASSO;
   mostra();
@@ -100,7 +108,27 @@ $('catene').addEventListener('click', async (e) => {
   }
   filtra();
 });
+/* ---------- filtri nutrizionali ---------- */
+const numero = (n, d = 1) => n.toLocaleString('it-IT', { maximumFractionDigits: d });
+const frase = (id, x) => { const f = FILTRI.find((y) => y.id === id); return `${f.nome}: ${f.verso === 'max' ? 'fino a' : 'da'} ${numero(x)} ${f.unita}`; };
+$('nutri-corpo').innerHTML = `<p class="nota">Per 100 g o 100 ml. I prodotti senza il dato richiesto restano esclusi.</p><div class="salti">${SCORCIATOIE.map(([id, x]) => `<button type="button" data-n="${id}" data-x="${x}" aria-pressed="false">${frase(id, x)}</button>`).join('')}</div>
+<div class="limiti">${FILTRI.map((f) => `<label for="n-${f.id}">${f.nome} <small>${f.verso === 'max' ? 'massimo' : 'minimo'}, ${f.unita}</small><input id="n-${f.id}" type="number" inputmode="decimal" min="0" max="${f.tetto}" step="${f.passo}"></label>`).join('')}</div><button type="button" id="nutri-azzera">Togli questi filtri</button>`;
+function leggiLimiti() {
+  const l = {};
+  for (const f of FILTRI) { const t = $(`n-${f.id}`).value; if (t !== '' && Number(t) >= 0) l[f.id] = Number(t); }
+  const n = Object.keys(l).length;
+  $('nutri-attivi').textContent = n ? `(${Object.entries(l).map(([k, x]) => frase(k, x).toLowerCase()).join(', ')})` : '';
+  $('nutri-azzera').hidden = !n;
+  for (const b of $('nutri-corpo').querySelectorAll('[data-n]')) b.setAttribute('aria-pressed', l[b.dataset.n] === Number(b.dataset.x));
+  return l;
+}
+$('nutri-corpo').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.n) { const i = $(`n-${b.dataset.n}`); i.value = Number(i.value) === Number(b.dataset.x) && i.value !== '' ? '' : b.dataset.x; } else for (const f of FILTRI) $(`n-${f.id}`).value = '';
+  filtra();
+});
 let attesa;
+$('nutri-corpo').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(filtra, 250); });
 $('q').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(filtra, 150); });
 $('cerca').addEventListener('submit', (e) => { e.preventDefault(); filtra(); });
 for (const id of ['f-genere', 'f-cert', 'f-ordine', 'f-rosso', 'f-add', 'f-zuccheri', 'f-veg', 'f-prezzo']) $(id).addEventListener('change', filtra);
@@ -158,6 +186,21 @@ function traccia(p, v) {
   <p class="nota">“Non risulta” vuol dire che nessuno l’ha trascritto: può comunque essere sulla confezione. <a href="#tracciabilita">Cosa cercare in etichetta: ${esc(g.nome.toLowerCase())}</a></p>${cita([schedaOFF(p, 'etichetta su Open Food Facts'), ...g.fonti.slice(0, 2)])}`;
 }
 
+/** Tabella nutrizionale come in etichetta, con la porzione quando è nota. */
+function nutrizionale(p) {
+  const n = p.nutrienti;
+  if (!n) return '<p>Nessuno ha ancora trascritto la tabella nutrizionale di questo prodotto.</p>';
+  const per = eLiquido(p) ? 'ml' : 'g'; const q = p.porzione;
+  const valore = (x, u) => (x == null ? 'non indicato' : `${numero(x, u === 'kcal' ? 0 : 2)} ${u}`);
+  const righe = NUTRIENTI.map((k) => {
+    const x = n[k.id]; const ar = k.ar && x != null ? Math.round(x / k.ar * 100) : null;
+    return `<tr${k.figlio ? ' class="figlio"' : ''}><th scope="row">${k.nome}</th><td>${valore(x, k.unita)}</td>${q ? `<td>${x == null ? '' : valore(x * q / 100, k.unita)}</td>` : ''}<td>${ar == null ? '' : `<span class="ar"><i style="width:${Math.min(100, ar)}%"></i></span>${ar}%`}</td></tr>`;
+  }).join('');
+  return `<div class="scroll"><table class="nutri"><thead><tr><th scope="col">Valori medi</th><th scope="col">Per 100 ${per}</th>${q ? `<th scope="col">Porzione da ${numero(q)} ${per}</th>` : ''}<th scope="col">% al giorno*</th></tr></thead><tbody>${righe}</tbody></table></div>
+  <p class="nota">*Quota coperta da 100 ${per}, rispetto alle assunzioni di riferimento di un adulto medio (2000 kcal). Il tuo fabbisogno può essere diverso. Gli zuccheri comprendono quelli naturali: per quelli aggiunti guarda le voci in viola. Questi valori non contano nel voto.</p>
+  ${cita([{ titolo: 'tabella trascritta su Open Food Facts', url: `https://it.openfoodfacts.org/prodotto/${p.codice}` }, FONTI.nutrienti])}`;
+}
+
 /** Prezzi rilevati da volontari, dal più recente, con costo al chilo o al litro quando si può. */
 function prezzi(p) {
   const pagina = { titolo: 'Open Prices, prezzi di questo prodotto', url: `https://prices.openfoodfacts.org/products/${p.codice}` };
@@ -199,8 +242,9 @@ function disegna(el, p) {
   <div class="banda piano"><h2>Ingredienti spiegati</h2>${v.voci.length ? `${cita([schedaOFF(p, `lista trascritta su Open Food Facts${p.aggiornato ? `, scheda modificata il ${new Date(p.aggiornato * 1000).toLocaleDateString('it-IT')}` : ''}`)])}<p class="nota">Dove non c’è una fonte, la spiegazione è una descrizione generale scritta per questo sito.</p>` : ''}${p.lingua && p.lingua !== 'it' ? '<p class="nota">La lista non è disponibile in italiano, quindi alcune spiegazioni mancano e qualche segnalazione può sfuggire.</p>' : ''}
     ${v.segnalati.length ? '<p>Il <b class="rosso">rosso</b> indica quanto è solida la prova di un legame con il cancro, non quanto rischi con una porzione. <a href="#ingredienti">Cosa significano i livelli</a></p>' : ''}${v.additivi ? '<p>Il <b class="evid">giallo</b> indica un additivo autorizzato: non è sospetto, ma toglie qualche punto agli ingredienti.</p>' : ''}${v.zuccheri.presenti ? '<p>Il <b class="evid z">viola</b> indica uno zucchero aggiunto, comprese le forme meno evidenti come sciroppi, destrosio e succhi concentrati.</p>' : ''}
     <dl class="ingr">${alimento.map((s) => segnalata(s)).join('')}${righe}</dl>${v.voci.length ? '' : '<p>Nessuno ha ancora trascritto la lista degli ingredienti di questo prodotto.</p>'}</div>
-  <div class="banda"><h2>Certificazioni e diciture</h2>${v.certificazioni.length ? cita([schedaOFF(p, 'marchi registrati su Open Food Facts')]) : ''}${v.certificazioni.map(certificazione).join('') || '<p>Non risultano certificazioni per questo prodotto.</p>'}</div>
-  <div class="banda piano">${p.immagine ? `<p>${p.immagine.startsWith(FOTO) ? `Foto: volontari di <a href="${schedaOFF(p).url}">Open Food Facts</a>, licenza CC BY-SA.` : 'Foto caricata da chi cura il sito.'}</p>` : ''}${p.aMano ? '<p>Alcuni dati di questa scheda sono stati aggiunti a mano da chi cura il sito.</p>' : ''}<p>Hai notato un errore? <a href="https://it.openfoodfacts.org/prodotto/${esc(p.codice)}">Correggi la scheda su Open Food Facts</a>. Codice a barre ${esc(p.codice)}.</p></div>`;
+  <div class="banda"><h2>Valori nutrizionali</h2>${nutrizionale(p)}</div>
+  <div class="banda piano"><h2>Certificazioni e diciture</h2>${v.certificazioni.length ? cita([schedaOFF(p, 'marchi registrati su Open Food Facts')]) : ''}${v.certificazioni.map(certificazione).join('') || '<p>Non risultano certificazioni per questo prodotto.</p>'}</div>
+  <div class="banda">${p.immagine ? `<p>${p.immagine.startsWith(FOTO) ? `Foto: volontari di <a href="${schedaOFF(p).url}">Open Food Facts</a>, licenza CC BY-SA.` : 'Foto caricata da chi cura il sito.'}</p>` : ''}${p.aMano ? '<p>Alcuni dati di questa scheda sono stati aggiunti a mano da chi cura il sito.</p>' : ''}<p>Hai notato un errore? <a href="https://it.openfoodfacts.org/prodotto/${esc(p.codice)}">Correggi la scheda su Open Food Facts</a>. Codice a barre ${esc(p.codice)}.</p></div>`;
   el.querySelector('.metti-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const id = el.querySelector('#quale').value || carrelli.crea().id;
@@ -331,7 +375,7 @@ $('v-metodo').innerHTML = `<div class="banda apertura"><h1>Come nasce il voto</h
 <h2>Animali</h2><p>Si parte sempre da 100, anche per carne, latte e uova. I punti si tolgono solo per come sono allevati gli animali. Se sono un ingrediente minore, le penalità si dimezzano.</p><div class="scroll"><table><tr><th>Motivo</th><th>Punti tolti</th></tr><tr><td>Animali in gabbia</td><td>${PENALITA.gabbia}</td></tr><tr><td>Animali al chiuso, senza gabbie</td><td>${PENALITA.chiuso}</td></tr><tr><td>Allevamento non dichiarato</td><td>${PENALITA.ignoto}</td></tr><tr><td>Mangime non biologico</td><td>${PENALITA.mangime}</td></tr></table></div><p>Il mangime si considera non biologico quando manca il marchio biologico. Se l’etichetta non dice dove vivono gli animali togliamo ${PENALITA.ignoto} punti per la mancanza di trasparenza. Un prodotto che non dichiara può quindi avere un voto più alto di uno che dichiara un allevamento al chiuso. Pesce pescato e miele non hanno penalità.</p><p class="nota">I punti sono una scelta di questo sito, non uno standard. Per il codice delle uova:</p>${cita([FONTI.uova, FONTI.bio])}
 <h2>Ingredienti</h2><p>Si parte da 100 e si tolgono punti per ogni voce in rosso, in base alla forza della prova, per gli additivi in giallo, per gli zuccheri aggiunti e per gli alimenti ultra-processati.</p>
 <div class="scroll"><table><tr><th>Motivo</th><th>Punti tolti</th></tr>${Object.values(LIVELLI).map((l) => `<tr><td>${l.breve}, ${l.nome.toLowerCase()}</td><td>${l.peso}</td></tr>`).join('')}<tr><td>Ogni additivo in giallo (massimo ${ADDITIVI.massimo})</td><td>${ADDITIVI.ognuno}</td></tr><tr><td>Zuccheri aggiunti, tra i primi tre ingredienti</td><td>${PUNTI_ZUCCHERI.tanto}</td></tr><tr><td>Zuccheri aggiunti, in quantità minore</td><td>${PUNTI_ZUCCHERI.poco}</td></tr><tr><td>Ultra-processato (NOVA 4)</td><td>15</td></tr></table></div>
-${cita([FONTI.iarc, FONTI.additivi, FONTI.nova])}<h2>Quello che il voto non sa</h2><ul><li>I dati arrivano da volontari: una scheda può essere vecchia o incompleta.</li><li>Il supermercato è quello segnalato dagli utenti, quindi il prodotto può non esserci nel tuo punto vendita.</li><li>Se mancano i dati su ambiente o animali non diamo un voto.</li><li>I pesi sono una scelta nostra, non uno standard ufficiale. Il voto non misura le qualità nutrizionali.</li></ul></div>`;
+${cita([FONTI.iarc, FONTI.additivi, FONTI.nova])}<h2>Quello che il voto non sa</h2><ul><li>I dati arrivano da volontari: una scheda può essere vecchia o incompleta.</li><li>Il supermercato è quello segnalato dagli utenti, quindi il prodotto può non esserci nel tuo punto vendita.</li><li>Se mancano i dati su ambiente o animali non diamo un voto.</li><li>I pesi sono una scelta nostra, non uno standard ufficiale. Il voto non misura le qualità nutrizionali: calorie, zuccheri e proteine sono nella scheda e nei filtri.</li></ul></div>`;
 
 /* ---------- navigazione ---------- */
 const VISTE = ['carrelli', 'tracciabilita', 'fonti', 'prodotti', 'ingredienti', 'certificazioni', 'metodo'];

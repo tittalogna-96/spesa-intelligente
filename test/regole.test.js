@@ -9,6 +9,7 @@ import { CERTIFICAZIONI } from '../src/regole/certificazioni.js';
 import { GLOSSARIO, fontiDi } from '../src/regole/glossario.js';
 import { ATTREZZI, GUIDA, tracciaProdotto } from '../src/regole/tracciabilita.js';
 import { creaArchivio, riassunto } from '../src/sito/carrelli.js';
+import { leggiNutrienti, leggiPorzione, rispetta } from '../src/regole/nutrizione.js';
 import { SEGNALATI, CARNE_LAVORATA } from '../src/regole/segnalati.js';
 
 const p = (x) => ({ nome: 'x', marca: '', categorie: [], etichette: [], ingredienti: '', additivi: [], analisi: [], origini: [], imballaggi: [], ambiente: null, nova: null, ...x });
@@ -150,6 +151,19 @@ test('carrelli: più carrelli, quantità, annulla e salvataggio', () => {
   assert.equal(creaArchivio(memoria).trova(primo).voci[0].quanti, 2);
   a.elimina(a.stato.carrelli[0].id); a.elimina(a.stato.carrelli[0].id); assert.equal(a.stato.carrelli.length, 1);
   assert.equal(creaArchivio(null).attivo.voci.length, 0);
+});
+test('valori nutrizionali: letti, controllati e filtrabili', () => {
+  const n = (x) => leggiNutrienti({ nutriments: Object.fromEntries(Object.entries(x).map(([k, v]) => [`${k}_100g`, v])) });
+  const baiocchi = n({ 'energy-kcal': 509, fat: 26, 'saturated-fat': 6.5, carbohydrates: 59, sugars: 23, fiber: 4, proteins: 8, salt: 0.6 });
+  assert.deepEqual(baiocchi, { kcal: 509, grassi: 26, saturi: 6.5, carboidrati: 59, zuccheri: 23, fibre: 4, proteine: 8, sale: 0.6 });
+  assert.equal(n({ 'energy-kj': 2130, fat: 26, proteins: 8 }).kcal, 509);
+  assert.equal(n({ 'energy-kcal': 2130, fat: 26, carbohydrates: 59, proteins: 8 }).kcal, undefined);
+  assert.equal(n({ fat: 60, carbohydrates: 60, proteins: 8 }), null);
+  assert.equal(n({ fat: 3, carbohydrates: 10, sugars: 40, proteins: 8, salt: 1 }).zuccheri, undefined);
+  assert.equal(n({ 'energy-kcal': 0, fat: 0, sugars: 0, carbohydrates: 0 }).kcal, 0);
+  assert.ok(rispetta(baiocchi, { proteine: 8, zuccheri: 23 })); assert.ok(!rispetta(baiocchi, { zuccheri: 5 }));
+  assert.ok(!rispetta({ kcal: 10 }, { zuccheri: 5 })); assert.ok(!rispetta(null, { kcal: 100 }));
+  assert.equal(leggiPorzione('9.3 g (1 biscuit)'), 9.3); assert.equal(leggiPorzione('1 vasetto'), null);
 });
 test('ogni segnalazione ha spiegazione e fonte', () => {
   for (const s of SEGNALATI) { assert.ok(s.perche.length > 40, s.id); assert.ok(s.fonti.length, s.id); }
