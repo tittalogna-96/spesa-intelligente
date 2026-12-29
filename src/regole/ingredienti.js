@@ -1,0 +1,60 @@
+import { SEGNALATI } from './segnalati.js';
+import { spiega } from './glossario.js';
+
+/** Separa la lista dell'etichetta in singole voci, entrando anche nelle parentesi. */
+export function dividi(testo) {
+  const voci = [];
+  const t = String(testo || '')
+    .replace(/<[^>]+>|_/g, '')
+    .replace(/^\s*ingredienti\s*[:.]?\s*/i, '')
+    // le tracce di allergeni non sono ingredienti
+    .replace(/([.;,(]|^|\s)\s*(pu[oò]'?|possono|potrebbe) contenere.*$/i, '')
+    .replace(/(prodotto|confezionato) in (uno )?stabiliment.*$/i, '');
+  let corrente = ''; let liv = 0; let livVoce = 0;
+  const chiudi = () => {
+    const v = corrente.replace(/^[\s.:*•\-–]+|[\s.:*•\-–]+$/g, '').replace(/\s+/g, ' ');
+    if (/\p{L}{2}/u.test(v) || /^E ?\d{3}/i.test(v)) voci.push({ testo: v, livello: Math.max(0, livVoce) });
+    corrente = '';
+  };
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i];
+    const decimale = (x === ',' || x === '.') && /\d/.test(t[i - 1] || '') && /\d/.test(t[i + 1] || '');
+    if ('([{'.includes(x)) {
+      // "(12%)", "(E250)" o "(LATTE)" restano attaccati alla voce
+      const fine = t.slice(i + 1).search(/[)\]}]/);
+      const dentro = fine < 0 ? '' : t.slice(i + 1, i + 1 + fine);
+      if (fine >= 0 && !/[,;:([]/.test(dentro.replace(/\d,\d/g, '')) && dentro.length < 30) {
+        corrente += t.slice(i, i + fine + 2); i += fine + 1; continue;
+      }
+      chiudi(); liv++; livVoce = liv;
+    } else if (')]}'.includes(x)) { chiudi(); liv = Math.max(0, liv - 1); livVoce = liv; }
+    else if (!decimale && (x === ',' || x === ';' || (x === '.' && /\s|$/.test(t[i + 1] || ' ')))) { chiudi(); livVoce = liv; }
+    else if (x === ':' && corrente.trim().length < 45) { chiudi(); livVoce = liv; }
+    else corrente += x;
+  }
+  chiudi();
+  return voci;
+}
+
+const NEGATO = /(^|\s)(senza|privo di|no)\s/i;
+
+/** Voci dell'etichetta con spiegazione e ingredienti segnalati. */
+export function analizzaIngredienti(p) {
+  const voci = dividi(p.ingredienti).map((v) => {
+    const segnalato = NEGATO.test(v.testo) ? null : SEGNALATI.find((s) => s.testo.test(v.testo)) || null;
+    const voce = spiega(v.testo);
+    return { ...v, segnalato, spiega: segnalato?.perche || voce?.spiega || '', gruppo: segnalato ? 'additivo' : voce?.gruppo || '' };
+  });
+  const trovati = new Map();
+  for (const v of voci) if (v.segnalato) trovati.set(v.segnalato.id, v.segnalato);
+  // Additivi riconosciuti da Open Food Facts ma non letti nel testo
+  const additivi = (p.additivi || []).map((a) => String(a).replace(/^en:/, '').toLowerCase());
+  for (const s of SEGNALATI) {
+    if (trovati.has(s.id)) continue;
+    if (additivi.some((a) => s.additivi.some((x) => a === x || (a.startsWith(x) && /^[ivx]+$/.test(a.slice(x.length)))))) {
+      trovati.set(s.id, s);
+      voci.push({ testo: s.nome, livello: 0, segnalato: s, spiega: s.perche, gruppo: 'additivo', daOFF: true });
+    }
+  }
+  return { voci, segnalati: [...trovati.values()] };
+}

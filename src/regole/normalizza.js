@@ -1,13 +1,31 @@
-import { trovaSupermercati } from '../src/regole/supermercati.js';
+import { trovaSupermercati } from './supermercati.js';
 
 export const CAMPI = [
   'code', 'product_name', 'product_name_it', 'brands', 'quantity', 'stores_tags', 'categories_tags',
-  'labels_tags', 'ingredients_text_it', 'ingredients_text', 'lang', 'additives_tags', 'ecoscore_score',
+  'labels_tags', 'ingredients_text_it', 'ingredients_text', 'lang', 'additives_tags', 'ecoscore_score', 'environmental_score_score',
   'origins_tags', 'packaging_tags', 'nova_group', 'image_front_small_url', 'ingredients_analysis_tags',
   'last_modified_t',
 ];
 
 const pulito = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+
+/** Indirizzo della foto frontale: l'API lo fornisce, l'archivio completo no. */
+function foto(p) {
+  if (p.image_front_small_url) return p.image_front_small_url;
+  const lingue = ['it', p.lang, 'en', 'fr', 'de'].filter(Boolean);
+  let chiave; let rev;
+  const scelte = p.images?.selected?.front;
+  if (scelte) {
+    const l = lingue.find((x) => scelte[x]?.rev) || Object.keys(scelte).find((x) => scelte[x]?.rev);
+    if (l) { chiave = `front_${l}`; rev = scelte[l].rev; }
+  } else if (p.images) {
+    chiave = lingue.map((l) => `front_${l}`).find((k) => p.images[k]?.rev) || Object.keys(p.images).find((k) => /^front_/.test(k) && p.images[k]?.rev);
+    rev = p.images[chiave]?.rev;
+  }
+  if (!rev) return '';
+  const c = String(p.code).padStart(13, '0');
+  return `https://images.openfoodfacts.org/images/products/${c.slice(0, 3)}/${c.slice(3, 6)}/${c.slice(6, 9)}/${c.slice(9)}/${chiave}.${rev}.200.jpg`;
+}
 
 /** Riduce la scheda di Open Food Facts ai soli campi usati dal sito. */
 export function normalizza(p) {
@@ -28,11 +46,11 @@ export function normalizza(p) {
     lingua: it ? 'it' : (altro ? p.lang || '' : ''),
     additivi: p.additives_tags || [],
     analisi: p.ingredients_analysis_tags || [],
-    ambiente: Number.isFinite(p.ecoscore_score) ? p.ecoscore_score : null,
+    ambiente: [p.environmental_score_score, p.ecoscore_score].find(Number.isFinite) ?? null,
     origini: p.origins_tags || [],
     imballaggi: p.packaging_tags || [],
     nova: Number(p.nova_group) || null,
-    immagine: p.image_front_small_url || '',
+    immagine: foto(p),
     aggiornato: p.last_modified_t || 0,
   };
 }

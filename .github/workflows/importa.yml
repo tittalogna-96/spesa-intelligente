@@ -5,8 +5,8 @@ on:
     - cron: '17 3 * * 1' # ogni lunedì notte
   workflow_dispatch:
   push:
-    branches-ignore: [main]
-    paths: ['scripts/importa.js', 'scripts/normalizza.js', 'src/regole/supermercati.js']
+    branches: [prima-versione]
+    paths: ['scripts/importa.js']
 
 permissions:
   contents: write
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   importa:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -1,0 +1,167 @@
+import { SUPERMERCATI } from './regole/supermercati.js';
+import { GENERI } from './regole/categorie.js';
+import { CERTIFICAZIONI } from './regole/certificazioni.js';
+import { SEGNALATI, LIVELLI, CARNE_LAVORATA, CARNE_ROSSA, ALCOL } from './regole/segnalati.js';
+import { valuta, classe, GIUDIZI, PESI } from './regole/punteggio.js';
+import { CAMPI, normalizza } from './regole/normalizza.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const FOTO = 'https://images.openfoodfacts.org/images/products/';
+const PASSO = 48;
+const piatto = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const nomeGenere = Object.fromEntries(GENERI.map((g) => [g.id, g.nome]));
+const nomeCatena = Object.fromEntries(SUPERMERCATI.map((s) => [s.id, s.nome]));
+const nomeCert = Object.fromEntries(CERTIFICAZIONI.map((c) => [c.id, c.nome]));
+
+let prodotti = [];
+let catena = ''; let mostrati = PASSO; let trovati = [];
+const pronto = fetch('dati/indice.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+  prodotti = d.prodotti.map(([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto]) => (
+    { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto: foto && FOTO + foto, testo: piatto(`${nome} ${marca} ${codice}`) }));
+  if (d.aggiornato) $('data').textContent = `Ultima modifica nei dati: ${new Date(d.aggiornato * 1000).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
+});
+
+/* Confezione disegnata, usata quando la foto manca */
+const FORME = {
+  scatola: '<path d="M14 22h60v112H14z"/><path d="M74 22l12-9v112l-12 9z" fill-opacity=".65"/><path d="M14 22l12-9h60l-12 9z" fill-opacity=".8"/>',
+  bottiglia: '<path d="M40 8h20v26c0 12 16 16 16 34v60a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6V68c0-18 16-22 16-34z"/>',
+  vasetto: '<path d="M20 40h60v10H20z" fill-opacity=".65"/><path d="M22 50h56l-6 84H28z"/>',
+  vaschetta: '<path d="M6 82h88l-9 52H15z"/><path d="M6 74h88v8H6z" fill-opacity=".65"/>',
+  busta: '<path d="M18 18c20 6 44 6 64 0-5 38-5 78 0 116-20-6-44-6-64 0 5-38 5-78 0-116z"/>',
+};
+const TINTE = { salumi: ['vaschetta', '#b0606a'], carne: ['vaschetta', '#9c4a45'], pesce: ['vaschetta', '#3d7fa6'], uova: ['vaschetta', '#a9814f'], formaggi: ['vaschetta', '#c79a2b'], latticini: ['vasetto', '#5b8fb9'], gelati: ['vasetto', '#a8739b'], condimenti: ['bottiglia', '#6f7d2a'], bevande: ['bottiglia', '#33877a'], alcolici: ['bottiglia', '#5c3b54'], 'frutta-verdura': ['busta', '#4f8a3a'], snack: ['busta', '#bf6a22'], legumi: ['busta', '#7f6a35'], cereali: ['scatola', '#345f95'], dolci: ['scatola', '#7a4b35'], sostituti: ['scatola', '#3f8060'] };
+const disegno = (g) => { const [f, t] = TINTE[g] || ['scatola', '#77706a']; return `<svg viewBox="0 0 100 140" fill="${t}" aria-hidden="true">${FORME[f]}<path d="M30 88h34v22H30z" fill="#fff" fill-opacity=".85"/></svg>`; };
+const immagine = (url, g) => (url.startsWith(FOTO) ? `<img src="${esc(url)}" alt="" loading="lazy" data-g="${esc(g)}">` : disegno(g));
+document.addEventListener('error', (e) => { if (e.target.dataset?.g) e.target.outerHTML = disegno(e.target.dataset.g); }, true);
+
+const voto = (n) => `<strong class="voto c-${classe(n)}">${n ?? '?'}<i>${GIUDIZI[classe(n)]}</i></strong>`;
+
+/* ---------- elenco ---------- */
+const scelte = (el, prima, voci) => { el.innerHTML = `<option value="">${prima}</option>${voci.map(([v, t, n]) => `<option value="${v}">${t} (${n.toLocaleString('it-IT')})</option>`).join('')}`; };
+const quanti = (f) => prodotti.reduce((n, p) => n + (f(p) ? 1 : 0), 0);
+
+function preparaFiltri() {
+  const catene = SUPERMERCATI.map((s) => [s.id, s.nome, quanti((p) => p.catene.includes(s.id))]).filter((x) => x[2]).sort((a, b) => b[2] - a[2]);
+  $('catene').innerHTML = [['', 'Tutti', prodotti.length], ...catene].map(([id, n, q]) => `<button type="button" data-c="${id}" aria-pressed="${id === catena}">${esc(n)} <small>${q.toLocaleString('it-IT')}</small></button>`).join('');
+  scelte($('f-genere'), 'Tutti i generi', GENERI.map((g) => [g.id, g.nome, quanti((p) => p.genere === g.id)]).filter((x) => x[2]));
+  scelte($('f-cert'), 'Qualsiasi', CERTIFICAZIONI.map((c) => [c.id, c.nome, quanti((p) => p.cert.includes(c.id))]).filter((x) => x[2]).sort((a, b) => b[2] - a[2]));
+}
+
+function tessera(p) {
+  return `<li><a href="#p-${esc(p.codice)}"><span class="foto">${immagine(p.foto, p.genere)}</span><span class="cartellino"><b>${esc(p.nome)}</b><span>${esc(p.marca || 'Marca non indicata')}</span>${voto(p.voto)}${p.rossi.length ? `<em class="r">${p.rossi.length === 1 ? '1 voce in rosso' : `${p.rossi.length} voci in rosso`}</em>` : ''}${p.cert.length ? `<em>${p.cert.slice(0, 2).map((c) => esc(nomeCert[c])).join(', ')}${p.cert.length > 2 ? ` e altre ${p.cert.length - 2}` : ''}</em>` : ''}</span></a></li>`;
+}
+
+function filtra() {
+  const q = piatto($('q').value.trim()).split(/\s+/).filter(Boolean);
+  const genere = $('f-genere').value; const cert = $('f-cert').value;
+  trovati = prodotti.filter((p) => (!catena || p.catene.includes(catena)) && (!genere || p.genere === genere) && (!cert || p.cert.includes(cert))
+    && (!$('f-rosso').checked || !p.rossi.length) && (!$('f-veg').checked || p.animali === 100) && q.every((x) => p.testo.includes(x)));
+  const per = { voto: (p) => -(p.voto ?? -1), peggiore: (p) => p.voto ?? 999, ambiente: (p) => -(p.ambiente ?? -1), animali: (p) => -(p.animali ?? -1) }[$('f-ordine').value];
+  trovati.sort(per ? (a, b) => per(a) - per(b) : (a, b) => a.nome.localeCompare(b.nome, 'it'));
+  mostrati = PASSO;
+  mostra();
+  if (!trovati.length && q.length === 1 && /^\d{8,14}$/.test(q[0])) {
+    $('conta').innerHTML = `Questo codice non è ancora nel catalogo. <a href="#p-${q[0]}">Cercalo su Open Food Facts e calcola il voto</a>`;
+  }
+}
+function mostra() {
+  $('conta').textContent = trovati.length ? `${trovati.length.toLocaleString('it-IT')} prodotti${catena ? ` da ${nomeCatena[catena]}` : ''}` : 'Nessun prodotto con questi filtri. Prova a toglierne uno.';
+  $('lista').innerHTML = trovati.slice(0, mostrati).map(tessera).join('');
+  $('altri').hidden = trovati.length <= mostrati;
+}
+$('catene').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  catena = b.dataset.c;
+  for (const x of $('catene').children) x.setAttribute('aria-pressed', x === b);
+  filtra();
+});
+let attesa;
+$('q').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(filtra, 150); });
+$('cerca').addEventListener('submit', (e) => { e.preventDefault(); filtra(); });
+for (const id of ['f-genere', 'f-cert', 'f-ordine', 'f-rosso', 'f-veg']) $(id).addEventListener('change', filtra);
+$('altri').addEventListener('click', () => {
+  const da = mostrati; mostrati += PASSO;
+  $('lista').insertAdjacentHTML('beforeend', trovati.slice(da, mostrati).map(tessera).join(''));
+  $('altri').hidden = trovati.length <= mostrati;
+  $('lista').children[da]?.querySelector('a').focus();
+});
+
+/* ---------- scheda ---------- */
+const fonti = (s) => `<p class="fonti">Fonte: ${s.fonti.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join(', ')}</p>`;
+const segnalata = (s, etichetta) => `<div class="segnato"><dt>${esc(etichetta || s.nome)}<br><span class="livello">${LIVELLI[s.livello].breve}: ${LIVELLI[s.livello].nome.toLowerCase()}</span></dt><dd>${esc(s.perche)}${fonti(s)}</dd></div>`;
+const certificazione = (c) => `<div class="cert ${c.tipo === 'dichiarazione' ? 'dich' : ''}"><div class="sigla" aria-hidden="true">${esc(c.sigla)}</div><div><h3>${esc(c.nome)}</h3><p>${esc(c.significa)}</p><p><b>Cosa non garantisce.</b> ${esc(c.limiti)}</p><p><small>${c.tipo === 'certificazione' ? 'Certificazione con controlli' : 'Dichiarazione in etichetta'}. ${esc(c.chi)}.</small></p></div></div>`;
+const asse = (titolo, a, extra = '') => `<div><h3><span>${titolo}</span><span>${a.punti ?? '?'}/100</span></h3><div class="barra"><div class="c-${classe(a.punti)}" style="width:${a.punti ?? 0}%"></div></div><ul>${a.motivi.map(([, t]) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}</div>`;
+
+async function carica(codice) {
+  const r = await fetch(`dati/schede/${codice.slice(-2)}.json`);
+  const p = r.ok ? (await r.json())[codice] : null;
+  if (p) return p;
+  const o = await fetch(`https://world.openfoodfacts.org/api/v2/product/${codice}.json?fields=${CAMPI.join(',')}`);
+  const d = o.ok ? await o.json() : null;
+  return d?.product ? normalizza(d.product) : null;
+}
+
+let richiesta = 0;
+async function scheda(codice) {
+  const el = $('v-scheda'); const mia = ++richiesta;
+  el.innerHTML = '<div class="banda"><p>Carico la scheda…</p></div>';
+  let p = null;
+  try { p = await carica(codice); } catch { /* rete assente: messaggio sotto */ }
+  if (mia !== richiesta) return;
+  if (!p) { el.innerHTML = `<div class="banda"><a class="indietro" href="#prodotti">Torna ai prodotti</a><h1>Prodotto non trovato</h1><p>Il codice ${esc(codice)} non è nel catalogo e non è stato possibile leggerlo da Open Food Facts. Se hai il prodotto in mano puoi <a href="https://it.openfoodfacts.org/prodotto/${esc(codice)}">aggiungerlo tu</a>: comparirà qui al prossimo aggiornamento.</p></div>`; return; }
+  const v = valuta(p);
+  document.title = `${p.nome} | Spesa intelligente`;
+  const alimento = v.segnalati.filter((s) => [CARNE_LAVORATA, CARNE_ROSSA, ALCOL].includes(s));
+  const righe = v.voci.map((x) => (x.segnalato ? segnalata(x.segnalato, x.daOFF ? `${x.testo}, rilevato da Open Food Facts` : x.testo)
+    : `<div><dt>${esc(x.testo)}</dt><dd>${esc(x.spiega || 'Spiegazione non ancora disponibile.')}</dd></div>`)).join('');
+  el.innerHTML = `
+  <div class="banda gialla"><a class="indietro" href="#prodotti">Torna ai prodotti</a>
+    <div class="capo"><div class="foto">${immagine(p.immagine, v.categoria.id)}</div>
+    <div><h1>${esc(p.nome)}</h1><p>${esc([p.marca, p.quantita, nomeGenere[v.categoria.id]].filter(Boolean).join(', '))}</p>
+    <p>${p.supermercati.length ? `<b>Segnalato da:</b> ${p.supermercati.map((s) => esc(nomeCatena[s])).join(', ')}` : 'Supermercato non indicato'}</p></div>${voto(v.totale)}</div></div>
+  <div class="banda"><div class="assi">${asse('Ambiente', v.ambiente, v.ambiente.stima && v.ambiente.punti != null ? '<p class="nota">È una stima: mancano i dati per il calcolo preciso.</p>' : '')}${asse('Animali', v.animali)}${asse('Ingredienti', v.ingredienti)}</div></div>
+  <div class="banda piano"><div class="due"><div><h2>Pro</h2><ul>${v.pro.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessun punto di forza rilevato</li>'}</ul></div><div class="contro"><h2>Contro</h2><ul>${v.contro.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessun punto debole rilevato</li>'}</ul></div></div></div>
+  <div class="banda"><h2>Ingredienti spiegati</h2>${p.lingua && p.lingua !== 'it' ? '<p class="nota">La lista non è disponibile in italiano, quindi alcune spiegazioni mancano e qualche segnalazione può sfuggire.</p>' : ''}
+    ${v.segnalati.length ? '<p>Il <b class="rosso">rosso</b> indica quanto è solida la prova di un legame con il cancro, non quanto rischi con una porzione. <a href="#ingredienti">Cosa significano i livelli</a></p>' : ''}
+    <dl class="ingr">${alimento.map((s) => segnalata(s)).join('')}${righe}</dl>${v.voci.length ? '' : '<p>Nessuno ha ancora trascritto la lista degli ingredienti di questo prodotto.</p>'}</div>
+  <div class="banda piano"><h2>Certificazioni e diciture</h2>${v.certificazioni.map(certificazione).join('') || '<p>Non risultano certificazioni per questo prodotto.</p>'}</div>
+  <div class="banda"><p>Hai notato un errore? <a href="https://it.openfoodfacts.org/prodotto/${esc(p.codice)}">Correggi la scheda su Open Food Facts</a>. Codice a barre ${esc(p.codice)}.</p></div>`;
+}
+
+/* ---------- pagine fisse ---------- */
+$('v-ingredienti').innerHTML = `<div class="banda gialla"><h1>Gli ingredienti in rosso</h1><p class="intro">Il rosso segnala un sospetto documentato. Accanto trovi sempre quanto è forte la prova e da dove viene.</p></div>
+<div class="banda"><h2>Quanto è solida la prova</h2><dl class="ingr">${Object.values(LIVELLI).map((l) => `<div><dt><span class="livello">${l.breve}</span><br>${l.nome}</dt><dd>${l.spiega}</dd></div>`).join('')}</dl>
+<p class="nota">La IARC valuta se una sostanza può causare il cancro, non quanto è probabile che accada alle dosi normali. Tutti gli additivi in vendita, salvo il biossido di titanio ormai vietato, sono ammessi nell’Unione europea entro limiti di legge.</p></div>
+<div class="banda piano"><h2>Cosa segnaliamo</h2><dl class="ingr">${[CARNE_LAVORATA, ALCOL, CARNE_ROSSA, ...SEGNALATI].map((s) => segnalata(s)).join('')}</dl></div>
+<div class="banda"><h2>Perché non tutti gli emulsionanti</h2><p>Gli emulsionanti sono una famiglia molto varia. Nello studio francese del 2024 le associazioni più robuste riguardavano i mono- e digliceridi e le carragenine. Lecitine e altri emulsionanti sono spiegati in ogni scheda, ma non in rosso, perché oggi non c’è una prova sufficiente per farlo.</p></div>`;
+$('v-certificazioni').innerHTML = `<div class="banda gialla"><h1>Cosa vogliono dire i marchi</h1><p class="intro">Il cerchio continuo è una certificazione con controlli. Il cerchio tratteggiato è una dichiarazione del produttore.</p></div><div class="banda">${CERTIFICAZIONI.map(certificazione).join('')}</div>`;
+const perc = (n) => `${Math.round(n * 100)}%`;
+$('v-metodo').innerHTML = `<div class="banda gialla"><h1>Come nasce il voto</h1><p class="intro">Ambiente ${perc(PESI.ambiente)}, animali ${perc(PESI.animali)}, ingredienti ${perc(PESI.ingredienti)}. Ogni scheda mostra i punti uno per uno.</p></div>
+<div class="banda testo"><div class="scala">${[['A', '75–100'], ['B', '60–74'], ['C', '45–59'], ['D', '30–44'], ['E', '0–29']].map(([c, r]) => `<div class="c-${c}"><strong>${r}</strong>${GIUDIZI[c]}</div>`).join('')}</div>
+<h2>Ambiente</h2><p>Usiamo il punteggio ambientale di Open Food Facts, che considera produzione, trasporto, imballaggio e marchi. Quando manca, partiamo da un valore medio del genere, scelto da noi, e aggiungiamo i punti delle certificazioni. In quel caso la scheda dice che è una stima.</p>
+<h2>Animali</h2><p>Chi non contiene ingredienti animali riceve 100. Altrimenti si parte da un valore basso per ogni specie e lo si alza solo se l’etichetta dice come vivono gli animali. Carne e pesce non superano 65 e latte, uova e miele non superano 85.</p>
+<h2>Ingredienti</h2><p>Si parte da 100 e si tolgono punti per ogni voce in rosso, in base alla forza della prova, e per gli alimenti ultra-processati.</p>
+<div class="scroll"><table><tr><th>Motivo</th><th>Punti tolti</th></tr>${Object.values(LIVELLI).map((l) => `<tr><td>${l.breve}, ${l.nome.toLowerCase()}</td><td>${l.peso}</td></tr>`).join('')}<tr><td>Ultra-processato (NOVA 4)</td><td>15</td></tr></table></div>
+<h2>Quello che il voto non sa</h2><ul><li>I dati arrivano da volontari: una scheda può essere vecchia o incompleta.</li><li>Il supermercato è quello segnalato dagli utenti, quindi il prodotto può non esserci nel tuo punto vendita.</li><li>Se mancano i dati su ambiente o animali non diamo un voto.</li><li>I pesi sono una scelta nostra, non uno standard ufficiale. Il voto non misura le qualità nutrizionali.</li></ul></div>`;
+
+/* ---------- navigazione ---------- */
+const VISTE = ['prodotti', 'ingredienti', 'certificazioni', 'metodo'];
+let prima = true; let scorrimento = 0;
+async function vai() {
+  const h = decodeURIComponent(location.hash.slice(1)) || 'prodotti';
+  const codice = /^p-(\d{4,20})$/.exec(h)?.[1];
+  const vista = codice ? 'scheda' : VISTE.includes(h) ? h : 'prodotti';
+  if (!$('v-prodotti').hidden && !prima) scorrimento = ultimo;
+  for (const x of [...VISTE, 'scheda']) $(`v-${x}`).hidden = x !== vista;
+  for (const a of document.querySelectorAll('nav a')) { if (a.hash === `#${vista}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  document.title = 'Spesa intelligente';
+  if (codice) scheda(codice);
+  if (!prima) scrollTo(0, vista === 'prodotti' ? scorrimento : 0);
+  prima = false;
+}
+let ultimo = 0;
+addEventListener('scroll', () => { if (!$('v-prodotti').hidden) ultimo = scrollY; }, { passive: true });
+addEventListener('hashchange', vai);
+vai();
+pronto.then(() => { preparaFiltri(); filtra(); }).catch(() => { $('conta').textContent = 'Non riesco a caricare i prodotti. Controlla la connessione e ricarica la pagina.'; });

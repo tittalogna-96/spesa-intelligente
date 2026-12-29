@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { dividi, analizzaIngredienti } from '../src/regole/ingredienti.js';
+import { valuta } from '../src/regole/punteggio.js';
+import { trovaSupermercati } from '../src/regole/supermercati.js';
+import { normalizza } from '../src/regole/normalizza.js';
+import { SEGNALATI, CARNE_LAVORATA } from '../src/regole/segnalati.js';
+
+const p = (x) => ({ nome: 'x', marca: '', categorie: [], etichette: [], ingredienti: '', additivi: [], analisi: [], origini: [], imballaggi: [], ambiente: null, nova: null, ...x });
+const ids = (x) => analizzaIngredienti(p(x)).segnalati.map((s) => s.id);
+
+test('divide le voci, anche annidate, senza rompere i decimali', () => {
+  assert.deepEqual(dividi('Ingredienti: farina di frumento, crema 26,5% (zucchero, cacao 2,7%), sale.').map((v) => v.testo),
+    ['farina di frumento', 'crema 26,5%', 'zucchero', 'cacao 2,7%', 'sale']);
+  assert.ok(!dividi('Zucchero, sale. Può contenere tracce di latte, uova.').some((v) => /latte|uova/.test(v.testo)));
+});
+test('segnala nitriti per nome e per sigla', () => {
+  assert.deepEqual(ids({ ingredienti: 'Carne di suino, sale, conservante: nitrito di sodio' }), ['nitriti']);
+  assert.deepEqual(ids({ ingredienti: 'carne, conservanti (E250, E 252)' }), ['nitriti', 'nitrati']);
+});
+test('non segnala ciò che è dichiarato assente', () => {
+  assert.deepEqual(ids({ ingredienti: 'carne di suino, sale, senza nitriti aggiunti' }), []);
+});
+test('E472e, E150a e lecitina non sono in rosso; E471 e carragenina sì', () => {
+  assert.deepEqual(ids({ ingredienti: 'farina, emulsionanti: E472e, lecitine di soia, colorante E150a' }), []);
+  assert.deepEqual(ids({ ingredienti: 'emulsionante: mono- e digliceridi degli acidi grassi, addensante: carragenina' }), ['mono-digliceridi', 'carragenina']);
+});
+test('usa gli additivi di Open Food Facts se il testo manca', () => {
+  assert.deepEqual(ids({ additivi: ['en:e250', 'en:e471'] }), ['nitriti', 'mono-digliceridi']);
+  assert.deepEqual(ids({ additivi: ['en:e150a', 'en:e150'] }), []);
+});
+test('latte di cocco e burro di cacao non sono animali', () => {
+  assert.equal(valuta(p({ categorie: ['en:plant-based-milk'], ingredienti: 'latte di cocco, burro di cacao, acido lattico' })).animali.punti, 100);
+});
+test('il biologico alza il punteggio degli animali', () => {
+  const base = { categorie: ['en:dairies'], ingredienti: 'latte intero' };
+  assert.ok(valuta(p({ ...base, etichette: ['en:organic'] })).animali.punti > valuta(p(base)).animali.punti);
+});
+test('salume: gruppo 1 e punteggio basso', () => {
+  const v = valuta(p({ categorie: ['en:meats', 'en:prepared-meats'], ingredienti: 'carne di suino, sale, nitrito di sodio' }));
+  assert.equal(v.segnalati[0], CARNE_LAVORATA);
+  assert.ok('DE'.includes(v.classe));
+});
+test('senza dati non inventa un voto', () => assert.equal(valuta(p({})).totale, null));
+test('attribuisce il supermercato da negozio o marchio', () => {
+  assert.deepEqual(trovaSupermercati(['Tigre', 'esselunga'], ['Coop']), ['esselunga', 'coop', 'tigre']);
+});
+test('ricostruisce la foto dall’archivio completo', () => {
+  const x = normalizza({ code: '8076809573252', product_name: 'Baiocchi', stores_tags: ['lidl'], images: { front_en: { rev: '148' } } });
+  assert.equal(x.immagine, 'https://images.openfoodfacts.org/images/products/807/680/957/3252/front_en.148.200.jpg');
+});
+test('ogni segnalazione ha spiegazione e fonte', () => {
+  for (const s of SEGNALATI) { assert.ok(s.perche.length > 40, s.id); assert.ok(s.fonti.length, s.id); }
+});
