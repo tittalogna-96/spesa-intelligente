@@ -1,6 +1,9 @@
 import { SEGNALATI } from './segnalati.js';
 import { spiega } from './glossario.js';
 
+// Frammenti dell'etichetta che non sono ingredienti
+const SCARTI = /^((da agricoltura )?biologic[oaie]+|bio|ingredient[ie]|min(imo)?\.?|max|mg|kg|ui|ra|org|e|di cui|italia|ue|non ue|origine.*|in proporzion[ei] variabil[ei]|sul prodotto finito|certificato rainforest.*|componenti analitici|da allevament.*|equivalente a.*|pari a.*|g per ?g|[\d,.%\s]+(g|mg|ml|kg)?)$/i;
+
 /** Separa la lista dell'etichetta in singole voci, entrando anche nelle parentesi. */
 export function dividi(testo) {
   const voci = [];
@@ -9,10 +12,12 @@ export function dividi(testo) {
     .replace(/^\s*ingredienti\s*[:.]?\s*/i, '')
     // le tracce di allergeni non sono ingredienti
     .replace(/([.;,(]|^|\s)\s*(pu[oò]'?|possono|potrebbe) contenere.*$/i, '')
-    .replace(/(prodotto|confezionato) in (uno )?stabiliment.*$/i, '');
+    .replace(/((prodotto|confezionat[oa]) in|conservar[esi]|conservazione|da consumar|trattato con alcool|valori nutrizionali|(dichiarazione|informazioni) nutrizional|modalità|non forare|peso netto|scadenza|lotto).*$/i, '')
+    .replace(/["“”«»]/g, '');
   let corrente = ''; let liv = 0; let livVoce = 0;
   const chiudi = () => {
     const v = corrente.replace(/^[\s.:*•\-–]+|[\s.:*•\-–]+$/g, '').replace(/\s+/g, ' ');
+    if (SCARTI.test(v)) { corrente = ''; return; }
     if (/\p{L}{2}/u.test(v) || /^E ?\d{3}/i.test(v)) voci.push({ testo: v, livello: Math.max(0, livVoce) });
     corrente = '';
   };

@@ -29,3 +29,4 @@ if (!prodotti.size || prodotti.size < prima * 0.7) {
 await mkdir(new URL('.', FILE), { recursive: true });
 await writeFile(FILE, `${[...prodotti.values()]
   .sort((a, b) => (a.codice < b.codice ? -1 : 1)).map((p) => JSON.stringify(p)).join('\n')}\n`);
+

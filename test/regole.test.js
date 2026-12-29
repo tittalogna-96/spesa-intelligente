@@ -49,6 +49,17 @@ test('ricostruisce la foto dall’archivio completo', () => {
   const x = normalizza({ code: '8076809573252', product_name: 'Baiocchi', stores_tags: ['lidl'], images: { front_en: { rev: '148' } } });
   assert.equal(x.immagine, 'https://images.openfoodfacts.org/images/products/807/680/957/3252/front_en.148.200.jpg');
 });
+test('genere: dalle categorie, poi dal nome', () => {
+  const g = (categorie, nome = 'x') => valuta(p({ categorie, nome })).categoria.id;
+  assert.equal(g(['en:plant-based-foods-and-beverages', 'en:plant-based-foods', 'en:legumes']), 'legumi');
+  assert.equal(g(['en:farming-products', 'en:eggs', 'en:chicken-eggs']), 'uova');
+  assert.equal(g(['en:beverages', 'en:non-alcoholic-beverages']), 'bevande');
+  assert.equal(g([], 'Prosciutto cotto'), 'salumi');
+});
+test('senza ingredienti il nome basta a riconoscere un animale', () => {
+  assert.notEqual(valuta(p({ nome: 'Ragù di maiale' })).animali.punti, 100);
+  assert.equal(valuta(p({ nome: 'Pesto alla genovese' })).animali.punti, null);
+});
 test('ogni segnalazione ha spiegazione e fonte', () => {
   for (const s of SEGNALATI) { assert.ok(s.perche.length > 40, s.id); assert.ok(s.fonti.length, s.id); }
 });

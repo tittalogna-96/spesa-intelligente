@@ -1,7 +1,8 @@
 // Genera dist/: indice leggero per la ricerca + schede divise in 100 file.
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { valuta } from '../src/regole/punteggio.js';
-import { SUPERMERCATI } from '../src/regole/supermercati.js';
+import { nonAlimento } from '../src/regole/categorie.js';
+import { SUPERMERCATI, trovaSupermercati } from '../src/regole/supermercati.js';
 
 const R = new URL('../', import.meta.url);
 const D = new URL('dist/', R);
@@ -10,7 +11,9 @@ await mkdir(new URL('dati/schede/', D), { recursive: true });
 await cp(new URL('src/sito/', R), D, { recursive: true });
 await cp(new URL('src/regole/', R), new URL('regole/', D), { recursive: true });
 
-const prodotti = (await readFile(new URL('dati/prodotti.jsonl', R), 'utf8')).split('\n').filter(Boolean).map((r) => JSON.parse(r));
+const prodotti = (await readFile(new URL('dati/prodotti.jsonl', R), 'utf8')).split('\n').filter(Boolean).map((r) => JSON.parse(r))
+  .map((p) => (p.negozi ? { ...p, supermercati: trovaSupermercati(p.negozi, p.marca.split(',')) } : p))
+  .filter((p) => p.supermercati.length && !nonAlimento(p));
 const gruppi = new Map();
 const PREFISSO = 'https://images.openfoodfacts.org/images/products/';
 const indice = [];

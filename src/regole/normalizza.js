@@ -7,7 +7,8 @@ export const CAMPI = [
   'last_modified_t',
 ];
 
-const pulito = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+const ENTITA = { quot: '"', amp: '&', lt: '<', gt: '>', apos: '’', '#39': '’', nbsp: ' ' };
+const pulito = (s) => String(s ?? '').replace(/&(quot|amp|lt|gt|apos|#39|nbsp);/g, (_, e) => ENTITA[e]).replace(/\s+/g, ' ').trim();
 
 /** Indirizzo della foto frontale: l'API lo fornisce, l'archivio completo no. */
 function foto(p) {
@@ -27,6 +28,17 @@ function foto(p) {
   return `https://images.openfoodfacts.org/images/products/${c.slice(0, 3)}/${c.slice(3, 6)}/${c.slice(6, 9)}/${c.slice(9)}/${chiave}.${rev}.200.jpg`;
 }
 
+// Spesso nel campo italiano c'è un testo in un'altra lingua.
+const sembraItaliano = (t) => /\b(di|zucchero|sale|acqua|farina|olio|latte|uova|carne|aromi|succo|semi|pomodor\w|conservant\w|correttore|emulsionant\w)\b/i.test(t)
+  && !/\b(sugar|flour|water|salt|sucre|farine|zucker|wasser|harina|azúcar)\b/i.test(t);
+
+function lingua(testo, dichiarata) {
+  if (!testo) return '';
+  if (sembraItaliano(testo)) return 'it';
+  // una sola voce ("Pistacchi") non basta per dire che la lingua è sbagliata
+  return dichiarata === 'it' && testo.length > 40 ? 'altra' : dichiarata || 'altra';
+}
+
 /** Riduce la scheda di Open Food Facts ai soli campi usati dal sito. */
 export function normalizza(p) {
   const nome = pulito(p.product_name_it || p.product_name);
@@ -40,10 +52,11 @@ export function normalizza(p) {
     marca: marche.join(', '),
     quantita: pulito(p.quantity),
     supermercati: trovaSupermercati(p.stores_tags, marche),
+    negozi: p.stores_tags || [],
     categorie: p.categories_tags || [],
     etichette: p.labels_tags || [],
     ingredienti: it || altro,
-    lingua: it ? 'it' : (altro ? p.lang || '' : ''),
+    lingua: lingua(it || altro, it ? 'it' : p.lang),
     additivi: p.additives_tags || [],
     analisi: p.ingredients_analysis_tags || [],
     ambiente: [p.environmental_score_score, p.ecoscore_score].find(Number.isFinite) ?? null,

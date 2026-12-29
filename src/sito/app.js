@@ -66,7 +66,7 @@ function filtra() {
   }
 }
 function mostra() {
-  $('conta').textContent = trovati.length ? `${trovati.length.toLocaleString('it-IT')} prodotti${catena ? ` da ${nomeCatena[catena]}` : ''}` : 'Nessun prodotto con questi filtri. Prova a toglierne uno.';
+  $('conta').textContent = trovati.length ? `${trovati.length.toLocaleString('it-IT')} prodotti${catena ? ` da ${nomeCatena[catena]}` : ''}, di cui ${trovati.filter((p) => p.voto != null).length.toLocaleString('it-IT')} con abbastanza dati per un voto` : 'Nessun prodotto con questi filtri. Prova a toglierne uno.';
   $('lista').innerHTML = trovati.slice(0, mostrati).map(tessera).join('');
   $('altri').hidden = trovati.length <= mostrati;
 }

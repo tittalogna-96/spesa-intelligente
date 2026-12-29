@@ -18,11 +18,13 @@ const SPECIE = [
   { id: 'molluschi', nome: 'crostacei o molluschi', base: 35, tetto: 65, testo: /gamber|calamar|cozz[ae]|vongol|seppi[ae]|\bpolpo\b|totan|crostace|mollusch/i, tag: /(shrimp|mollusc|crustacean|squid|mussel)/ },
   { id: 'uova', nome: 'uova', base: 30, tetto: 85, testo: /\buov[oa]\b|albume|tuorl[oi]|ovoprodott/i, tag: /(chicken-eggs|^eggs$)/ },
   { id: 'latte', nome: 'latte', base: 38, tetto: 85, testo: /siero (di|del) latte|latticell|casein|\blatte\b|\bpanna\b|\bburro\b|yogurt|formagg|mozzarella|ricotta|mascarpone|parmigiano|grana padano|pecorino|gorgonzola|provol|emmental|cagliata|lattosio/i, tag: /(^dairies$|^cheeses|^milks$|yogurts$|^butters$)/ },
-  { id: 'miele', nome: 'miele', base: 60, tetto: 85, testo: /\bmiele\b/i, tag: /^honeys$/ },
+  { id: 'miele', nome: 'miele', base: 60, tetto: 85, testo: /\bmiele\b|pappa reale/i, tag: /^honeys$/ },
 ];
 const FINTI = /\b(latte|crema|yogurt|bevanda|burro|panna) (vegetale )?(di|a base di) ?(cocco|soia|mandorl\w*|avena|riso|cacao|karit[eé]|arachidi|nocciol\w*)|burro cacao|fagiol\w* (di spagna|burro)|noce di burro|acido lattico|fermenti lattici|senza (lattosio|latte|uova|glutine|burro)|(ad alto contenuto di|delattosat\w*)|privo di lattosio/gi;
 const PRINCIPALE = new Set(['salumi', 'carne', 'pesce', 'uova', 'formaggi', 'latticini']);
-const VEGETALE = new Set(['frutta-verdura', 'legumi', 'cereali', 'bevande', 'alcolici', 'condimenti', 'snack', 'sostituti']);
+// Generi vegetali anche quando la lista degli ingredienti manca
+const VEGETALE = new Set(['frutta-verdura', 'legumi', 'bevande', 'alcolici', 'sostituti']);
+const CEREALI_SEMPLICI = /\b(riso|farina|semola|spaghett\w+|penne|fusilli|rigatoni|linguine|farro|orzo|quinoa|polenta|cous ?cous|avena|patate)\b/i;
 const limita = (n, a = 0, b = 100) => Math.round(Math.min(b, Math.max(a, n)));
 
 export function classe(n) {
@@ -32,7 +34,8 @@ export const GIUDIZI = { A: 'Ottima scelta', B: 'Buona scelta', C: 'Accettabile'
 
 function valutaAnimali(p, voci, cat, cert) {
   const motivi = [];
-  const testi = voci.map((v) => v.testo.replace(FINTI, ' '));
+  // senza ingredienti l'unico indizio è il nome
+  const testi = (voci.length ? voci.map((v) => v.testo) : [p.nome || '']).map((t) => t.replace(FINTI, ' '));
   const tag = (p.categorie || []).map(senzaLingua);
   const vegano = cert.some((c) => c.id === 'vegan') || (p.analisi || []).includes('en:vegan');
   const principale = PRINCIPALE.has(cat.id);
@@ -46,8 +49,12 @@ function valutaAnimali(p, voci, cat, cert) {
 
   if (!trovate.length) {
     if (principale) return { punti: null, specie: [], motivi: [['?', 'Non è chiaro da quale animale provenga']] };
-    if (voci.length || vegano || VEGETALE.has(cat.id)) {
-      return { punti: 100, specie: [], motivi: [['+', voci.length || vegano ? 'Nessun ingrediente di origine animale riconosciuto' : 'Categoria di prodotti vegetali']] };
+    const straniero = p.lingua && p.lingua !== 'it';
+    if (straniero && !vegano && ((p.analisi || []).some((a) => /non-vegan|vegan-status-unknown|maybe-vegan/.test(a)) || !p.analisi?.length)) {
+      return { punti: null, specie: [], motivi: [['?', 'La lista non è in italiano e non è chiaro se ci siano ingredienti animali']] };
+    }
+    if (voci.length || vegano || VEGETALE.has(cat.id) || (cat.id === 'cereali' && CEREALI_SEMPLICI.test(p.nome))) {
+      return { punti: 100, specie: [], motivi: [['+', voci.length || vegano ? 'Nessun ingrediente di origine animale riconosciuto' : 'Genere vegetale: la lista degli ingredienti però manca']] };
     }
     return { punti: null, specie: [], motivi: [['?', 'Ingredienti non disponibili']] };
   }
@@ -57,7 +64,7 @@ function valutaAnimali(p, voci, cat, cert) {
   motivi.push([null, `Contiene ${trovate.map((s) => s.nome).join(', ')}: si parte da ${punti}`]);
   const primo = testi.findIndex((t) => trovate.some((s) => s.testo.test(t)));
   let tetto = peggiore.tetto;
-  if (!principale && primo > 2) { punti += 15; motivi.push(['+', 'Ingrediente animale presente in quantità minore (+15)']); }
+  if (voci.length && !principale && primo > 2) { punti += 15; motivi.push(['+', 'Ingrediente animale presente in quantità minore (+15)']); }
 
   const testoUova = `${p.nome} ${p.ingredienti} ${(p.etichette || []).join(' ')}`;
   let info = false;
