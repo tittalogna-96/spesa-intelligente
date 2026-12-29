@@ -7,6 +7,7 @@ import { normalizza } from '../src/regole/normalizza.js';
 import { leggiCodiceUovo } from '../src/regole/allevamento.js';
 import { CERTIFICAZIONI } from '../src/regole/certificazioni.js';
 import { GLOSSARIO, fontiDi } from '../src/regole/glossario.js';
+import { tracciaProdotto } from '../src/regole/tracciabilita.js';
 import { SEGNALATI, CARNE_LAVORATA } from '../src/regole/segnalati.js';
 
 const p = (x) => ({ nome: 'x', marca: '', categorie: [], etichette: [], ingredienti: '', additivi: [], analisi: [], origini: [], imballaggi: [], ambiente: null, nova: null, ...x });
@@ -83,7 +84,7 @@ test('animali: si parte da 100 e si toglie solo per l’allevamento', () => {
   assert.equal(uova({ categorie: ['en:eggs', 'en:cage-chicken-eggs'] }).punti, 35);
   assert.equal(uova({ codiceUovo: '3 IT 001 TO 036' }).punti, 35);
   const ignote = uova({});
-  assert.equal(ignote.punti, 70); assert.equal(ignote.ignoto, true);
+  assert.equal(ignote.punti, 80); assert.equal(ignote.ignoto, true);
 });
 test('"a terra" in etichetta vince sul tag free-range, "non in gabbia" non è gabbia', () => {
   const x = { ingredienti: 'uova da allevamento a terra, farina', etichette: ['en:free-range'] };
@@ -103,6 +104,23 @@ test('ogni certificazione, additivo e segnalazione cita una fonte valida', () =>
   for (const c of CERTIFICAZIONI) assert.match(c.fonte?.url || '', /^https:/, c.id);
   for (const s of SEGNALATI) for (const x of s.fonti) assert.match(x?.url || '', /^https:/, s.id);
   for (const v of GLOSSARIO) if (v.gruppo === 'additivo') assert.ok(fontiDi(v).every((x) => x?.url) && fontiDi(v).length, v.spiega);
+});
+test('zuccheri aggiunti: forme nascoste sì, dolcificanti e zuccheri naturali no', () => {
+  const z = (ingredienti, x = {}) => valuta(p({ ingredienti, ...x })).zuccheri;
+  assert.equal(z('farina, zucchero, burro').punti, 10);
+  assert.equal(z('carne di suino, sale, pepe, destrosio').punti, 5);
+  assert.equal(z('lamponi 60%, succo di mela concentrato, pectina').presenti, true);
+  assert.equal(z('albicocche, sciroppo di maltitolo, succo di limone concentrato').presenti, false);
+  assert.equal(z('latte intero, fermenti lattici, senza zuccheri aggiunti').presenti, false);
+  assert.equal(z('zucchero di canna').presenti, false);
+  assert.equal(z('').presenti, null);
+});
+test('tracciabilità del singolo prodotto', () => {
+  const tr = (x) => { const q = p(x); return Object.fromEntries(tracciaProdotto(q, valuta(q)).righe); };
+  assert.equal(tr({ categorie: ['en:jams'], nome: 'Confettura extra', ingredienti: 'Fragole, zucchero. Frutta utilizzata: 50 g per 100 g' })['Frutta utilizzata'], '50 g per 100 g');
+  assert.equal(tr({ categorie: ['en:cheeses'], ingredienti: 'latte. Paese di mungitura: Italia' })['Paese di mungitura'], 'Italia');
+  assert.equal(tr({ categorie: ['en:fishes'], ingredienti: 'trota, pescato in acque dolci' })['Pescato o allevato'], 'Pescato in acque dolci');
+  assert.equal(tr({ categorie: ['en:beef'], ingredienti: 'carne di bovino. Nato in Francia, allevato in Italia, macellato in Italia' })['Nato in'], 'Francia');
 });
 test('ogni segnalazione ha spiegazione e fonte', () => {
   for (const s of SEGNALATI) { assert.ok(s.perche.length > 40, s.id); assert.ok(s.fonti.length, s.id); }

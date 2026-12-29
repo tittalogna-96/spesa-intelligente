@@ -3,6 +3,7 @@
 import { analizzaIngredienti } from './ingredienti.js';
 import { trovaCertificazioni } from './certificazioni.js';
 import { trovaAllevamento, PENALITA, METODI_UOVA } from './allevamento.js';
+import { trovaZuccheri } from './zuccheri.js';
 import { trovaCategoria, senzaLingua } from './categorie.js';
 import { LIVELLI, CARNE_LAVORATA, CARNE_ROSSA, ALCOL } from './segnalati.js';
 
@@ -100,6 +101,8 @@ function valutaAmbiente(p, cat, cert, palma) {
 export function valuta(p) {
   const { voci, segnalati: additivi, additivi: gialli } = analizzaIngredienti(p);
   const cat = trovaCategoria(p);
+  const zuccheri = trovaZuccheri(p, voci);
+  for (const v of zuccheri.voci) v.zucchero = true;
   const certificazioni = trovaCertificazioni(p);
   const animali = valutaAnimali(p, voci, cat, certificazioni);
   const palma = voci.some((v) => /\bpalm(a|isto)\b/i.test(v.testo) && !/senza/i.test(v.testo));
@@ -120,6 +123,7 @@ export function valuta(p) {
     let punti = 100; const motivi = [];
     for (const s of segnalati) { const v = LIVELLI[s.livello].peso; punti -= v; motivi.push(['-', `${s.nome}, ${LIVELLI[s.livello].breve} (−${v})`]); }
     if (gialli) { const v = Math.min(ADDITIVI.massimo, gialli * ADDITIVI.ognuno); punti -= v; motivi.push(['-', `${gialli === 1 ? '1 additivo' : `${gialli} additivi`} in giallo (−${v})`]); }
+    if (zuccheri.presenti) { punti -= zuccheri.punti; motivi.push(['-', `Zuccheri aggiunti${zuccheri.tanto ? ' tra i primi tre ingredienti' : ''} (−${zuccheri.punti})`]); }
     if (p.nova === 4) { punti -= 15; motivi.push(['-', 'Alimento ultra-processato, NOVA 4 (−15)']); }
     if (!motivi.length) motivi.push(['+', 'Nessun ingrediente segnalato']);
     ingredienti = { punti: limita(punti), motivi };
@@ -150,10 +154,12 @@ export function valuta(p) {
   if (!ambiente.stima && ambiente.punti < 40) contro.push('Impatto ambientale alto');
   if (ambiente.stima && ambiente.punti != null && ambiente.punti < 40) contro.push('Genere di prodotto con impatto ambientale alto');
   for (const s of segnalati) contro.push(`${s.nome}: ${LIVELLI[s.livello].nome.toLowerCase()}`);
+  if (zuccheri.presenti) contro.push(`Zuccheri aggiunti: ${zuccheri.voci.map((v) => v.testo.toLowerCase()).slice(0, 3).join(', ')}`);
+  else if (zuccheri.dichiarato) pro.push('Senza zuccheri aggiunti, secondo l’etichetta');
   if (gialli) contro.push(gialli === 1 ? '1 additivo in giallo' : `${gialli} additivi in giallo`);
   if (palma) contro.push('Contiene olio di palma');
   if (p.nova === 4) contro.push('Ultra-processato');
   if (!voci.length) contro.push('Lista ingredienti mancante');
 
-  return { totale, classe: classe(totale), categoria: cat, ambiente, animali, ingredienti, voci, segnalati, additivi: gialli, certificazioni, pro, contro, palma, vegetale };
+  return { totale, classe: classe(totale), categoria: cat, ambiente, animali, ingredienti, voci, segnalati, additivi: gialli, zuccheri, certificazioni, pro, contro, palma, vegetale };
 }

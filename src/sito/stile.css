@@ -3,8 +3,8 @@
 @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(font/barlow-condensed-latin-600-normal.woff2)}
 @font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(font/barlow-condensed-latin-800-normal.woff2)}
 :root{--bg:#fff;--ink:#22352b;--tenue:#56665c;--riga:#d5dfd5;--salvia:#dfeadd;--piano:#f3f7f2;--bosco:#2f5d46;
-/* rosso = ingredienti sospetti, giallo = altri additivi: non usarli per altro */
---rosso:#b8152b;--rosso-bg:#fdecee;--giallo:#ffd95e;--giallo-bg:#fff7da;
+/* rosso = ingredienti sospetti, giallo = altri additivi, viola = zuccheri aggiunti: non usarli per altro */
+--rosso:#b8152b;--rosso-bg:#fdecee;--giallo:#ffd95e;--giallo-bg:#fff7da;--viola:#6f4593;--viola-bg:#f4eef9;
 --A:#2b7a4b;--B:#5a7d2a;--C:#7c7046;--D:#8a6248;--E:#66504a;--N:#6f7a73}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
@@ -113,3 +113,9 @@ footer{background:var(--salvia);color:var(--ink);padding-block:28px;font-size:15
 .prezzi{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .prezzi li{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--riga);border-radius:8px;padding:12px 14px}.prezzi strong{flex:none;font:800 32px/1 "Barlow Condensed",sans-serif}.prezzi small{font-size:14px;color:var(--tenue)}
 dl.ingr .fonti{font-size:14px;margin-top:3px}
+.cartellino .z{background:var(--viola);color:#fff;padding:2px 8px;border-radius:4px;justify-self:start}
+dl.ingr .viola{background:var(--viola-bg);border-top-color:var(--viola)}.viola dd{color:var(--ink)}.viola .livello,.evid.z{background:var(--viola);color:#fff}.due .z{color:var(--viola);font-weight:600}
+.traccia{margin:0 0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.traccia div{background:var(--piano);border-radius:8px;padding:12px 14px}.traccia dt{font-size:15px;color:var(--tenue)}.traccia dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}.traccia .vuoto{background:none;border:1px dashed #a9b8ab}.traccia .vuoto dd{font-weight:400;color:var(--tenue)}
+.salti{display:flex;flex-wrap:wrap;gap:8px}.guida{margin:0 0 14px}.guida>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:4px 28px;padding:14px 0;border-top:1px solid var(--riga)}.guida dt{font-weight:600}.guida dd{margin:0;max-width:68ch}
+.obbligo{display:inline-block;font-size:14px;font-weight:600;border-radius:4px;padding:2px 8px;margin-top:4px;border:1px solid var(--bosco)}.obbligo.si{background:var(--bosco);color:#fff}.obbligo.temp{background:var(--salvia)}#lettore-uova{margin-bottom:14px}
+@media(max-width:600px){.guida>div{grid-template-columns:1fr}}

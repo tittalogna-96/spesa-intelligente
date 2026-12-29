@@ -48,6 +48,8 @@ Quando il metodo di allevamento non risulta, chi guarda la scheda può scrivere 
 | Ingredienti in rosso, livelli e fonti | `src/regole/segnalati.js` |
 | Spiegazioni degli ingredienti | `src/regole/glossario.js` |
 | Allevamento, punti tolti e codice uova | `src/regole/allevamento.js` |
+| Zuccheri aggiunti | `src/regole/zuccheri.js` |
+| Guida alla tracciabilità e dati per prodotto | `src/regole/tracciabilita.js` |
 | Certificazioni | `src/regole/certificazioni.js` |
 | Pesi e regole del voto | `src/regole/punteggio.js` |
 | Supermercati e marchi privati | `src/regole/supermercati.js` |

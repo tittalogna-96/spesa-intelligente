@@ -45,7 +45,7 @@ for (const p of prodotti) {
   const v = valuta(p);
   indice.push([p.codice, p.nome, p.marca, p.supermercati, v.categoria.id, v.totale, v.ambiente.punti, v.animali.punti,
     v.segnalati.map((s) => s.id), v.certificazioni.map((c) => c.id), p.immagine.startsWith(PREFISSO) ? p.immagine.slice(PREFISSO.length) : proprie.get(p.codice) || '',
-    v.voci.length ? v.additivi : null, v.vegetale ? 1 : 0, v.animali.ignoto ? 1 : 0, suoi ? [suoi[0].prezzo, suoi[0].data] : 0]);
+    v.voci.length ? v.additivi : null, v.vegetale ? 1 : 0, v.animali.ignoto ? 1 : 0, suoi ? [suoi[0].prezzo, suoi[0].data] : 0, v.zuccheri.presenti == null ? null : v.zuccheri.presenti ? 1 : 0]);
   const k = p.codice.slice(-CIFRE);
   (gruppi.get(k) || gruppi.set(k, []).get(k)).push(p);
 }

@@ -1,6 +1,6 @@
 // Come vivono gli animali: cosa si riesce a leggere e quanti punti si tolgono.
 // Il voto parte da 100. `ignoto` si applica quando l'allevamento non è dichiarato.
-export const PENALITA = { gabbia: 50, chiuso: 30, mangime: 15, ignoto: 15 };
+export const PENALITA = { gabbia: 50, chiuso: 30, mangime: 15, ignoto: 5 };
 
 export const METODI_UOVA = {
   0: { nome: 'Biologico', luogo: 'aperto', bio: true, spiega: 'Le galline escono all’aperto e mangiano mangime biologico.' },
@@ -37,8 +37,8 @@ export function trovaAllevamento(p, specie, bio) {
     if (bio) luogo = 'aperto';
     else if (!senzaGabbia && (/\b(in|da) gabbi/i.test(testo) || /(^|\s)cage chicken eggs/i.test(tag))) luogo = 'gabbia';
     // il testo in etichetta vale più dei tag: "a terra" viene spesso registrato come "free range"
-    else if (/(allevat\w+|allevamento) a terra/i.test(testo) || senzaGabbia || /stabulazione|allevat\w+ al chiuso/i.test(testo)) luogo = 'chiuso';
-    else if (/all.aperto|allo stato brado|semibrado|(al|da) pascolo/i.test(testo)) luogo = 'aperto';
+    else if (/(allevat\w+|allevamento) a terra/i.test(testo) || senzaGabbia || /estensivo al coperto|stabulazione|allevat\w+ al chiuso/i.test(testo)) luogo = 'chiuso';
+    else if (/all.aperto|rurale in libertà|allo stato brado|semibrado|(al|da) pascolo/i.test(testo)) luogo = 'aperto';
     else if (/barn chicken eggs|allevamento a terra|allevat\w a terra/i.test(tag)) luogo = 'chiuso';
     else if (/free range|all aperto|outdoor bred|latte fieno|haymilk|heumilch|grass fed|pascolo/i.test(tag)) luogo = 'aperto';
     const cifra = !uova || !luogo ? null : bio ? '0' : { aperto: '1', chiuso: '2', gabbia: '3' }[luogo];
