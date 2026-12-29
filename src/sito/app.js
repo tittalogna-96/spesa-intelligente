@@ -14,12 +14,13 @@ const nomeGenere = Object.fromEntries(GENERI.map((g) => [g.id, g.nome]));
 const nomeCatena = Object.fromEntries(SUPERMERCATI.map((s) => [s.id, s.nome]));
 const nomeCert = Object.fromEntries(CERTIFICAZIONI.map((c) => [c.id, c.nome]));
 
+const ADDITIVI_ROSSI = new Set(SEGNALATI.filter((s) => s.additivi.length).map((s) => s.id));
 let prodotti = []; let cifre = 2;
 let catena = ''; let mostrati = PASSO; let trovati = [];
 const pronto = fetch('dati/indice.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
   cifre = d.cifre;
-  prodotti = d.prodotti.map(([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto]) => (
-    { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto: foto && FOTO + foto, testo: piatto(`${nome} ${marca} ${codice}`) }));
+  prodotti = d.prodotti.map(([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi]) => (
+    { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) }));
   if (d.aggiornato) $('data').textContent = `Ultima modifica nei dati: ${new Date(d.aggiornato * 1000).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
 });
 
@@ -33,7 +34,7 @@ const FORME = {
 };
 const TINTE = { salumi: ['vaschetta', '#b0606a'], carne: ['vaschetta', '#9c4a45'], pesce: ['vaschetta', '#3d7fa6'], uova: ['vaschetta', '#a9814f'], formaggi: ['vaschetta', '#c79a2b'], latticini: ['vasetto', '#5b8fb9'], gelati: ['vasetto', '#a8739b'], condimenti: ['bottiglia', '#6f7d2a'], bevande: ['bottiglia', '#33877a'], alcolici: ['bottiglia', '#5c3b54'], 'frutta-verdura': ['busta', '#4f8a3a'], snack: ['busta', '#bf6a22'], legumi: ['busta', '#7f6a35'], cereali: ['scatola', '#345f95'], dolci: ['scatola', '#7a4b35'], sostituti: ['scatola', '#3f8060'] };
 const disegno = (g) => { const [f, t] = TINTE[g] || ['scatola', '#77706a']; return `<svg viewBox="0 0 100 140" fill="${t}" aria-hidden="true">${FORME[f]}<path d="M30 88h34v22H30z" fill="#fff" fill-opacity=".85"/></svg>`; };
-const immagine = (url, g) => (url.startsWith(FOTO) ? `<img src="${esc(url)}" alt="" loading="lazy" data-g="${esc(g)}">` : disegno(g));
+const immagine = (url, g) => (url.startsWith(FOTO) || /^foto\/\d+\.\w+$/.test(url) ? `<img src="${esc(url)}" alt="" loading="lazy" data-g="${esc(g)}">` : disegno(g));
 document.addEventListener('error', (e) => { if (e.target.dataset?.g) e.target.outerHTML = disegno(e.target.dataset.g); }, true);
 
 const voto = (n) => `<strong class="voto c-${classe(n)}">${n ?? '?'}<i>${GIUDIZI[classe(n)]}</i></strong>`;
@@ -50,14 +51,14 @@ function preparaFiltri() {
 }
 
 function tessera(p) {
-  return `<li><a href="#p-${esc(p.codice)}"><span class="foto">${immagine(p.foto, p.genere)}</span><span class="cartellino"><b>${esc(p.nome)}</b><span>${esc(p.marca || 'Marca non indicata')}</span>${voto(p.voto)}${p.rossi.length ? `<em class="r">${p.rossi.length === 1 ? '1 voce in rosso' : `${p.rossi.length} voci in rosso`}</em>` : ''}${p.cert.length ? `<em>${p.cert.slice(0, 2).map((c) => esc(nomeCert[c])).join(', ')}${p.cert.length > 2 ? ` e altre ${p.cert.length - 2}` : ''}</em>` : ''}</span></a></li>`;
+  return `<li><a href="#p-${esc(p.codice)}"><span class="foto">${immagine(p.foto, p.genere)}</span><span class="cartellino"><b>${esc(p.nome)}</b><span>${esc(p.marca || 'Marca non indicata')}</span>${voto(p.voto)}${p.rossi.length ? `<em class="r">${p.rossi.length === 1 ? '1 voce in rosso' : `${p.rossi.length} voci in rosso`}</em>` : ''}${p.additivi ? `<em class="g">${p.additivi === 1 ? '1 additivo' : `${p.additivi} additivi`}</em>` : ''}${p.cert.length ? `<em class="m">${p.cert.slice(0, 2).map((c) => esc(nomeCert[c])).join(', ')}${p.cert.length > 2 ? ` e altre ${p.cert.length - 2}` : ''}</em>` : ''}</span></a></li>`;
 }
 
 function filtra() {
   const q = piatto($('q').value.trim()).split(/\s+/).filter(Boolean);
   const genere = $('f-genere').value; const cert = $('f-cert').value;
   trovati = prodotti.filter((p) => (!catena || p.catene.includes(catena)) && (!genere || p.genere === genere) && (!cert || p.cert.includes(cert))
-    && (!$('f-rosso').checked || !p.rossi.length) && (!$('f-veg').checked || p.animali === 100) && q.every((x) => p.testo.includes(x)));
+    && (!$('f-rosso').checked || (!p.rossi.length && p.additivi != null)) && (!$('f-add').checked || (p.additivi === 0 && !p.rossi.some((r) => ADDITIVI_ROSSI.has(r)))) && (!$('f-veg').checked || p.animali === 100) && q.every((x) => p.testo.includes(x)));
   const per = { voto: (p) => -(p.voto ?? -1), peggiore: (p) => p.voto ?? 999, ambiente: (p) => -(p.ambiente ?? -1), animali: (p) => -(p.animali ?? -1) }[$('f-ordine').value];
   trovati.sort(per ? (a, b) => per(a) - per(b) : (a, b) => a.nome.localeCompare(b.nome, 'it'));
   mostrati = PASSO;
@@ -80,7 +81,7 @@ $('catene').addEventListener('click', (e) => {
 let attesa;
 $('q').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(filtra, 150); });
 $('cerca').addEventListener('submit', (e) => { e.preventDefault(); filtra(); });
-for (const id of ['f-genere', 'f-cert', 'f-ordine', 'f-rosso', 'f-veg']) $(id).addEventListener('change', filtra);
+for (const id of ['f-genere', 'f-cert', 'f-ordine', 'f-rosso', 'f-add', 'f-veg']) $(id).addEventListener('change', filtra);
 $('altri').addEventListener('click', () => {
   const da = mostrati; mostrati += PASSO;
   $('lista').insertAdjacentHTML('beforeend', trovati.slice(da, mostrati).map(tessera).join(''));
@@ -116,30 +117,30 @@ async function scheda(codice) {
   document.title = `${p.nome} | Spesa intelligente`;
   const alimento = v.segnalati.filter((s) => [CARNE_LAVORATA, CARNE_ROSSA, ALCOL].includes(s));
   const righe = v.voci.map((x) => (x.segnalato ? segnalata(x.segnalato, x.daOFF ? `${x.testo}, rilevato da Open Food Facts` : x.testo)
-    : `<div><dt>${esc(x.testo)}</dt><dd>${esc(x.spiega || 'Spiegazione non ancora disponibile.')}</dd></div>`)).join('');
+    : `<div${x.additivo ? ' class="giallo"' : ''}><dt>${esc(x.testo)}${x.daOFF ? ', rilevato da Open Food Facts' : ''}${x.additivo ? '<br><span class="livello">Additivo</span>' : ''}</dt><dd>${esc(x.spiega || 'Spiegazione non ancora disponibile.')}</dd></div>`)).join('');
   el.innerHTML = `
-  <div class="banda gialla"><a class="indietro" href="#prodotti">Torna ai prodotti</a>
+  <div class="banda apertura"><a class="indietro" href="#prodotti">Torna ai prodotti</a>
     <div class="capo"><div class="foto">${immagine(p.immagine, v.categoria.id)}</div>
     <div><h1>${esc(p.nome)}</h1><p>${esc([p.marca, p.quantita, nomeGenere[v.categoria.id]].filter(Boolean).join(', '))}</p>
-    <p>${p.supermercati.length ? `<b>Segnalato da:</b> ${p.supermercati.map((s) => esc(nomeCatena[s])).join(', ')}` : 'Supermercato non indicato'}</p></div>${voto(v.totale)}</div></div>
+    <p>${p.supermercati.length ? `<b>Segnalato da:</b> ${p.supermercati.map((s) => esc(nomeCatena[s])).join(', ')}` : 'Supermercato non indicato'}</p>${p.immagine ? '' : `<p><a href="https://it.openfoodfacts.org/prodotto/${esc(p.codice)}">Manca la foto: aggiungila su Open Food Facts</a></p>`}</div>${voto(v.totale)}</div></div>
   <div class="banda"><div class="assi">${asse('Ambiente', v.ambiente, v.ambiente.stima && v.ambiente.punti != null ? '<p class="nota">È una stima: mancano i dati per il calcolo preciso.</p>' : '')}${asse('Animali', v.animali)}${asse('Ingredienti', v.ingredienti)}</div></div>
-  <div class="banda piano"><div class="due"><div><h2>Pro</h2><ul>${v.pro.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessun punto di forza rilevato</li>'}</ul></div><div class="contro"><h2>Contro</h2><ul>${v.contro.map((t) => `<li${v.segnalati.some((s) => t.startsWith(`${s.nome}:`)) ? ' class="r"' : ''}>${esc(t)}</li>`).join('') || '<li>Nessun punto debole rilevato</li>'}</ul></div></div></div>
+  <div class="banda piano"><div class="due"><div><h2>Pro</h2><ul>${v.pro.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessun punto di forza rilevato</li>'}</ul></div><div class="contro"><h2>Contro</h2><ul>${v.contro.map((t) => `<li${v.segnalati.some((s) => t.startsWith(`${s.nome}:`)) ? ' class="r"' : /in giallo$/.test(t) ? ' class="g"' : ''}>${esc(t)}</li>`).join('') || '<li>Nessun punto debole rilevato</li>'}</ul></div></div></div>
   <div class="banda"><h2>Ingredienti spiegati</h2>${p.lingua && p.lingua !== 'it' ? '<p class="nota">La lista non è disponibile in italiano, quindi alcune spiegazioni mancano e qualche segnalazione può sfuggire.</p>' : ''}
-    ${v.segnalati.length ? '<p>Il <b class="rosso">rosso</b> indica quanto è solida la prova di un legame con il cancro, non quanto rischi con una porzione. <a href="#ingredienti">Cosa significano i livelli</a></p>' : ''}
+    ${v.segnalati.length ? '<p>Il <b class="rosso">rosso</b> indica quanto è solida la prova di un legame con il cancro, non quanto rischi con una porzione. <a href="#ingredienti">Cosa significano i livelli</a></p>' : ''}${v.additivi ? '<p>Il <b class="evid">giallo</b> indica un additivo autorizzato: è lì per farti sapere che c’è, non perché sia sospetto.</p>' : ''}
     <dl class="ingr">${alimento.map((s) => segnalata(s)).join('')}${righe}</dl>${v.voci.length ? '' : '<p>Nessuno ha ancora trascritto la lista degli ingredienti di questo prodotto.</p>'}</div>
   <div class="banda piano"><h2>Certificazioni e diciture</h2>${v.certificazioni.map(certificazione).join('') || '<p>Non risultano certificazioni per questo prodotto.</p>'}</div>
   <div class="banda"><p>Hai notato un errore? <a href="https://it.openfoodfacts.org/prodotto/${esc(p.codice)}">Correggi la scheda su Open Food Facts</a>. Codice a barre ${esc(p.codice)}.</p></div>`;
 }
 
 /* ---------- pagine fisse ---------- */
-$('v-ingredienti').innerHTML = `<div class="banda gialla"><h1>Gli ingredienti in rosso</h1><p class="intro">Il rosso segnala un sospetto documentato. Accanto trovi sempre quanto è forte la prova e da dove viene.</p></div>
+$('v-ingredienti').innerHTML = `<div class="banda apertura"><h1>Ingredienti in rosso e in giallo</h1><p class="intro">Il rosso segnala un sospetto documentato. Accanto trovi quanto è forte la prova e da dove viene. Il giallo segnala tutti gli altri additivi.</p></div>
 <div class="banda"><h2>Quanto è solida la prova</h2><dl class="ingr">${Object.values(LIVELLI).map((l) => `<div><dt><span class="livello">${l.breve}</span><br>${l.nome}</dt><dd>${l.spiega}</dd></div>`).join('')}</dl>
 <p class="nota">La IARC valuta se una sostanza può causare il cancro, non quanto è probabile che accada alle dosi normali. Tutti gli additivi in vendita, salvo il biossido di titanio ormai vietato, sono ammessi nell’Unione europea entro limiti di legge.</p></div>
 <div class="banda piano"><h2>Cosa segnaliamo</h2><dl class="ingr">${[CARNE_LAVORATA, ALCOL, CARNE_ROSSA, ...SEGNALATI].map((s) => segnalata(s)).join('')}</dl></div>
-<div class="banda"><h2>Perché non tutti gli emulsionanti</h2><p>Gli emulsionanti sono una famiglia molto varia. Nello studio francese del 2024 le associazioni più robuste riguardavano i mono- e digliceridi e le carragenine. Lecitine e altri emulsionanti sono spiegati in ogni scheda, ma non in rosso, perché oggi non c’è una prova sufficiente per farlo.</p></div>`;
-$('v-certificazioni').innerHTML = `<div class="banda gialla"><h1>Cosa vogliono dire i marchi</h1><p class="intro">Il cerchio continuo è una certificazione con controlli. Il cerchio tratteggiato è una dichiarazione del produttore.</p></div><div class="banda">${CERTIFICAZIONI.map(certificazione).join('')}</div>`;
+<div class="banda"><h2>Perché non tutti gli emulsionanti</h2><p>Gli emulsionanti sono una famiglia molto varia. Nello studio francese del 2024 le associazioni più robuste riguardavano i mono- e digliceridi e le carragenine. Lecitine e altri emulsionanti sono in giallo, perché oggi non c’è una prova sufficiente per metterli in rosso.</p><h2>Cosa vuol dire il giallo</h2><dl class="ingr"><div class="giallo"><dt>Lecitina di soia<br><span class="livello">Additivo</span></dt><dd>Esempio. In giallo c’è ogni additivo che riconosciamo: emulsionanti, conservanti, coloranti, addensanti, dolcificanti, correttori di acidità e così via. Alcuni sono di sintesi, altri di origine naturale, come la vitamina C o la pectina. Sono tutti autorizzati, e il giallo non toglie punti al voto.</dd></div></dl></div>`;
+$('v-certificazioni').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono dire i marchi</h1><p class="intro">Il cerchio continuo è una certificazione con controlli. Il cerchio tratteggiato è una dichiarazione del produttore.</p></div><div class="banda">${CERTIFICAZIONI.map(certificazione).join('')}</div>`;
 const perc = (n) => `${Math.round(n * 100)}%`;
-$('v-metodo').innerHTML = `<div class="banda gialla"><h1>Come nasce il voto</h1><p class="intro">Ambiente ${perc(PESI.ambiente)}, animali ${perc(PESI.animali)}, ingredienti ${perc(PESI.ingredienti)}. Ogni scheda mostra i punti uno per uno.</p></div>
+$('v-metodo').innerHTML = `<div class="banda apertura"><h1>Come nasce il voto</h1><p class="intro">Ambiente ${perc(PESI.ambiente)}, animali ${perc(PESI.animali)}, ingredienti ${perc(PESI.ingredienti)}. Ogni scheda mostra i punti uno per uno.</p></div>
 <div class="banda testo"><div class="scala">${[['A', '75–100'], ['B', '60–74'], ['C', '45–59'], ['D', '30–44'], ['E', '0–29']].map(([c, r]) => `<div class="c-${c}"><strong>${r}</strong>${GIUDIZI[c]}</div>`).join('')}</div>
 <h2>Ambiente</h2><p>Usiamo il punteggio ambientale di Open Food Facts, che considera produzione, trasporto, imballaggio e marchi. Quando manca, partiamo da un valore medio del genere, scelto da noi, e aggiungiamo i punti delle certificazioni. In quel caso la scheda dice che è una stima.</p>
 <h2>Animali</h2><p>Chi non contiene ingredienti animali riceve 100. Altrimenti si parte da un valore basso per ogni specie e lo si alza solo se l’etichetta dice come vivono gli animali. Carne e pesce non superano 65 e latte, uova e miele non superano 85.</p>

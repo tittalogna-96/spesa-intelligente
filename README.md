@@ -4,7 +4,7 @@ Catalogo dei prodotti venduti nei supermercati italiani, con un voto da 0 a 100 
 
 - Ricerca per supermercato, genere, certificazione, nome o codice a barre
 - Pro e contro, e il dettaglio dei punti che formano il voto
-- Ogni ingrediente spiegato; in rosso quelli sospettati di favorire il cancro, con livello di prova e fonte
+- Ogni ingrediente spiegato; in rosso quelli sospettati di favorire il cancro, con livello di prova e fonte, in giallo gli altri additivi
 - Significato e limiti di ogni certificazione
 
 ## Mettere il sito online
@@ -23,6 +23,15 @@ npm run dev      # http://localhost:4173
 npm test
 npm run importa  # aggiorna i prodotti: scarica molti GB, meglio lasciarlo fare a GitHub
 ```
+
+## Mettere le tue foto
+
+Quasi tutti i prodotti hanno già la foto di Open Food Facts. Per aggiungerne una o sostituirla:
+
+1. Chiama il file con il codice a barre del prodotto, per esempio `8076809573252.jpg`. Il codice è in fondo a ogni scheda. Vanno bene JPG, PNG e WebP, non HEIC.
+2. Su GitHub apri la cartella `foto`, poi **Add file → Upload files**, trascina una o più foto e conferma.
+
+Il sito si ripubblica da solo e riduce le foto troppo grandi. Usa foto scattate da te o di cui hai i diritti.
 
 ## Dove si modifica cosa
 

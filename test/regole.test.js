@@ -60,6 +60,18 @@ test('senza ingredienti il nome basta a riconoscere un animale', () => {
   assert.notEqual(valuta(p({ nome: 'Ragù di maiale' })).animali.punti, 100);
   assert.equal(valuta(p({ nome: 'Pesto alla genovese' })).animali.punti, null);
 });
+test('gli additivi non in rosso sono in giallo, contati una volta sola', () => {
+  const v = valuta(p({ ingredienti: 'farina, emulsionante: lecitina di soia, conservante: E250, correttore di acidità: acido citrico, sale', additivi: ['en:e250', 'en:e322', 'en:e322i', 'en:e330'] }));
+  assert.equal(v.additivi, 2);
+  assert.deepEqual(v.segnalati.map((s) => s.id), ['nitriti']);
+  assert.ok(v.voci.find((x) => /lecitina/.test(x.testo)).additivo);
+  assert.ok(!v.voci.some((x) => x.daOFF));
+});
+test('additivi: aggiunge quelli rilevati solo da Open Food Facts, ignora quelli dichiarati assenti', () => {
+  assert.equal(valuta(p({ ingredienti: 'wheat flour, raising agent', lingua: 'en', additivi: ['en:e500', 'en:e500ii'] })).additivi, 1);
+  assert.equal(valuta(p({ ingredienti: 'pomodoro, sale, senza conservanti' })).additivi, 0);
+  assert.equal(valuta(p({ ingredienti: 'tartara di zucchine, guarnizione, crema esteriore, ciliegie nere 100%' })).additivi, 0);
+});
 test('ogni segnalazione ha spiegazione e fonte', () => {
   for (const s of SEGNALATI) { assert.ok(s.perche.length > 40, s.id); assert.ok(s.fonti.length, s.id); }
 });

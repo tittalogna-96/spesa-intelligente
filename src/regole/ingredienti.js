@@ -1,5 +1,5 @@
 import { SEGNALATI } from './segnalati.js';
-import { spiega } from './glossario.js';
+import { spiega, FUNZIONE } from './glossario.js';
 
 // Frammenti dell'etichetta che non sono ingredienti
 const SCARTI = /^((da agricoltura )?biologic[oaie]+|bio|ingredient[ie]|min(imo)?\.?|max|mg|kg|ui|ra|org|e|di cui|italia|ue|non ue|origine.*|in proporzion[ei] variabil[ei]|sul prodotto finito|certificato rainforest.*|componenti analitici|da allevament.*|equivalente a.*|pari a.*|g per ?g|[\d,.%\s]+(g|mg|ml|kg)?)$/i;
@@ -48,7 +48,7 @@ export function analizzaIngredienti(p) {
   const voci = dividi(p.ingredienti).map((v) => {
     const segnalato = NEGATO.test(v.testo) ? null : SEGNALATI.find((s) => s.testo.test(v.testo)) || null;
     const voce = spiega(v.testo);
-    return { ...v, segnalato, spiega: segnalato?.perche || voce?.spiega || '', gruppo: segnalato ? 'additivo' : voce?.gruppo || '' };
+    return { ...v, segnalato, spiega: segnalato?.perche || voce?.spiega || '', gruppo: segnalato ? 'additivo' : NEGATO.test(v.testo) ? '' : voce?.gruppo || '', voce };
   });
   const trovati = new Map();
   for (const v of voci) if (v.segnalato) trovati.set(v.segnalato.id, v.segnalato);
@@ -61,5 +61,24 @@ export function analizzaIngredienti(p) {
       voci.push({ testo: s.nome, livello: 0, segnalato: s, spiega: s.perche, gruppo: 'additivo', daOFF: true });
     }
   }
-  return { voci, segnalati: [...trovati.values()] };
+  // Additivi (in giallo): quelli letti in etichetta più quelli che Open Food
+  // Facts ha riconosciuto e a noi sono sfuggiti, per esempio in altre lingue.
+  const gialli = new Set();
+  voci.forEach((v, i) => {
+    if (v.segnalato || v.gruppo !== 'additivo') return;
+    v.additivo = true;
+    // "emulsionante: lecitina" è un additivo solo, non due
+    const seguito = voci[i + 1];
+    if (!(FUNZIONE.test(v.testo) && (seguito?.gruppo === 'additivo'))) gialli.add(v.testo.toLowerCase());
+  });
+  const letti = new Set(voci.filter((v) => v.additivo).map((v) => v.voce));
+  // alcol e gelatina: ingredienti a cui Open Food Facts assegna comunque una sigla
+  const rossi = new Set(['e1510', 'e428', ...trovati.values()].flatMap((s) => s.additivi));
+  for (const sigla of new Set(additivi.map((a) => /^e\d{3,4}[a-f]?/.exec(a)?.[0]).filter(Boolean))) {
+    const voce = spiega(sigla.toUpperCase());
+    if (rossi.has(sigla) || (voce && letti.has(voce)) || additivi.some((a) => a !== sigla && a.startsWith(sigla) && /^[a-f]/.test(a.slice(sigla.length)))) continue;
+    voci.push({ testo: sigla.toUpperCase().replace(/[A-F]$/, (x) => x.toLowerCase()), livello: 0, segnalato: null, additivo: true, gruppo: 'additivo', daOFF: true, spiega: voce?.spiega || 'Additivo alimentare autorizzato nell’Unione europea.' });
+    gialli.add(sigla);
+  }
+  return { voci, segnalati: [...trovati.values()], additivi: gialli.size };
 }

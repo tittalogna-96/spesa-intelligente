@@ -101,7 +101,7 @@ function valutaAmbiente(p, cat, cert, palma) {
 }
 
 export function valuta(p) {
-  const { voci, segnalati: additivi } = analizzaIngredienti(p);
+  const { voci, segnalati: additivi, additivi: gialli } = analizzaIngredienti(p);
   const cat = trovaCategoria(p);
   const certificazioni = trovaCertificazioni(p);
   const animali = valutaAnimali(p, voci, cat, certificazioni);
@@ -140,15 +140,17 @@ export function valuta(p) {
   for (const c of certificazioni) if (c.tipo === 'dichiarazione' && c.animali) pro.push(`${c.nome}, secondo l’etichetta`);
   if (!ambiente.stima && ambiente.punti >= 70) pro.push('Impatto ambientale basso');
   if (voci.length && !segnalati.length) pro.push('Nessun ingrediente segnalato in rosso');
+  if (voci.length && !segnalati.length && !gialli) pro.push('Nessun additivo riconosciuto');
   if (p.nova === 1) pro.push('Alimento non lavorato o quasi');
   if (animali.specie.length && !animali.motivi.some(([s, t]) => s === '+' && !/minore/.test(t))) contro.push('Nessuna informazione su come vivono gli animali');
   if (animali.motivi.some(([, t]) => /in gabbia/.test(t))) contro.push('Uova da galline in gabbia');
   if (!ambiente.stima && ambiente.punti < 40) contro.push('Impatto ambientale alto');
   if (ambiente.stima && ambiente.punti != null && ambiente.punti < 40) contro.push('Genere di prodotto con impatto ambientale alto');
   for (const s of segnalati) contro.push(`${s.nome}: ${LIVELLI[s.livello].nome.toLowerCase()}`);
+  if (gialli) contro.push(gialli === 1 ? '1 additivo in giallo' : `${gialli} additivi in giallo`);
   if (palma) contro.push('Contiene olio di palma');
   if (p.nova === 4) contro.push('Ultra-processato');
   if (!voci.length) contro.push('Lista ingredienti mancante');
 
-  return { totale, classe: classe(totale), categoria: cat, ambiente, animali, ingredienti, voci, segnalati, certificazioni, pro, contro, palma };
+  return { totale, classe: classe(totale), categoria: cat, ambiente, animali, ingredienti, voci, segnalati, additivi: gialli, certificazioni, pro, contro, palma };
 }

@@ -1,5 +1,5 @@
 // Genera dist/: indice leggero per la ricerca + schede divise in piccoli file.
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { valuta } from '../src/regole/punteggio.js';
 import { nonAlimento } from '../src/regole/categorie.js';
 import { SUPERMERCATI, trovaSupermercati } from '../src/regole/supermercati.js';
@@ -11,6 +11,14 @@ await mkdir(new URL('dati/schede/', D), { recursive: true });
 await cp(new URL('src/sito/', R), D, { recursive: true });
 await cp(new URL('src/regole/', R), new URL('regole/', D), { recursive: true });
 
+// Le foto in foto/<codice a barre>.jpg sostituiscono quelle di Open Food Facts
+const proprie = new Map();
+for (const f of await readdir(new URL('foto/', R))) {
+  const m = /^(\d{4,20})\.(jpe?g|png|webp)$/i.exec(f);
+  if (m) { proprie.set(m[1], `foto/${f}`); await cp(new URL(`foto/${f}`, R), new URL(`foto/${f}`, D)); }
+  else if (!/^(\.|LEGGIMI)/.test(f)) console.warn(`foto/${f}: nome non valido, usa il codice a barre (es. 8076809573252.jpg)`);
+}
+
 const prodotti = (await readFile(new URL('dati/prodotti.jsonl', R), 'utf8')).split('\n').filter(Boolean).map((r) => JSON.parse(r))
   .map((p) => (p.negozi ? { ...p, supermercati: trovaSupermercati(p.negozi, p.marca.split(',')) } : p))
   .filter((p) => p.supermercati.length && !nonAlimento(p));
@@ -20,9 +28,11 @@ const gruppi = new Map();
 const PREFISSO = 'https://images.openfoodfacts.org/images/products/';
 const indice = [];
 for (const p of prodotti) {
+  if (proprie.has(p.codice)) p.immagine = proprie.get(p.codice);
   const v = valuta(p);
   indice.push([p.codice, p.nome, p.marca, p.supermercati, v.categoria.id, v.totale, v.ambiente.punti, v.animali.punti,
-    v.segnalati.map((s) => s.id), v.certificazioni.map((c) => c.id), p.immagine.startsWith(PREFISSO) ? p.immagine.slice(PREFISSO.length) : '']);
+    v.segnalati.map((s) => s.id), v.certificazioni.map((c) => c.id), p.immagine.startsWith(PREFISSO) ? p.immagine.slice(PREFISSO.length) : proprie.get(p.codice) || '',
+    v.voci.length ? v.additivi : null]);
   const k = p.codice.slice(-CIFRE);
   (gruppi.get(k) || gruppi.set(k, []).get(k)).push(p);
 }
@@ -32,4 +42,5 @@ await writeFile(new URL('dati/indice.json', D), JSON.stringify({ aggiornato, cif
 for (const [k, lista] of gruppi) {
   await writeFile(new URL(`dati/schede/${k}.json`, D), JSON.stringify(Object.fromEntries(lista.map((p) => [p.codice, p]))));
 }
-console.log(`${prodotti.length} prodotti, ${SUPERMERCATI.length} supermercati → dist/`);
+for (const c of proprie.keys()) if (!prodotti.some((p) => p.codice === c)) console.warn(`foto/${c}: nessun prodotto con questo codice`);
+console.log(`${proprie.size} foto proprie, ${prodotti.length} prodotti, ${SUPERMERCATI.length} supermercati → dist/`);
