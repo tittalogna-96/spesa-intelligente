@@ -1,3 +1,4 @@
+import { giornoEtichetta } from './freschezza.js';
 import { leggiNutrienti, leggiPorzione } from './nutrizione.js';
 import { trovaSupermercati } from './supermercati.js';
 
@@ -5,7 +6,7 @@ export const CAMPI = [
   'code', 'product_name', 'product_name_it', 'brands', 'quantity', 'stores_tags', 'categories_tags',
   'labels_tags', 'ingredients_text_it', 'ingredients_text', 'lang', 'additives_tags', 'ecoscore_score', 'environmental_score_score',
   'origins_tags', 'packaging_tags', 'nova_group', 'image_front_small_url', 'ingredients_analysis_tags',
-  'last_modified_t', 'nutriments', 'nutrition', 'serving_size',
+  'last_modified_t', 'nutriments', 'nutrition', 'serving_size', 'images',
 ];
 
 const ENTITA = { quot: '"', amp: '&', lt: '<', gt: '>', apos: '’', '#39': '’', nbsp: ' ' };
@@ -67,6 +68,7 @@ export function normalizza(p) {
     immagine: foto(p),
     nutrienti: leggiNutrienti(p),
     porzione: leggiPorzione(p.serving_size),
+    etichettaDel: giornoEtichetta(p),
     aggiornato: p.last_modified_t || 0,
   };
 }

@@ -6,6 +6,8 @@ import { METODI_UOVA, PENALITA, leggiCodiceUovo } from './regole/allevamento.js'
 import { valuta, classe, GIUDIZI, PESI, ADDITIVI } from './regole/punteggio.js';
 import { ATTREZZI, GUIDA, NOTA_DECRETI, ZONE_FAO, ZONE_MED, tracciaProdotto } from './regole/tracciabilita.js';
 import { PUNTI_ZUCCHERI } from './regole/zuccheri.js';
+import { FASCE, haScelte, leggiIntervallo, neiVoti, VOTI } from './regole/filtri.js';
+import { freschezza } from './regole/freschezza.js';
 import { eLiquido, FILTRI, NUTRIENTI, rispetta, SCORCIATOIE } from './regole/nutrizione.js';
 import { FONTI } from './regole/fonti.js';
 import { comeTesto, creaArchivio, riassunto } from './carrelli.js';
@@ -23,8 +25,8 @@ const nomeCert = Object.fromEntries(CERTIFICAZIONI.map((c) => [c.id, c.nome]));
 const ADDITIVI_ROSSI = new Set(SEGNALATI.filter((s) => s.additivi.length).map((s) => s.id));
 let prodotti = []; let cifre = 2;
 let catena = ''; let mostrati = PASSO; let trovati = [];
-const daRiga = ([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto, prezzo, zuccheri, nutri]) => (
-  { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, vegetale, ignoto, prezzo, zuccheri, nutri: nutri ? Object.fromEntries(FILTRI.map((f, i) => [f.id, nutri[i]])) : null, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) });
+const daRiga = ([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto, prezzo, zuccheri, nutri, etichettaDel, ingr]) => (
+  { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, vegetale, ignoto, prezzo, zuccheri, etichettaDel, ingr, nutri: nutri ? Object.fromEntries(FILTRI.map((f, i) => [f.id, nutri[i]])) : null, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) });
 const scarica = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
 let quantiAltri = 0; let altriPronti = false; const ALTRI = 'altri';
 const pronto = scarica('dati/indice.json').then((d) => {
@@ -58,14 +60,15 @@ const meseAnno = (d) => new Date(`${d}T12:00`).toLocaleDateString('it-IT', { mon
 const voto = (n) => `<strong class="voto c-${classe(n)}">${n ?? '?'}<i>${GIUDIZI[classe(n)]}</i></strong>`;
 
 /* ---------- elenco ---------- */
-const scelte = (el, prima, voci) => { el.innerHTML = `<option value="">${prima}</option>${voci.map(([v, t, n]) => `<option value="${v}">${t} (${n.toLocaleString('it-IT')})</option>`).join('')}`; };
+const segnate = (nome) => [...document.querySelectorAll(`input[name=${nome}]:checked`)].map((x) => x.value);
+const caselle = (el, nome, voci) => { const prima = segnate(nome); el.innerHTML = voci.map(([v, t, n]) => `<label class="spunta"><input type="checkbox" name="${nome}" value="${v}"${prima.includes(v) ? ' checked' : ''}><span>${esc(t)} <small>${n.toLocaleString('it-IT')}</small></span></label>`).join(''); };
 const quanti = (f) => prodotti.reduce((n, p) => n + (f(p) ? 1 : 0), 0);
 
 function preparaFiltri() {
   const catene = SUPERMERCATI.map((s) => [s.id, s.nome, quanti((p) => p.catene.includes(s.id))]).filter((x) => x[2]).sort((a, b) => b[2] - a[2]);
   $('catene').innerHTML = [['', 'Tutti', quanti((p) => p.catene.length)], ...catene, ...(quantiAltri ? [[ALTRI, 'Supermercato non indicato', quantiAltri]] : [])].map(([id, n, q]) => `<button type="button" data-c="${id}" aria-pressed="${id === catena}">${esc(n)} <small>${q.toLocaleString('it-IT')}</small></button>`).join('');
-  scelte($('f-genere'), 'Tutti i generi', GENERI.map((g) => [g.id, g.nome, quanti((p) => p.genere === g.id)]).filter((x) => x[2]));
-  scelte($('f-cert'), 'Qualsiasi', CERTIFICAZIONI.map((c) => [c.id, c.nome, quanti((p) => p.cert.includes(c.id))]).filter((x) => x[2]).sort((a, b) => b[2] - a[2]));
+  caselle($('generi-corpo'), 'genere', GENERI.map((g) => [g.id, g.nome, quanti((p) => p.genere === g.id)]).filter((x) => x[2]));
+  caselle($('cert-corpo'), 'cert', CERTIFICAZIONI.map((c) => [c.id, c.nome, quanti((p) => p.cert.includes(c.id))]).filter((x) => x[2]).sort((a, b) => b[2] - a[2]));
 }
 
 function notaNutri(p) {
@@ -79,13 +82,14 @@ function tessera(p) {
 
 function filtra() {
   const q = piatto($('q').value.trim()).split(/\s+/).filter(Boolean);
-  const genere = $('f-genere').value; const cert = $('f-cert').value;
-  trovati = prodotti.filter((p) => (catena === ALTRI ? !p.catene.length : catena ? p.catene.includes(catena) : p.catene.length) && (!genere || p.genere === genere) && (!cert || p.cert.includes(cert))
-    && (!$('f-rosso').checked || (!p.rossi.length && p.additivi != null)) && (!$('f-add').checked || (p.additivi === 0 && !p.rossi.some((r) => ADDITIVI_ROSSI.has(r)))) && (!$('f-zuccheri').checked || p.zuccheri === 0) && (!$('f-veg').checked || p.vegetale) && (!$('f-prezzo').checked || p.prezzo) && q.every((x) => p.testo.includes(x)));
+  const generi = segnate('genere'); const cert = segnate('cert'); const modo = segnate('modo-cert')[0]; const voti = leggiVoti();
+  trovati = prodotti.filter((p) => (catena === ALTRI ? !p.catene.length : catena ? p.catene.includes(catena) : p.catene.length) && (!generi.length || generi.includes(p.genere)) && haScelte(p.cert, cert, modo) && neiVoti(p, voti)
+    && (!$('f-rosso').checked || (!p.rossi.length && p.additivi != null)) && (!$('f-add').checked || (p.additivi === 0 && !p.rossi.some((r) => ADDITIVI_ROSSI.has(r)))) && (!$('f-zuccheri').checked || p.zuccheri === 0) && (!$('f-veg').checked || p.vegetale) && (!$('f-recente').checked || freschezza(p.etichettaDel) === 'recente') && (!$('f-prezzo').checked || p.prezzo) && q.every((x) => p.testo.includes(x)));
   const limiti = leggiLimiti(); if (Object.keys(limiti).length) trovati = trovati.filter((p) => rispetta(p.nutri, limiti));
   const nutriente = /^n-(.+)/.exec($('f-ordine').value)?.[1]; const segno = nutriente && FILTRI.find((f) => f.id === nutriente).verso === 'min' ? -1 : 1;
   const per = nutriente ? (p) => (p.nutri?.[nutriente] == null ? 1e6 : segno * p.nutri[nutriente]) : { voto: (p) => -(p.voto ?? -1), peggiore: (p) => p.voto ?? 999, ambiente: (p) => -(p.ambiente ?? -1), animali: (p) => -(p.animali ?? -1) }[$('f-ordine').value];
   trovati.sort(per ? (a, b) => per(a) - per(b) : (a, b) => a.nome.localeCompare(b.nome, 'it'));
+  mostraAttivi(generi, cert, modo, voti, limiti);
   mostrati = PASSO;
   mostra();
   if (!trovati.length && q.length === 1 && /^\d{8,14}$/.test(q[0])) {
@@ -93,7 +97,7 @@ function filtra() {
   }
 }
 function mostra() {
-  $('conta').textContent = trovati.length ? `${trovati.length.toLocaleString('it-IT')} prodotti${catena === ALTRI ? ' senza supermercato indicato' : catena ? ` da ${nomeCatena[catena]}` : ''}, di cui ${trovati.filter((p) => p.voto != null).length.toLocaleString('it-IT')} con abbastanza dati per un voto` : 'Nessun prodotto con questi filtri. Prova a toglierne uno.';
+  $('conta').textContent = trovati.length ? `${trovati.length === 1 ? '1 prodotto' : `${trovati.length.toLocaleString('it-IT')} prodotti`}${catena === ALTRI ? ' senza supermercato indicato' : catena ? ` da ${nomeCatena[catena]}` : ''}, di cui ${trovati.filter((p) => p.voto != null).length.toLocaleString('it-IT')} con abbastanza dati per un voto` : 'Nessun prodotto con questi filtri. Prova a toglierne uno.';
   $('lista').innerHTML = trovati.slice(0, mostrati).map(tessera).join('');
   $('altri').hidden = trovati.length <= mostrati;
 }
@@ -127,11 +131,51 @@ $('nutri-corpo').addEventListener('click', (e) => {
   if (b.dataset.n) { const i = $(`n-${b.dataset.n}`); i.value = Number(i.value) === Number(b.dataset.x) && i.value !== '' ? '' : b.dataset.x; } else for (const f of FILTRI) $(`n-${f.id}`).value = '';
   filtra();
 });
+/* ---------- voti e riepilogo dei filtri ---------- */
+$('voti-corpo').innerHTML = `<p class="nota">Da 0 a 100. I prodotti senza quel voto restano esclusi.</p><div class="salti">${FASCE.map(([n, a, b]) => `<button type="button" data-min="${a}" data-max="${b}" aria-pressed="false">${n}, ${a}–${b}</button>`).join('')}</div>
+<div class="limiti">${VOTI.map((v) => `<fieldset class="intervallo"><legend>${v.nome}</legend><label>da<input id="v-${v.id}-min" type="number" inputmode="numeric" min="0" max="100" placeholder="0"></label><label>a<input id="v-${v.id}-max" type="number" inputmode="numeric" min="0" max="100" placeholder="100"></label></fieldset>`).join('')}</div>`;
+function leggiVoti() {
+  const r = {};
+  for (const v of VOTI) { const x = leggiIntervallo($(`v-${v.id}-min`).value, $(`v-${v.id}-max`).value); if (x) r[v.id] = x; }
+  for (const b of $('voti-corpo').querySelectorAll('[data-min]')) b.setAttribute('aria-pressed', r.voto?.[0] === Number(b.dataset.min) && r.voto[1] === Number(b.dataset.max));
+  return r;
+}
+const mettiVoto = (id, min, max) => { $(`v-${id}-min`).value = min; $(`v-${id}-max`).value = max; };
+$('voti-corpo').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-min]'); if (!b) return;
+  if (b.getAttribute('aria-pressed') === 'true') mettiVoto('voto', '', ''); else mettiVoto('voto', b.dataset.min, b.dataset.max);
+  filtra();
+});
+const SPUNTE = ['f-rosso', 'f-add', 'f-zuccheri', 'f-veg', 'f-prezzo', 'f-recente'];
+let togli = [];
+/** Un pulsante per ogni filtro attivo: cliccandolo il filtro si toglie. */
+function mostraAttivi(generi, cert, modo, voti, limiti) {
+  const spegni = (nome, v) => () => { document.querySelector(`input[name=${nome}][value="${v}"]`).checked = false; };
+  togli = [
+    ...generi.map((g) => [GENERI.find((x) => x.id === g).nome, spegni('genere', g)]),
+    ...cert.map((c) => [nomeCert[c], spegni('cert', c)]),
+    ...Object.entries(voti).map(([k, [a, b]]) => [`${VOTI.find((v) => v.id === k).nome} ${a}–${b}`, () => mettiVoto(k, '', '')]),
+    ...SPUNTE.filter((id) => $(id).checked).map((id) => [$(id).parentElement.textContent.trim(), () => { $(id).checked = false; }]),
+    ...Object.entries(limiti).map(([k, x]) => [frase(k, x), () => { $(`n-${k}`).value = ''; }]),
+  ];
+  $('generi-attivi').textContent = generi.length ? `(${generi.length})` : '';
+  $('cert-attive').textContent = cert.length ? `(${cert.length}${cert.length > 1 ? modo === 'una' ? ', almeno una' : ', tutte insieme' : ''})` : '';
+  $('voti-attivi').textContent = Object.keys(voti).length ? `(${Object.keys(voti).length})` : '';
+  $('attivi').hidden = !togli.length;
+  $('attivi').innerHTML = togli.length ? `<span>Filtri attivi:</span>${togli.map(([t], i) => `<button type="button" data-t="${i}" aria-label="Togli il filtro ${esc(t)}">${esc(t)} <b aria-hidden="true">×</b></button>`).join('')}<button type="button" data-t="tutti">Togli tutti</button>` : '';
+}
+$('attivi').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.t === 'tutti') for (const [, f] of togli) f(); else togli[b.dataset.t][1]();
+  filtra();
+  ($('attivi').querySelector('button') || $('pan-generi').querySelector('summary')).focus();
+});
 let attesa;
+$('voti-corpo').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(filtra, 250); });
 $('nutri-corpo').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(filtra, 250); });
 $('q').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(filtra, 150); });
 $('cerca').addEventListener('submit', (e) => { e.preventDefault(); filtra(); });
-for (const id of ['f-genere', 'f-cert', 'f-ordine', 'f-rosso', 'f-add', 'f-zuccheri', 'f-veg', 'f-prezzo']) $(id).addEventListener('change', filtra);
+for (const id of ['generi-corpo', 'pan-cert', 'f-ordine', 'f-rosso', 'f-add', 'f-zuccheri', 'f-veg', 'f-prezzo', 'f-recente']) $(id).addEventListener('change', filtra);
 $('altri').addEventListener('click', () => {
   const da = mostrati; mostrati += PASSO;
   $('lista').insertAdjacentHTML('beforeend', trovati.slice(da, mostrati).map(tessera).join(''));
@@ -184,6 +228,16 @@ function traccia(p, v) {
   const g = GUIDA.find((x) => x.id === guida);
   return `<dl class="traccia">${righe.map(([k, x, nota]) => `<div${x ? '' : ' class="vuoto"'}><dt>${esc(k)}</dt><dd>${x ? esc(x) : 'Non risulta dai dati'}${x && nota ? `<small>${esc(nota)}</small>` : ''}</dd></div>`).join('')}</dl>
   <p class="nota">“Non risulta” vuol dire che nessuno l’ha trascritto: può comunque essere sulla confezione. <a href="#tracciabilita">Cosa cercare in etichetta: ${esc(g.nome.toLowerCase())}</a></p>${cita([schedaOFF(p, 'etichetta su Open Food Facts'), ...g.fonti.slice(0, 2)])}`;
+}
+
+/** Quanto è vecchia la foto dell'etichetta da cui vengono i dati. */
+function etichettaDel(p) {
+  if (p.aMano) return '';
+  const stato = freschezza(p.etichettaDel);
+  if (stato === 'ignota') return '<p class="avviso"><b>Etichetta da ricontrollare.</b> Non sappiamo quando è stata letta: confronta gli ingredienti con la confezione.</p>';
+  const data = new Date(p.etichettaDel * 864e5).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+  return stato === 'recente' ? `<p class="nota">Etichetta fotografata il ${data}.</p>`
+    : `<p class="avviso"><b>Etichetta da ricontrollare.</b> La foto è del ${data}: la ricetta può essere cambiata.</p>`;
 }
 
 /** Tabella nutrizionale come in etichetta, con la porzione quando è nota. */
@@ -239,7 +293,7 @@ function disegna(el, p) {
   <div class="banda"><div class="due"><div><h2>Pro</h2><ul>${v.pro.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessun punto di forza rilevato</li>'}</ul></div><div class="contro"><h2>Contro</h2><ul>${v.contro.map((t) => `<li${v.segnalati.some((s) => t.startsWith(`${s.nome}:`)) ? ' class="r"' : /in giallo$/.test(t) ? ' class="g"' : /^Zuccheri aggiunti/.test(t) ? ' class="z"' : ''}>${esc(t)}</li>`).join('') || '<li>Nessun punto debole rilevato</li>'}</ul></div></div></div>
   <div class="banda"><h2>Tracciabilità</h2>${traccia(p, v)}</div>
   ${v.categoria.id === 'uova' ? `<div class="banda"><h2>Codice sul guscio</h2>${lettore(p.codiceUovo, v.animali.allevamento?.codice)}</div>` : ''}
-  <div class="banda piano"><h2>Ingredienti spiegati</h2>${v.voci.length ? `${cita([schedaOFF(p, `lista trascritta su Open Food Facts${p.aggiornato ? `, scheda modificata il ${new Date(p.aggiornato * 1000).toLocaleDateString('it-IT')}` : ''}`)])}<p class="nota">Dove non c’è una fonte, la spiegazione è una descrizione generale scritta per questo sito.</p>` : ''}${p.lingua && p.lingua !== 'it' ? '<p class="nota">La lista non è disponibile in italiano, quindi alcune spiegazioni mancano e qualche segnalazione può sfuggire.</p>' : ''}
+  <div class="banda piano"><h2>Ingredienti spiegati</h2>${etichettaDel(p)}${v.voci.length ? `${cita([schedaOFF(p, 'lista trascritta su Open Food Facts')])}<p class="nota">Dove non c’è una fonte, la spiegazione è una descrizione generale scritta per questo sito.</p>` : ''}${p.lingua && p.lingua !== 'it' ? '<p class="nota">La lista non è disponibile in italiano, quindi alcune spiegazioni mancano e qualche segnalazione può sfuggire.</p>' : ''}
     ${v.segnalati.length ? '<p>Il <b class="rosso">rosso</b> indica quanto è solida la prova di un legame con il cancro, non quanto rischi con una porzione. <a href="#ingredienti">Cosa significano i livelli</a></p>' : ''}${v.additivi ? '<p>Il <b class="evid">giallo</b> indica un additivo autorizzato: non è sospetto, ma toglie qualche punto agli ingredienti.</p>' : ''}${v.zuccheri.presenti ? '<p>Il <b class="evid z">viola</b> indica uno zucchero aggiunto, comprese le forme meno evidenti come sciroppi, destrosio e succhi concentrati.</p>' : ''}
     <dl class="ingr">${alimento.map((s) => segnalata(s)).join('')}${righe}</dl>${v.voci.length ? '' : '<p>Nessuno ha ancora trascritto la lista degli ingredienti di questo prodotto.</p>'}</div>
   <div class="banda"><h2>Valori nutrizionali</h2>${nutrizionale(p)}</div>
@@ -338,7 +392,34 @@ $('v-ingredienti').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono di
 <p class="nota">La IARC valuta se una sostanza può causare il cancro, non quanto è probabile che accada alle dosi normali. Tutti gli additivi in vendita, salvo il biossido di titanio ormai vietato, sono ammessi nell’Unione europea entro limiti di legge.</p></div>
 <div class="banda piano"><h2>Cosa segnaliamo</h2><dl class="ingr">${[CARNE_LAVORATA, ALCOL, CARNE_ROSSA, ...SEGNALATI].map((s) => segnalata(s)).join('')}</dl></div>
 <div class="banda"><h2>Perché non tutti gli emulsionanti</h2><p>Gli emulsionanti sono una famiglia molto varia. Nello studio francese del 2024 le associazioni più robuste riguardavano i mono- e digliceridi e le carragenine. Lecitine e altri emulsionanti sono in giallo, perché oggi non c’è una prova sufficiente per metterli in rosso.</p><h2>Cosa vuol dire il giallo</h2><dl class="ingr"><div class="giallo"><dt>Lecitina di soia<br><span class="livello">Additivo</span></dt><dd>Esempio. In giallo c’è ogni additivo che riconosciamo: emulsionanti, conservanti, coloranti, addensanti, dolcificanti, correttori di acidità e così via. Alcuni sono di sintesi, altri di origine naturale, come la vitamina C o la pectina. Sono tutti autorizzati. Ognuno toglie ${ADDITIVI.ognuno} punti agli ingredienti, fino a ${ADDITIVI.massimo}.</dd></div></dl>${cita([FONTI.additivi])}<h2>Cosa vuol dire il viola</h2><dl class="ingr"><div class="viola"><dt>Sciroppo di glucosio<br><span class="livello">Zucchero aggiunto</span></dt><dd>Esempio. In viola ci sono zucchero, sciroppi, destrosio, fruttosio, miele e succhi concentrati usati per dolcificare. Non segnaliamo gli zuccheri già presenti in latte e frutta. Tolgono ${PUNTI_ZUCCHERI.tanto} punti agli ingredienti se sono tra i primi tre, altrimenti ${PUNTI_ZUCCHERI.poco}: la lista va dal più al meno presente.</dd></div></dl>${cita([FONTI.zuccheri, FONTI.senzaZuccheri, FONTI.etichette])}</div>`;
-$('v-certificazioni').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono dire i marchi</h1><p class="intro">Il cerchio continuo è una certificazione con controlli. Il cerchio tratteggiato è una dichiarazione del produttore.</p></div><div class="banda">${CERTIFICAZIONI.map(certificazione).join('')}</div>`;
+const TEMI = { ambiente: 'ambiente', animali: 'animali', persone: 'diritti dei lavoratori', origine: 'origine', salute: 'salute e intolleranze', religione: 'regole religiose' };
+$('v-certificazioni').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono dire i marchi</h1><p class="intro">Il cerchio continuo è una certificazione con controlli. Il cerchio tratteggiato è una dichiarazione del produttore.</p>
+<label class="scegli" for="scegli-cert">Quale vuoi vedere?<select id="scegli-cert"></select></label></div><div class="banda"><div id="elenco-cert"></div></div>`;
+let contaCert = {};
+function menuCert() {
+  const prima = $('scegli-cert').value;
+  const voce = (c) => `<option value="${c.id}">${esc(c.nome)}${contaCert[c.id] == null ? '' : ` (${contaCert[c.id].toLocaleString('it-IT')})`}</option>`;
+  const gruppo = (tipo, titolo) => `<optgroup label="${titolo}">${CERTIFICAZIONI.filter((c) => c.tipo === tipo).sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map(voce).join('')}</optgroup>`;
+  $('scegli-cert').innerHTML = `<option value="">Tutte (${CERTIFICAZIONI.length})</option>${gruppo('certificazione', 'Certificazioni con controlli')}${gruppo('dichiarazione', 'Dichiarazioni in etichetta')}`;
+  $('scegli-cert').value = prima;
+}
+function mostraCert() {
+  const c = CERTIFICAZIONI.find((x) => x.id === $('scegli-cert').value);
+  if (!c) { $('elenco-cert').innerHTML = CERTIFICAZIONI.map(certificazione).join(''); return; }
+  const n = contaCert[c.id];
+  $('elenco-cert').innerHTML = `${certificazione(c)}<p>Riguarda: ${c.temi.map((t) => TEMI[t]).join(', ')}.</p>${n ? `<button type="button" id="vedi-cert">${n === 1 ? 'Vedi il prodotto che lo riporta' : `Vedi i ${n.toLocaleString('it-IT')} prodotti che lo riportano`}</button>` : n === 0 ? '<p class="nota">Nessun prodotto dei supermercati lo riporta nei dati che abbiamo. Può comunque essere sulla confezione.</p>' : ''}`;
+}
+$('scegli-cert').addEventListener('change', mostraCert);
+$('elenco-cert').addEventListener('click', (e) => {
+  if (e.target.id !== 'vedi-cert') return;
+  for (const [, f] of togli) f();
+  $('q').value = '';
+  document.querySelector(`input[name=cert][value="${$('scegli-cert').value}"]`).checked = true;
+  scorrimento = 0; ultimo = 0; // si riparte dall'inizio dell'elenco
+  $('catene').querySelector('[data-c=""]').click();
+  location.hash = 'prodotti';
+});
+menuCert(); mostraCert();
 const griglia = (o) => `<ul class="zone">${Object.entries(o).map(([k, n]) => `<li><strong>${k}</strong> ${esc(n)}</li>`).join('')}</ul>`;
 function blocco(b) {
   const corpo = `${b.testo ? `<p>${esc(b.testo)}</p>` : ''}${b.righe ? `<dl class="guida">${b.righe.map(([k, t]) => `<div><dt>${esc(k)}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>` : ''}
@@ -398,4 +479,4 @@ addEventListener('scroll', () => { if (!$('v-prodotti').hidden) ultimo = scrollY
 addEventListener('hashchange', vai);
 aggiornaCesto();
 vai();
-pronto.then(() => { preparaFiltri(); filtra(); }).catch(() => { $('conta').textContent = 'Non riesco a caricare i prodotti. Controlla la connessione e ricarica la pagina.'; });
+pronto.then(() => { preparaFiltri(); filtra(); contaCert = Object.fromEntries(CERTIFICAZIONI.map((c) => [c.id, quanti((p) => p.catene.length && p.cert.includes(c.id))])); menuCert(); mostraCert(); }).catch(() => { $('conta').textContent = 'Non riesco a caricare i prodotti. Controlla la connessione e ricarica la pagina.'; });

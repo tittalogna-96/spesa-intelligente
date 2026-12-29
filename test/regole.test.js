@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dividi, analizzaIngredienti } from '../src/regole/ingredienti.js';
-import { valuta } from '../src/regole/punteggio.js';
+import { FASCE, haScelte, leggiIntervallo, neiVoti } from '../src/regole/filtri.js';
+import { classe, GIUDIZI, valuta } from '../src/regole/punteggio.js';
 import { trovaSupermercati } from '../src/regole/supermercati.js';
 import { normalizza } from '../src/regole/normalizza.js';
 import { leggiCodiceUovo } from '../src/regole/allevamento.js';
-import { CERTIFICAZIONI } from '../src/regole/certificazioni.js';
+import { CERTIFICAZIONI, trovaCertificazioni } from '../src/regole/certificazioni.js';
 import { GLOSSARIO, fontiDi } from '../src/regole/glossario.js';
 import { ATTREZZI, GUIDA, tracciaProdotto } from '../src/regole/tracciabilita.js';
 import { creaArchivio, riassunto } from '../src/sito/carrelli.js';
+import { freschezza, giornoEtichetta } from '../src/regole/freschezza.js';
 import { leggiNutrienti, leggiPorzione, rispetta } from '../src/regole/nutrizione.js';
 import { SEGNALATI, CARNE_LAVORATA } from '../src/regole/segnalati.js';
 
@@ -151,6 +153,42 @@ test('carrelli: più carrelli, quantità, annulla e salvataggio', () => {
   assert.equal(creaArchivio(memoria).trova(primo).voci[0].quanti, 2);
   a.elimina(a.stato.carrelli[0].id); a.elimina(a.stato.carrelli[0].id); assert.equal(a.stato.carrelli.length, 1);
   assert.equal(creaArchivio(null).attivo.voci.length, 0);
+});
+test('ingredienti animali che prima sfuggivano', () => {
+  const v = (ingredienti, altro = {}) => valuta(normalizza({ code: '1', product_name: 'Prova', lang: 'it', ingredients_text_it: ingredienti, ...altro })).animali;
+  assert.deepEqual(v('Acqua, fagiolo borlotto 28%, pasta di semola, pancetta affumicata 5% (carne di suino, sale)').specie, ['maiale']);
+  assert.deepEqual(v('Riso, mazzancolle tropicali cotte 17%, sale').specie, ['molluschi']);
+  assert.deepEqual(v('Stoccafisso reidratato 47%, olio di semi di girasole, sale').specie, ['pesce']);
+  assert.deepEqual(v('Zucchero, acqua, colorante: E120').specie, ['insetti']);
+  assert.deepEqual(v('Farina, cipollotto, olio di oliva, sale').specie, []);
+  const nonVegano = { ingredients_analysis_tags: ['en:non-vegan'] };
+  assert.equal(v('biscotto', { categories_tags: ['en:biscuits'], ...nonVegano }).punti, null);
+  assert.equal(v('Lenticchie, acqua, sale. Può contenere tracce di latte', nonVegano).punti, 100);
+});
+test("data dell'etichetta: conta la foto, non l'ultima modifica", () => {
+  const images = { selected: { ingredients: { it: { imgid: '2' } }, nutrition: { it: { imgid: '3' } } }, uploaded: { 2: { uploaded_t: '1628079393' }, 3: { uploaded_t: 1700000000 } } };
+  assert.equal(giornoEtichetta({ images }), 18843);
+  assert.equal(giornoEtichetta({ images: { ingredients_it: { imgid: 2 }, 2: { uploaded_t: 1628079393 } } }), 18843);
+  assert.equal(giornoEtichetta({ last_modified_t: 1774461971 }), 0);
+  const oggi = Date.parse('2026-12-29');
+  assert.equal(freschezza(18843, oggi), 'vecchia'); assert.equal(freschezza(20200, oggi), 'recente'); assert.equal(freschezza(0, oggi), 'ignota');
+});
+test('certificazioni: complete, senza doppioni, e i nuovi marchi si riconoscono', () => {
+  assert.equal(new Set(CERTIFICAZIONI.map((c) => c.id)).size, CERTIFICAZIONI.length);
+  for (const c of CERTIFICAZIONI) assert.ok(c.fonte?.url && c.significa && c.limiti && c.chi && c.temi.length, c.id);
+  const ids = (...etichette) => trovaCertificazioni({ etichette }).map((c) => c.id);
+  assert.deepEqual(ids('en:de-öko-005'), ['bio']); assert.deepEqual(ids('en:kosher-parve'), ['kosher']);
+  assert.deepEqual(ids('en:certified-b-corporation'), ['bcorp']); assert.deepEqual(ids('en:no-lactose', 'it:Prodotto di montagna'), ['montagna', 'lattosio']);
+  assert.deepEqual(ids('en:green-dot', 'en:eac'), []);
+  assert.ok(!valuta(normalizza({ code: '1', product_name: 'Prova', lang: 'it', ingredients_text_it: 'acqua', labels_tags: ['en:kosher'] })).pro.some((x) => /Kosher/.test(x)));
+});
+test('filtri: più certificazioni e intervalli di voto', () => {
+  assert.ok(haScelte(['bio', 'dop'], ['bio', 'dop'])); assert.ok(!haScelte(['bio'], ['bio', 'dop']));
+  assert.ok(haScelte(['bio'], ['bio', 'dop'], 'una')); assert.ok(!haScelte([], ['bio'], 'una')); assert.ok(haScelte([], []));
+  assert.equal(leggiIntervallo('', ''), null); assert.deepEqual(leggiIntervallo('60', ''), [60, 100]); assert.deepEqual(leggiIntervallo('', '0'), [0, 0]);
+  assert.deepEqual(leggiIntervallo('80', '40'), [40, 80]); assert.deepEqual(leggiIntervallo('-5', '300'), [0, 100]);
+  assert.ok(neiVoti({ voto: 60 }, { voto: [60, 74] })); assert.ok(!neiVoti({ voto: null }, { voto: [0, 100] })); assert.ok(!neiVoti({ voto: 80, animali: 20 }, { voto: [60, 100], animali: [50, 100] }));
+  for (const [nome, a, b] of FASCE) for (const n of [a, b]) assert.equal(GIUDIZI[classe(n)], nome);
 });
 test('valori nutrizionali: letti, controllati e filtrabili', () => {
   const n = (x) => leggiNutrienti({ nutriments: Object.fromEntries(Object.entries(x).map(([k, v]) => [`${k}_100g`, v])) });
