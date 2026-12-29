@@ -6,7 +6,7 @@ import { classe, GIUDIZI, valuta } from '../src/regole/punteggio.js';
 import { trovaSupermercati } from '../src/regole/supermercati.js';
 import { normalizza } from '../src/regole/normalizza.js';
 import { leggiCodiceUovo } from '../src/regole/allevamento.js';
-import { CERTIFICAZIONI } from '../src/regole/certificazioni.js';
+import { CERTIFICAZIONI, trovaCertificazioni } from '../src/regole/certificazioni.js';
 import { GLOSSARIO, fontiDi } from '../src/regole/glossario.js';
 import { ATTREZZI, GUIDA, tracciaProdotto } from '../src/regole/tracciabilita.js';
 import { creaArchivio, riassunto } from '../src/sito/carrelli.js';
@@ -172,6 +172,15 @@ test("data dell'etichetta: conta la foto, non l'ultima modifica", () => {
   assert.equal(giornoEtichetta({ last_modified_t: 1774461971 }), 0);
   const oggi = Date.parse('2026-12-29');
   assert.equal(freschezza(18843, oggi), 'vecchia'); assert.equal(freschezza(20200, oggi), 'recente'); assert.equal(freschezza(0, oggi), 'ignota');
+});
+test('certificazioni: complete, senza doppioni, e i nuovi marchi si riconoscono', () => {
+  assert.equal(new Set(CERTIFICAZIONI.map((c) => c.id)).size, CERTIFICAZIONI.length);
+  for (const c of CERTIFICAZIONI) assert.ok(c.fonte?.url && c.significa && c.limiti && c.chi && c.temi.length, c.id);
+  const ids = (...etichette) => trovaCertificazioni({ etichette }).map((c) => c.id);
+  assert.deepEqual(ids('en:de-öko-005'), ['bio']); assert.deepEqual(ids('en:kosher-parve'), ['kosher']);
+  assert.deepEqual(ids('en:certified-b-corporation'), ['bcorp']); assert.deepEqual(ids('en:no-lactose', 'it:Prodotto di montagna'), ['montagna', 'lattosio']);
+  assert.deepEqual(ids('en:green-dot', 'en:eac'), []);
+  assert.ok(!valuta(normalizza({ code: '1', product_name: 'Prova', lang: 'it', ingredients_text_it: 'acqua', labels_tags: ['en:kosher'] })).pro.some((x) => /Kosher/.test(x)));
 });
 test('filtri: più certificazioni e intervalli di voto', () => {
   assert.ok(haScelte(['bio', 'dop'], ['bio', 'dop'])); assert.ok(!haScelte(['bio'], ['bio', 'dop']));

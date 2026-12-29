@@ -392,7 +392,34 @@ $('v-ingredienti').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono di
 <p class="nota">La IARC valuta se una sostanza può causare il cancro, non quanto è probabile che accada alle dosi normali. Tutti gli additivi in vendita, salvo il biossido di titanio ormai vietato, sono ammessi nell’Unione europea entro limiti di legge.</p></div>
 <div class="banda piano"><h2>Cosa segnaliamo</h2><dl class="ingr">${[CARNE_LAVORATA, ALCOL, CARNE_ROSSA, ...SEGNALATI].map((s) => segnalata(s)).join('')}</dl></div>
 <div class="banda"><h2>Perché non tutti gli emulsionanti</h2><p>Gli emulsionanti sono una famiglia molto varia. Nello studio francese del 2024 le associazioni più robuste riguardavano i mono- e digliceridi e le carragenine. Lecitine e altri emulsionanti sono in giallo, perché oggi non c’è una prova sufficiente per metterli in rosso.</p><h2>Cosa vuol dire il giallo</h2><dl class="ingr"><div class="giallo"><dt>Lecitina di soia<br><span class="livello">Additivo</span></dt><dd>Esempio. In giallo c’è ogni additivo che riconosciamo: emulsionanti, conservanti, coloranti, addensanti, dolcificanti, correttori di acidità e così via. Alcuni sono di sintesi, altri di origine naturale, come la vitamina C o la pectina. Sono tutti autorizzati. Ognuno toglie ${ADDITIVI.ognuno} punti agli ingredienti, fino a ${ADDITIVI.massimo}.</dd></div></dl>${cita([FONTI.additivi])}<h2>Cosa vuol dire il viola</h2><dl class="ingr"><div class="viola"><dt>Sciroppo di glucosio<br><span class="livello">Zucchero aggiunto</span></dt><dd>Esempio. In viola ci sono zucchero, sciroppi, destrosio, fruttosio, miele e succhi concentrati usati per dolcificare. Non segnaliamo gli zuccheri già presenti in latte e frutta. Tolgono ${PUNTI_ZUCCHERI.tanto} punti agli ingredienti se sono tra i primi tre, altrimenti ${PUNTI_ZUCCHERI.poco}: la lista va dal più al meno presente.</dd></div></dl>${cita([FONTI.zuccheri, FONTI.senzaZuccheri, FONTI.etichette])}</div>`;
-$('v-certificazioni').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono dire i marchi</h1><p class="intro">Il cerchio continuo è una certificazione con controlli. Il cerchio tratteggiato è una dichiarazione del produttore.</p></div><div class="banda">${CERTIFICAZIONI.map(certificazione).join('')}</div>`;
+const TEMI = { ambiente: 'ambiente', animali: 'animali', persone: 'diritti dei lavoratori', origine: 'origine', salute: 'salute e intolleranze', religione: 'regole religiose' };
+$('v-certificazioni').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono dire i marchi</h1><p class="intro">Il cerchio continuo è una certificazione con controlli. Il cerchio tratteggiato è una dichiarazione del produttore.</p>
+<label class="scegli" for="scegli-cert">Quale vuoi vedere?<select id="scegli-cert"></select></label></div><div class="banda"><div id="elenco-cert"></div></div>`;
+let contaCert = {};
+function menuCert() {
+  const prima = $('scegli-cert').value;
+  const voce = (c) => `<option value="${c.id}">${esc(c.nome)}${contaCert[c.id] == null ? '' : ` (${contaCert[c.id].toLocaleString('it-IT')})`}</option>`;
+  const gruppo = (tipo, titolo) => `<optgroup label="${titolo}">${CERTIFICAZIONI.filter((c) => c.tipo === tipo).sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map(voce).join('')}</optgroup>`;
+  $('scegli-cert').innerHTML = `<option value="">Tutte (${CERTIFICAZIONI.length})</option>${gruppo('certificazione', 'Certificazioni con controlli')}${gruppo('dichiarazione', 'Dichiarazioni in etichetta')}`;
+  $('scegli-cert').value = prima;
+}
+function mostraCert() {
+  const c = CERTIFICAZIONI.find((x) => x.id === $('scegli-cert').value);
+  if (!c) { $('elenco-cert').innerHTML = CERTIFICAZIONI.map(certificazione).join(''); return; }
+  const n = contaCert[c.id];
+  $('elenco-cert').innerHTML = `${certificazione(c)}<p>Riguarda: ${c.temi.map((t) => TEMI[t]).join(', ')}.</p>${n ? `<button type="button" id="vedi-cert">${n === 1 ? 'Vedi il prodotto che lo riporta' : `Vedi i ${n.toLocaleString('it-IT')} prodotti che lo riportano`}</button>` : n === 0 ? '<p class="nota">Nessun prodotto dei supermercati lo riporta nei dati che abbiamo. Può comunque essere sulla confezione.</p>' : ''}`;
+}
+$('scegli-cert').addEventListener('change', mostraCert);
+$('elenco-cert').addEventListener('click', (e) => {
+  if (e.target.id !== 'vedi-cert') return;
+  for (const [, f] of togli) f();
+  $('q').value = '';
+  document.querySelector(`input[name=cert][value="${$('scegli-cert').value}"]`).checked = true;
+  scorrimento = 0; ultimo = 0; // si riparte dall'inizio dell'elenco
+  $('catene').querySelector('[data-c=""]').click();
+  location.hash = 'prodotti';
+});
+menuCert(); mostraCert();
 const griglia = (o) => `<ul class="zone">${Object.entries(o).map(([k, n]) => `<li><strong>${k}</strong> ${esc(n)}</li>`).join('')}</ul>`;
 function blocco(b) {
   const corpo = `${b.testo ? `<p>${esc(b.testo)}</p>` : ''}${b.righe ? `<dl class="guida">${b.righe.map(([k, t]) => `<div><dt>${esc(k)}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>` : ''}
@@ -452,4 +479,4 @@ addEventListener('scroll', () => { if (!$('v-prodotti').hidden) ultimo = scrollY
 addEventListener('hashchange', vai);
 aggiornaCesto();
 vai();
-pronto.then(() => { preparaFiltri(); filtra(); }).catch(() => { $('conta').textContent = 'Non riesco a caricare i prodotti. Controlla la connessione e ricarica la pagina.'; });
+pronto.then(() => { preparaFiltri(); filtra(); contaCert = Object.fromEntries(CERTIFICAZIONI.map((c) => [c.id, quanti((p) => p.catene.length && p.cert.includes(c.id))])); menuCert(); mostraCert(); }).catch(() => { $('conta').textContent = 'Non riesco a caricare i prodotti. Controlla la connessione e ricarica la pagina.'; });

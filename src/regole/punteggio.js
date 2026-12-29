@@ -159,7 +159,7 @@ export function valuta(p) {
   const luogo = animali.allevamento?.luogo;
   if (luogo === 'aperto') pro.push(animali.allevamento.codice != null ? `Uova ${METODI_UOVA[animali.allevamento.codice].nome.toLowerCase()} (codice ${animali.allevamento.codice})` : 'Animali con accesso all’aperto');
   if (luogo === 'mare') pro.push('Pescato, non allevato');
-  for (const c of certificazioni) if (c.tipo === 'certificazione' && c.id !== 'fsc') pro.push(`Certificato ${c.nome}`);
+  for (const c of certificazioni) if (c.tipo === 'certificazione' && c.id !== 'fsc' && !c.temi.includes('religione')) pro.push(`Certificato ${c.nome}`);
   for (const c of certificazioni) if (c.tipo === 'dichiarazione' && c.temi.includes('animali') && !['vegan', 'vegetariano', 'aperto', 'terra'].includes(c.id)) pro.push(`${c.nome}, secondo l’etichetta`);
   if (!ambiente.stima && ambiente.punti >= 70) pro.push('Impatto ambientale basso');
   if (voci.length && !segnalati.length) pro.push('Nessun ingrediente segnalato in rosso');
