@@ -11,7 +11,7 @@ export const FONTI = {
   iarc114: f('IARC, Monografia 114 (2018)', 'https://publications.iarc.who.int/564', 'Carne rossa e carne lavorata'),
   iarc134: f('IARC, Monografia 134 (2024)', 'https://publications.iarc.who.int/627', 'Aspartame'),
   emulsionanti: f('Sellem e altri, PLOS Medicine 2024', 'https://pubmed.ncbi.nlm.nih.gov/38349899/', 'Emulsionanti E471 e carragenine'),
-  conservanti: f('NutriNet-Santé, BMJ 2026', 'https://www.eurekalert.org/news-releases/1111472', 'Sorbati, solfiti, nitriti e nitrati'),
+  conservanti: f('NutriNet-Santé, BMJ 2026', 'https://www.eurekalert.org/news-releases/1111472', 'Sorbati, solfiti, acetati, eritorbati, nitriti e nitrati'),
   affumicatura: f('Commissione europea, aprile 2024', 'https://ec.europa.eu/newsroom/sante/items/827828/en', 'Aromi di affumicatura'),
   titanio: f('Regolamento (UE) 2022/63', 'https://eur-lex.europa.eu/eli/reg/2022/63/oj', 'Divieto del biossido di titanio'),
   additivi: f('Regolamento (CE) 1333/2008', 'https://eur-lex.europa.eu/eli/reg/2008/1333/oj', 'Additivi autorizzati e loro funzioni'),

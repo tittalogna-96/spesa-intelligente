@@ -31,13 +31,15 @@ test('segnala nitriti per nome e per sigla', () => {
 test('non segnala ciò che è dichiarato assente', () => {
   assert.deepEqual(ids({ ingredienti: 'carne di suino, sale, senza nitriti aggiunti' }), []);
 });
-test('E472e, E150a e lecitina non sono in rosso; E471 e carragenina sì', () => {
-  assert.deepEqual(ids({ ingredienti: 'farina, emulsionanti: E472e, lecitine di soia, colorante E150a' }), []);
+test('E472e, E415 e lecitina non sono in rosso; E471, carragenina ed E150a sì', () => {
+  assert.deepEqual(ids({ ingredienti: 'farina, emulsionanti: E472e, lecitine di soia, addensante E415' }), []);
+  assert.deepEqual(ids({ ingredienti: 'farina, colorante E150a' }), ['caramello-semplice']);
   assert.deepEqual(ids({ ingredienti: 'emulsionante: mono- e digliceridi degli acidi grassi, addensante: carragenina' }), ['mono-digliceridi', 'carragenina']);
 });
 test('usa gli additivi di Open Food Facts se il testo manca', () => {
   assert.deepEqual(ids({ additivi: ['en:e250', 'en:e471'] }), ['nitriti', 'mono-digliceridi']);
-  assert.deepEqual(ids({ additivi: ['en:e150a', 'en:e150'] }), []);
+  assert.deepEqual(ids({ additivi: ['en:e150a', 'en:e150'] }), ['caramello-semplice']);
+  assert.deepEqual(ids({ additivi: ['en:e150'] }), []);
 });
 test('latte di cocco e burro di cacao non sono animali', () => {
   assert.equal(valuta(p({ categorie: ['en:plant-based-milk'], ingredienti: 'latte di cocco, burro di cacao, acido lattico' })).animali.punti, 100);
@@ -192,6 +194,13 @@ test('additivi: ogni scheda è completa e ogni effetto ha una fonte', () => {
   }
   for (const [k, x] of Object.entries(EFFETTI)) { assert.ok(TIPI[x.tipo] && PROVE[x.prova] && x.testo, k); assert.ok(x.fonti.length && x.fonti.every((f) => /^https:/.test(f?.url)), k); }
   for (const s of SEGNALATI) for (const id of s.additivi) assert.ok(ADDITIVI.find((a) => a.id === id)?.effetti.some((x) => ['tumori', 'norma'].includes(x.tipo)), `${id} è in rosso ma la scheda non dice perché`);
+});
+test('additivi con studi sui tumori: tutti in rosso, e senza falsi allarmi', () => {
+  const rossi = new Set(SEGNALATI.flatMap((s) => s.additivi));
+  for (const a of ADDITIVI) if (a.id !== 'e1510' && a.effetti.some((x) => x.tipo === 'tumori')) assert.ok(rossi.has(a.id), a.sigla);
+  const r = (testo) => SEGNALATI.find((s) => s.testo.test(testo))?.id;
+  for (const [t, id] of [['acido acetico', 'acetati'], ['diacetato di sodio', 'acetati'], ['metabisolfito di sodio', 'solfiti'], ['metabisolfito di potassio', 'metabisolfito'], ['E 160a', 'beta-carotene'], ['caramello semplice', 'caramello-semplice'], ['E150d', 'caramello'], ['talco', 'talco'],
+    ['aceto di vino (contiene solfiti)', undefined], ['aceto di vino (contiene anidride solforosa)', undefined], ['conservante: anidride solforosa', 'solfiti'], ['provitamina a (beta carotene)', undefined], ['carote', undefined], ['E160c', undefined], ['caramello', undefined], ['E472a', undefined], ['zucchero caramellato', undefined]]) assert.equal(r(t), id, t);
 });
 test('additivi: riconosciuti per nome e per sigla', () => {
   for (const [t, id] of [['lecitina di soia', 'e322'], ['E 472e', 'e472e'], ['correttore di acidità: acido citrico', 'e330'], ['gomma di xanthan', 'e415'], ['E450i', 'e450'], ['mono- e digliceridi degli acidi grassi', 'e471'], ['amido modificato di mais', 'e14xx'], ['farina di frumento', undefined], ['amido di mais', undefined], ['farina di carrube', undefined]]) assert.equal(trovaAdditivo(t)?.id, id, t);
