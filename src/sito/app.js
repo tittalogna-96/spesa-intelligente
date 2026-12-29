@@ -14,9 +14,10 @@ const nomeGenere = Object.fromEntries(GENERI.map((g) => [g.id, g.nome]));
 const nomeCatena = Object.fromEntries(SUPERMERCATI.map((s) => [s.id, s.nome]));
 const nomeCert = Object.fromEntries(CERTIFICAZIONI.map((c) => [c.id, c.nome]));
 
-let prodotti = [];
+let prodotti = []; let cifre = 2;
 let catena = ''; let mostrati = PASSO; let trovati = [];
 const pronto = fetch('dati/indice.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+  cifre = d.cifre;
   prodotti = d.prodotti.map(([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto]) => (
     { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto: foto && FOTO + foto, testo: piatto(`${nome} ${marca} ${codice}`) }));
   if (d.aggiornato) $('data').textContent = `Ultima modifica nei dati: ${new Date(d.aggiornato * 1000).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
@@ -94,7 +95,8 @@ const certificazione = (c) => `<div class="cert ${c.tipo === 'dichiarazione' ? '
 const asse = (titolo, a, extra = '') => `<div><h3><span>${titolo}</span><span>${a.punti ?? '?'}/100</span></h3><div class="barra"><div class="c-${classe(a.punti)}" style="width:${a.punti ?? 0}%"></div></div><ul>${a.motivi.map(([, t]) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}</div>`;
 
 async function carica(codice) {
-  const r = await fetch(`dati/schede/${codice.slice(-2)}.json`);
+  await pronto;
+  const r = await fetch(`dati/schede/${codice.slice(-cifre)}.json`);
   const p = r.ok ? (await r.json())[codice] : null;
   if (p) return p;
   const o = await fetch(`https://world.openfoodfacts.org/api/v2/product/${codice}.json?fields=${CAMPI.join(',')}`);
@@ -121,7 +123,7 @@ async function scheda(codice) {
     <div><h1>${esc(p.nome)}</h1><p>${esc([p.marca, p.quantita, nomeGenere[v.categoria.id]].filter(Boolean).join(', '))}</p>
     <p>${p.supermercati.length ? `<b>Segnalato da:</b> ${p.supermercati.map((s) => esc(nomeCatena[s])).join(', ')}` : 'Supermercato non indicato'}</p></div>${voto(v.totale)}</div></div>
   <div class="banda"><div class="assi">${asse('Ambiente', v.ambiente, v.ambiente.stima && v.ambiente.punti != null ? '<p class="nota">È una stima: mancano i dati per il calcolo preciso.</p>' : '')}${asse('Animali', v.animali)}${asse('Ingredienti', v.ingredienti)}</div></div>
-  <div class="banda piano"><div class="due"><div><h2>Pro</h2><ul>${v.pro.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessun punto di forza rilevato</li>'}</ul></div><div class="contro"><h2>Contro</h2><ul>${v.contro.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessun punto debole rilevato</li>'}</ul></div></div></div>
+  <div class="banda piano"><div class="due"><div><h2>Pro</h2><ul>${v.pro.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessun punto di forza rilevato</li>'}</ul></div><div class="contro"><h2>Contro</h2><ul>${v.contro.map((t) => `<li${v.segnalati.some((s) => t.startsWith(`${s.nome}:`)) ? ' class="r"' : ''}>${esc(t)}</li>`).join('') || '<li>Nessun punto debole rilevato</li>'}</ul></div></div></div>
   <div class="banda"><h2>Ingredienti spiegati</h2>${p.lingua && p.lingua !== 'it' ? '<p class="nota">La lista non è disponibile in italiano, quindi alcune spiegazioni mancano e qualche segnalazione può sfuggire.</p>' : ''}
     ${v.segnalati.length ? '<p>Il <b class="rosso">rosso</b> indica quanto è solida la prova di un legame con il cancro, non quanto rischi con una porzione. <a href="#ingredienti">Cosa significano i livelli</a></p>' : ''}
     <dl class="ingr">${alimento.map((s) => segnalata(s)).join('')}${righe}</dl>${v.voci.length ? '' : '<p>Nessuno ha ancora trascritto la lista degli ingredienti di questo prodotto.</p>'}</div>
