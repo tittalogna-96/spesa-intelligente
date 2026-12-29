@@ -1,4 +1,6 @@
 import { SEGNALATI } from './segnalati.js';
+import { ADDITIVI, daSigla, trovaAdditivo } from './additivi.js';
+import { effettiIngrediente } from './effetti.js';
 import { spiega, fontiDi, FUNZIONE } from './glossario.js';
 
 // Frammenti dell'etichetta che non sono ingredienti
@@ -48,7 +50,10 @@ export function analizzaIngredienti(p) {
   const voci = dividi(p.ingredienti).map((v) => {
     const segnalato = NEGATO.test(v.testo) ? null : SEGNALATI.find((s) => s.testo.test(v.testo)) || null;
     const voce = spiega(v.testo);
-    return { ...v, segnalato, spiega: segnalato?.perche || voce?.spiega || '', gruppo: segnalato ? 'additivo' : NEGATO.test(v.testo) ? '' : voce?.gruppo || '', voce, fonti: segnalato?.fonti || fontiDi(voce) };
+    // ogni additivo dell'elenco europeo va in giallo, anche se scritto solo con la sigla
+    const a = NEGATO.test(v.testo) ? null : trovaAdditivo(v.testo);
+    const giallo = a && !a.effetti.some((x) => x.tipo === 'norma') && a.id !== 'e570';
+    return { ...v, segnalato, spiega: segnalato?.perche || voce?.spiega || (giallo ? a.cosa : ''), gruppo: segnalato ? 'additivo' : NEGATO.test(v.testo) ? '' : giallo ? 'additivo' : voce?.gruppo || '', voce, lettoId: giallo ? a.id : '', fonti: segnalato?.fonti || (voce ? fontiDi(voce) : giallo ? a.fonti : []) };
   });
   const trovati = new Map();
   for (const v of voci) if (v.segnalato) trovati.set(v.segnalato.id, v.segnalato);
@@ -71,14 +76,21 @@ export function analizzaIngredienti(p) {
     const seguito = voci[i + 1];
     if (!(FUNZIONE.test(v.testo) && (seguito?.gruppo === 'additivo'))) gialli.add(v.testo.toLowerCase());
   });
+  const lettiId = new Set(voci.map((v) => v.lettoId).filter(Boolean));
   const letti = new Set(voci.filter((v) => v.additivo).map((v) => v.voce));
   // alcol e gelatina: ingredienti a cui Open Food Facts assegna comunque una sigla
   const rossi = new Set(['e1510', 'e428', ...trovati.values()].flatMap((s) => s.additivi));
   for (const sigla of new Set(additivi.map((a) => /^e\d{3,4}[a-f]?/.exec(a)?.[0]).filter(Boolean))) {
     const voce = spiega(sigla.toUpperCase());
-    if (rossi.has(sigla) || (voce && letti.has(voce)) || additivi.some((a) => a !== sigla && a.startsWith(sigla) && /^[a-f]/.test(a.slice(sigla.length)))) continue;
-    voci.push({ testo: sigla.toUpperCase().replace(/[A-F]$/, (x) => x.toLowerCase()), livello: 0, segnalato: null, additivo: true, gruppo: 'additivo', daOFF: true, fonti: fontiDi(voce || { spiega: '', gruppo: 'additivo' }), spiega: voce?.spiega || 'Additivo alimentare autorizzato nell’Unione europea.' });
+    if (rossi.has(sigla) || lettiId.has(daSigla(sigla)?.id) || (voce && letti.has(voce)) || additivi.some((a) => a !== sigla && a.startsWith(sigla) && /^[a-f]/.test(a.slice(sigla.length)))) continue;
+    voci.push({ testo: sigla.toUpperCase().replace(/[A-F]$/, (x) => x.toLowerCase()), livello: 0, segnalato: null, additivo: true, gruppo: 'additivo', daOFF: true, fonti: fontiDi(voce || { spiega: '', gruppo: 'additivo' }), spiega: voce?.spiega || daSigla(sigla)?.cosa || 'Additivo alimentare.' });
     gialli.add(sigla);
+  }
+  // scheda dell'additivo (origine, effetti, dose) o effetti dell'ingrediente
+  for (const v of voci) {
+    if (NEGATO.test(v.testo)) { v.effetti = []; continue; }
+    const a = (v.daOFF && !v.segnalato ? daSigla(v.testo) : null) || trovaAdditivo(v.testo) || (v.segnalato ? ADDITIVI.find((x) => x.id === v.segnalato.additivi[0]) : null);
+    if (a) { v.scheda = a; v.effetti = a.effetti; } else v.effetti = effettiIngrediente(v.testo, v.gruppo);
   }
   return { voci, segnalati: [...trovati.values()], additivi: gialli.size };
 }

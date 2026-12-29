@@ -3,6 +3,7 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { valuta } from '../src/regole/punteggio.js';
 import { nonAlimento } from '../src/regole/categorie.js';
 import { FILTRI } from '../src/regole/nutrizione.js';
+import { daSigla } from '../src/regole/additivi.js';
 import { SUPERMERCATI, trovaSupermercati } from '../src/regole/supermercati.js';
 
 const R = new URL('../', import.meta.url);
@@ -41,6 +42,7 @@ const CIFRE = Number(process.env.CIFRE || 2);
 const gruppi = new Map();
 const PREFISSO = 'https://images.openfoodfacts.org/images/products/';
 const indice = []; const altri = [];
+const conAdditivo = {}; const sconosciuti = new Set(); // additivo -> posizioni nell'indice
 for (const p of prodotti) {
   if (proprie.has(p.codice)) p.immagine = proprie.get(p.codice);
   if (uova[p.codice]) p.codiceUovo = String(uova[p.codice]);
@@ -51,6 +53,9 @@ for (const p of prodotti) {
     p.supermercati = [...new Set([...p.supermercati, ...suoi.flatMap((x) => trovaSupermercati([x.catena, x.negozio]))])];
   }
   const v = valuta(p);
+  const suoiAdditivi = new Set(v.voci.filter((x) => x.scheda).map((x) => x.scheda.id));
+  for (const t of p.additivi) { const a = daSigla(t); if (a) suoiAdditivi.add(a.id); else if (/^en:e\d/.test(t)) sconosciuti.add(t); }
+  if (p.supermercati.length) for (const id of suoiAdditivi) (conAdditivo[id] ||= []).push(indice.length);
   (p.supermercati.length ? indice : altri).push([p.codice, p.nome, p.marca, p.supermercati, v.categoria.id, v.totale, v.ambiente.punti, v.animali.punti,
     v.segnalati.map((s) => s.id), v.certificazioni.map((c) => c.id), p.immagine.startsWith(PREFISSO) ? p.immagine.slice(PREFISSO.length) : proprie.get(p.codice) || '',
     v.voci.length ? v.additivi : null, v.vegetale ? 1 : 0, v.animali.ignoto ? 1 : 0, suoi ? [suoi[0].prezzo, suoi[0].data] : 0, v.zuccheri.presenti == null ? null : v.zuccheri.presenti ? 1 : 0, p.nutrienti ? FILTRI.map((f) => p.nutrienti[f.id] ?? null) : 0, p.etichettaDel || 0, v.ingredienti.punti]);
@@ -60,6 +65,8 @@ for (const p of prodotti) {
 
 const aggiornato = Math.max(0, ...prodotti.map((p) => p.aggiornato));
 await writeFile(new URL('dati/indice.json', D), JSON.stringify({ aggiornato, cifre: CIFRE, altri: altri.length, prodotti: indice }));
+await writeFile(new URL('dati/additivi.json', D), JSON.stringify(conAdditivo));
+if (sconosciuti.size) console.log(`::warning::Additivi senza scheda in src/regole/additivi.js: ${[...sconosciuti].join(', ')}`);
 await writeFile(new URL('dati/indice-altri.json', D), JSON.stringify({ prodotti: altri }));
 for (const [k, lista] of gruppi) {
   await writeFile(new URL(`dati/schede/${k}.json`, D), JSON.stringify(Object.fromEntries(lista.map((p) => [p.codice, p]))));

@@ -1,0 +1,8 @@
+name: Prova link
+on: { push: { branches: [additivi], paths: ['.github/workflows/prova.yml'] } }
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/controlla-fonti.js $(node -e "import('./src/regole/additivi.js').then(m=>console.log([...new Set(m.ADDITIVI.map(a=>a.valutazione?.url).filter(Boolean))].join(' ')))")
