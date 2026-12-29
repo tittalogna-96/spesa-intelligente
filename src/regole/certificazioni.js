@@ -110,7 +110,7 @@ export const CERTIFICAZIONI = [
     tag: /^iso-22005/, significa: 'L’azienda ha un sistema controllato per ricostruire i passaggi del prodotto lungo la filiera.',
     limiti: 'Certifica che il percorso si può ricostruire, non che la filiera sia italiana, sostenibile o rispettosa degli animali.', chi: 'Norma internazionale, organismi di certificazione' },
   { id: 'filiera-carrefour', fonte: FONTI.filieraCarrefour, nome: 'Filiera Qualità Carrefour', sigla: 'FQC', tipo: 'dichiarazione', temi: ['origine'],
-    tag: /^(carrefour-quality|filiera-qualita-carrefour)/, significa: 'Marchio di Carrefour per fornitori che, secondo la catena, seguono impegni su antibiotici, benessere animale e ambiente.',
+    tag: /^(carrefour-quality|filiera-qualita-carrefour)/, significa: 'Marchio di Carrefour per fornitori che, secondo la catena, seguono pratiche sostenibili.',
     limiti: 'Le regole sono scelte dal supermercato. Il marchio esiste anche in altri Paesi, con criteri che possono essere diversi.', chi: 'Carrefour' },
   { id: 'bcorp', fonte: FONTI.bcorp, nome: 'B Corp', sigla: 'B', tipo: 'certificazione', temi: ['persone', 'ambiente'],
     tag: /(b-corp|b-corporation)/, significa: 'L’azienda è stata valutata sul suo impatto su lavoratori, comunità e ambiente, con una verifica indipendente.',

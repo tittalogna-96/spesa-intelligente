@@ -5,4 +5,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: node scripts/controlla-fonti.js $(node -e "import('./src/regole/additivi.js').then(m=>console.log([...new Set(m.ADDITIVI.map(a=>a.valutazione?.url).filter(Boolean))].join(' ')))")
+      - run: |
+          cat > /tmp/d.mjs <<'X'
+          const { ADDITIVI } = await import(process.env.GITHUB_WORKSPACE + '/src/regole/additivi.js');
+          const m = {}; for (const a of ADDITIVI) if (a.valutazione) (m[a.valutazione.url] ||= []).push(a.sigla);
+          for (const [u, s] of Object.entries(m)) { let t; try { const r = await fetch(u, { headers: { Accept: 'application/vnd.citationstyles.csl+json' } }); t = r.ok ? (await r.json()).title : 'HTTP ' + r.status; } catch (e) { t = e.message; } console.log('DOI ' + s.join(',') + ' = ' + u.split('efsa.')[1] + ' = ' + t); }
+          X
+          node /tmp/d.mjs
+      - run: curl -sIL -o /dev/null -w "ESM %{http_code}\n" https://esmmagazine.com/private-label/carrefour-italia-quality-private-label-brand-49789

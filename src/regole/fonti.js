@@ -100,6 +100,6 @@ export const FONTI = {
   lattosio: f('Ministero della Salute, alimenti senza lattosio', 'https://www.salute.gov.it/new/it/tema/alimenti-fini-medici-speciali-ed-integratori/alimenti-senza-lattosio', 'Limite per la dicitura “senza lattosio”'),
   clima: f('Direttiva (UE) 2024/825', 'https://eur-lex.europa.eu/eli/dir/2024/825/oj', 'Dichiarazioni ambientali ammesse e vietate'),
   origineIngrediente: f('Regolamento (UE) 2018/775', 'https://eur-lex.europa.eu/eli/reg_impl/2018/775/oj', 'Origine dell’ingrediente principale'),
-  filieraCarrefour: f('Gama, marchio Filiera Qualità di Carrefour', 'https://www.gamaconsumer.com/?p=12584', 'Impegni dichiarati da Carrefour Italia'),
+  filieraCarrefour: f('ESM Magazine, Filiera Qualità di Carrefour', 'https://esmmagazine.com/private-label/carrefour-italia-quality-private-label-brand-49789', 'Marchio di Carrefour Italia'),
   fsc: f('Forest Stewardship Council', 'https://fsc.org/en', 'Carta e cartone'),
 };
