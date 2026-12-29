@@ -12,7 +12,7 @@ export function dividi(testo) {
     .replace(/^\s*ingredienti\s*[:.]?\s*/i, '')
     // le tracce di allergeni non sono ingredienti
     .replace(/([.;,(]|^|\s)\s*(pu[oò]'?|possono|potrebbe) contenere.*$/i, '')
-    .replace(/((prodotto|confezionat[oa]) in|conservar[esi]|conservazione|da consumar|trattato con alcool|valori nutrizionali|(dichiarazione|informazioni) nutrizional|modalità|non forare|peso netto|scadenza|lotto).*$/i, '')
+    .replace(/((prodotto|confezionat[oa]) in|conservar[esi]|conservazione|da consumar|trattato con alcool|valori nutrizionali|(dichiarazione|informazioni) nutrizional|modalità|non forare|peso netto|scadenza|\blotto\b).*$/i, '')
     .replace(/["“”«»]/g, '');
   let corrente = ''; let liv = 0; let livVoce = 0;
   const chiudi = () => {

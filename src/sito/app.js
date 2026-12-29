@@ -6,6 +6,7 @@ import { METODI_UOVA, PENALITA, leggiCodiceUovo } from './regole/allevamento.js'
 import { valuta, classe, GIUDIZI, PESI, ADDITIVI } from './regole/punteggio.js';
 import { ATTREZZI, GUIDA, NOTA_DECRETI, ZONE_FAO, ZONE_MED, tracciaProdotto } from './regole/tracciabilita.js';
 import { PUNTI_ZUCCHERI } from './regole/zuccheri.js';
+import { freschezza } from './regole/freschezza.js';
 import { eLiquido, FILTRI, NUTRIENTI, rispetta, SCORCIATOIE } from './regole/nutrizione.js';
 import { FONTI } from './regole/fonti.js';
 import { comeTesto, creaArchivio, riassunto } from './carrelli.js';
@@ -23,8 +24,8 @@ const nomeCert = Object.fromEntries(CERTIFICAZIONI.map((c) => [c.id, c.nome]));
 const ADDITIVI_ROSSI = new Set(SEGNALATI.filter((s) => s.additivi.length).map((s) => s.id));
 let prodotti = []; let cifre = 2;
 let catena = ''; let mostrati = PASSO; let trovati = [];
-const daRiga = ([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto, prezzo, zuccheri, nutri]) => (
-  { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, vegetale, ignoto, prezzo, zuccheri, nutri: nutri ? Object.fromEntries(FILTRI.map((f, i) => [f.id, nutri[i]])) : null, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) });
+const daRiga = ([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto, prezzo, zuccheri, nutri, etichettaDel]) => (
+  { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, vegetale, ignoto, prezzo, zuccheri, etichettaDel, nutri: nutri ? Object.fromEntries(FILTRI.map((f, i) => [f.id, nutri[i]])) : null, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) });
 const scarica = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
 let quantiAltri = 0; let altriPronti = false; const ALTRI = 'altri';
 const pronto = scarica('dati/indice.json').then((d) => {
@@ -81,7 +82,7 @@ function filtra() {
   const q = piatto($('q').value.trim()).split(/\s+/).filter(Boolean);
   const genere = $('f-genere').value; const cert = $('f-cert').value;
   trovati = prodotti.filter((p) => (catena === ALTRI ? !p.catene.length : catena ? p.catene.includes(catena) : p.catene.length) && (!genere || p.genere === genere) && (!cert || p.cert.includes(cert))
-    && (!$('f-rosso').checked || (!p.rossi.length && p.additivi != null)) && (!$('f-add').checked || (p.additivi === 0 && !p.rossi.some((r) => ADDITIVI_ROSSI.has(r)))) && (!$('f-zuccheri').checked || p.zuccheri === 0) && (!$('f-veg').checked || p.vegetale) && (!$('f-prezzo').checked || p.prezzo) && q.every((x) => p.testo.includes(x)));
+    && (!$('f-rosso').checked || (!p.rossi.length && p.additivi != null)) && (!$('f-add').checked || (p.additivi === 0 && !p.rossi.some((r) => ADDITIVI_ROSSI.has(r)))) && (!$('f-zuccheri').checked || p.zuccheri === 0) && (!$('f-veg').checked || p.vegetale) && (!$('f-recente').checked || freschezza(p.etichettaDel) === 'recente') && (!$('f-prezzo').checked || p.prezzo) && q.every((x) => p.testo.includes(x)));
   const limiti = leggiLimiti(); if (Object.keys(limiti).length) trovati = trovati.filter((p) => rispetta(p.nutri, limiti));
   const nutriente = /^n-(.+)/.exec($('f-ordine').value)?.[1]; const segno = nutriente && FILTRI.find((f) => f.id === nutriente).verso === 'min' ? -1 : 1;
   const per = nutriente ? (p) => (p.nutri?.[nutriente] == null ? 1e6 : segno * p.nutri[nutriente]) : { voto: (p) => -(p.voto ?? -1), peggiore: (p) => p.voto ?? 999, ambiente: (p) => -(p.ambiente ?? -1), animali: (p) => -(p.animali ?? -1) }[$('f-ordine').value];
@@ -131,7 +132,7 @@ let attesa;
 $('nutri-corpo').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(filtra, 250); });
 $('q').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(filtra, 150); });
 $('cerca').addEventListener('submit', (e) => { e.preventDefault(); filtra(); });
-for (const id of ['f-genere', 'f-cert', 'f-ordine', 'f-rosso', 'f-add', 'f-zuccheri', 'f-veg', 'f-prezzo']) $(id).addEventListener('change', filtra);
+for (const id of ['f-genere', 'f-cert', 'f-ordine', 'f-rosso', 'f-add', 'f-zuccheri', 'f-veg', 'f-prezzo', 'f-recente']) $(id).addEventListener('change', filtra);
 $('altri').addEventListener('click', () => {
   const da = mostrati; mostrati += PASSO;
   $('lista').insertAdjacentHTML('beforeend', trovati.slice(da, mostrati).map(tessera).join(''));
@@ -184,6 +185,16 @@ function traccia(p, v) {
   const g = GUIDA.find((x) => x.id === guida);
   return `<dl class="traccia">${righe.map(([k, x, nota]) => `<div${x ? '' : ' class="vuoto"'}><dt>${esc(k)}</dt><dd>${x ? esc(x) : 'Non risulta dai dati'}${x && nota ? `<small>${esc(nota)}</small>` : ''}</dd></div>`).join('')}</dl>
   <p class="nota">“Non risulta” vuol dire che nessuno l’ha trascritto: può comunque essere sulla confezione. <a href="#tracciabilita">Cosa cercare in etichetta: ${esc(g.nome.toLowerCase())}</a></p>${cita([schedaOFF(p, 'etichetta su Open Food Facts'), ...g.fonti.slice(0, 2)])}`;
+}
+
+/** Quanto è vecchia la foto dell'etichetta da cui vengono i dati. */
+function etichettaDel(p) {
+  if (p.aMano) return '';
+  const stato = freschezza(p.etichettaDel);
+  if (stato === 'ignota') return '<p class="avviso"><b>Etichetta da ricontrollare.</b> Non sappiamo quando è stata letta: confronta gli ingredienti con la confezione.</p>';
+  const data = new Date(p.etichettaDel * 864e5).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+  return stato === 'recente' ? `<p class="nota">Etichetta fotografata il ${data}.</p>`
+    : `<p class="avviso"><b>Etichetta da ricontrollare.</b> La foto è del ${data}: la ricetta può essere cambiata.</p>`;
 }
 
 /** Tabella nutrizionale come in etichetta, con la porzione quando è nota. */
@@ -239,7 +250,7 @@ function disegna(el, p) {
   <div class="banda"><div class="due"><div><h2>Pro</h2><ul>${v.pro.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessun punto di forza rilevato</li>'}</ul></div><div class="contro"><h2>Contro</h2><ul>${v.contro.map((t) => `<li${v.segnalati.some((s) => t.startsWith(`${s.nome}:`)) ? ' class="r"' : /in giallo$/.test(t) ? ' class="g"' : /^Zuccheri aggiunti/.test(t) ? ' class="z"' : ''}>${esc(t)}</li>`).join('') || '<li>Nessun punto debole rilevato</li>'}</ul></div></div></div>
   <div class="banda"><h2>Tracciabilità</h2>${traccia(p, v)}</div>
   ${v.categoria.id === 'uova' ? `<div class="banda"><h2>Codice sul guscio</h2>${lettore(p.codiceUovo, v.animali.allevamento?.codice)}</div>` : ''}
-  <div class="banda piano"><h2>Ingredienti spiegati</h2>${v.voci.length ? `${cita([schedaOFF(p, `lista trascritta su Open Food Facts${p.aggiornato ? `, scheda modificata il ${new Date(p.aggiornato * 1000).toLocaleDateString('it-IT')}` : ''}`)])}<p class="nota">Dove non c’è una fonte, la spiegazione è una descrizione generale scritta per questo sito.</p>` : ''}${p.lingua && p.lingua !== 'it' ? '<p class="nota">La lista non è disponibile in italiano, quindi alcune spiegazioni mancano e qualche segnalazione può sfuggire.</p>' : ''}
+  <div class="banda piano"><h2>Ingredienti spiegati</h2>${etichettaDel(p)}${v.voci.length ? `${cita([schedaOFF(p, 'lista trascritta su Open Food Facts')])}<p class="nota">Dove non c’è una fonte, la spiegazione è una descrizione generale scritta per questo sito.</p>` : ''}${p.lingua && p.lingua !== 'it' ? '<p class="nota">La lista non è disponibile in italiano, quindi alcune spiegazioni mancano e qualche segnalazione può sfuggire.</p>' : ''}
     ${v.segnalati.length ? '<p>Il <b class="rosso">rosso</b> indica quanto è solida la prova di un legame con il cancro, non quanto rischi con una porzione. <a href="#ingredienti">Cosa significano i livelli</a></p>' : ''}${v.additivi ? '<p>Il <b class="evid">giallo</b> indica un additivo autorizzato: non è sospetto, ma toglie qualche punto agli ingredienti.</p>' : ''}${v.zuccheri.presenti ? '<p>Il <b class="evid z">viola</b> indica uno zucchero aggiunto, comprese le forme meno evidenti come sciroppi, destrosio e succhi concentrati.</p>' : ''}
     <dl class="ingr">${alimento.map((s) => segnalata(s)).join('')}${righe}</dl>${v.voci.length ? '' : '<p>Nessuno ha ancora trascritto la lista degli ingredienti di questo prodotto.</p>'}</div>
   <div class="banda"><h2>Valori nutrizionali</h2>${nutrizionale(p)}</div>

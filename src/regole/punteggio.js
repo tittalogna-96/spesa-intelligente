@@ -12,17 +12,22 @@ export const PESI = { ambiente: 0.4, animali: 0.4, ingredienti: 0.2 };
 export const ADDITIVI = { ognuno: 5, massimo: 25 };
 
 const SPECIE = [
-  { id: 'maiale', nome: 'maiale', testo: /sui[nl]|maiale|pancetta|prosciutto|speck|guanciale|salsicci|mortadella|salame|strutto|\blardo|cotenn/i, tag: /(pork|ham|prosciutt|salami|mortadella|pancetta|speck|sausage)/ },
-  { id: 'pollame', nome: 'pollame', testo: /pollo|tacchin|pollame|avicol|anatra/i, tag: /(chicken(?!-egg)|poultr|turkey)/ },
+  { id: 'maiale', nome: 'maiale', testo: /sui[nl]|maiale|pancetta|prosciutto|speck|guanciale|salsicci|mortadella|salame|strutto|\blardo|cotenn|\bbacon\b|cotechin|zampone|culatello|\bnduja|soppressat/i, tag: /(pork|ham|prosciutt|salami|mortadella|pancetta|speck|sausage)/ },
+  { id: 'pollame', nome: 'pollame', testo: /\bpoll[oi]\b|tacchin|pollame|avicol|anatra/i, tag: /(chicken(?!-egg)|poultr|turkey)/ },
   { id: 'bovino', nome: 'bovino', testo: /bovin|manzo|vitell|scottona|bresaola/i, tag: /(beef|veal|bresaola)/ },
-  { id: 'altra-carne', nome: 'altra carne', testo: /agnell|cavall|equin|conigli|\bcarn[ei]\b|gelatina(?! vegetale)(?! di frutta)/i, tag: /(^meats$|lamb|rabbit|horse)/ },
-  { id: 'pesce', nome: 'pesce', testo: /tonn[oi]|salmon|acciug|\balici|merluzz|sgombr|sardin|\bpesce|nasello|platessa|\btrota|\borata|branzino|pangasio|surimi/i, tag: /(^fishes|tuna|salmon|anchov|sardine|mackerel|^seafood$)/ },
-  { id: 'molluschi', nome: 'crostacei o molluschi', testo: /frutti di mare|gamber|calamar|cozz[ae]|vongol|seppi[ae]|\bpolpo\b|totan|crostace|mollusch/i, tag: /(shrimp|mollusc|crustacean|squid|mussel)/ },
+  { id: 'altra-carne', nome: 'altra carne', testo: /agnell|cavall|equin|conigli|\bcarn[ei]\b|gelatin[ae]\b(?! vegetal)(?! di frutta)|collagene|w[uü]rstel/i, tag: /(^meats$|lamb|rabbit|horse)/ },
+  { id: 'pesce', nome: 'pesce', testo: /tonn[oi]|salmon|acciug|\balici|merluzz|sgombr|sardin|\bpesce|nasello|platessa|\btrota|\borata|branzino|pangasio|surimi|stoccafisso|baccal[aà]|tonnett|aringh|bottarg|halibut|sogliol|\bspigol/i, tag: /(^fishes|tuna|salmon|anchov|sardine|mackerel|^seafood$)/ },
+  { id: 'molluschi', nome: 'crostacei o molluschi', testo: /frutti di mare|gamber|calamar|cozz[ae]|vongol|seppi[ae]|\bpolpo\b|totan|crostace|mollusch|mazzancoll|\bscamp[io]\b|aragost|\bastic[ei]\b|\bgranchi|moscardin|\bostriche\b|\bpolip[io]\b/i, tag: /(shrimp|mollusc|crustacean|squid|mussel)/ },
   { id: 'uova', nome: 'uova', testo: /\buov[oa]\b|albume|tuorl[oi]|ovoprodott/i, tag: /(chicken-eggs|^eggs$)/ },
-  { id: 'latte', nome: 'latte', testo: /siero (di|del) latte|latticell|casein|\blatte\b|\bpanna\b|\bburro\b|yogurt|formagg|mozzarella|ricotta|mascarpone|parmigiano|grana padano|pecorino|gorgonzola|provol|emmental|cagliata|lattosio/i, tag: /(^dairies$|^cheeses|^milks$|yogurts$|^butters$)/ },
+  { id: 'latte', nome: 'latte', testo: /siero (di|del) latte|latticell|casein|\blatte\b|\bpanna\b|\bburro\b|yogurt|formagg|mozzarella|ricotta|mascarpone|parmigiano|grana padano|pecorino|gorgonzola|provol|emmental|cagliata|lattosio|scamorz|stracchino|crescenza|taleggio|fontina|burrata|\bfeta\b|\bbrie\b|camembert|cheddar|caciocavallo|caciotta|\bskyr\b/i, tag: /(^dairies$|^cheeses|^milks$|yogurts$|^butters$)/ },
   { id: 'miele', nome: 'miele', testo: /\bmiele\b|pappa reale/i, tag: /^honeys$/ },
+  { id: 'insetti', nome: 'sostanze ricavate da insetti (cera d’api, gommalacca o cocciniglia)', testo: /\bE ?(120|901|904)\b|cera d.api|gomma ?lacca|carminio|cocciniglia/i, tag: /^$/ },
 ];
-const FINTI = /\b(latte|crema|yogurt|bevanda|burro|panna) (vegetale )?(di|a base di) ?(cocco|soia|mandorl\w*|avena|riso|cacao|karit[eé]|arachidi|nocciol\w*)|burro cacao|fagiol\w* (di spagna|burro)|noce di burro|acido lattico|fermenti lattici|senza (lattosio|latte|uova|glutine|burro)|(ad alto contenuto di|delattosat\w*)|privo di lattosio/gi;
+const FINTI = /w[uü]rstel (di soia|di tofu|veg\w*)|confettur\w* (e|o) gelatin\w*|gelatin\w* di (frutta|mele|cotogn\w*|vin\w*)|\b(latte|crema|yogurt|bevanda|burro|panna) (vegetale )?(di|a base di) ?(cocco|soia|mandorl\w*|avena|riso|cacao|karit[eé]|arachidi|nocciol\w*)|burro cacao|fagiol\w* (di spagna|burro)|noce di burro|acido lattico|fermenti lattici|senza (lattosio|latticini|latte|uova|glutine|burro)|(ad alto contenuto di|delattosat\w*)|privo di lattosio/gi;
+// Liste trascritte solo a metà: una parola sola che non è un ingrediente
+const LISTA_MONCA = /^(biscott\w*|gelat[oi]|cioccolat\w*|snack|merendin\w*|tort\w|pizz\w|pane|cracker\w*|contiene .{0,30}|unknown|sconosciut\w*|ved[ie] .*|.{1,2})$/i;
+// "Può contenere latte": spiega perché Open Food Facts vede ingredienti animali che non ci sono
+const TRACCE = /(contenere|contener|tracce|contamina|contain|spuren|traces|stabilimento|prodotto in)[\s\S]*(latt|uov|pesc|crost|moll|milk|egg|fish|milch|\bei|lait|oeuf|œuf|poisson)/i;
 const PRINCIPALE = new Set(['salumi', 'carne', 'pesce', 'uova', 'formaggi', 'latticini']);
 // Generi vegetali anche quando la lista degli ingredienti manca
 const VEGETALE = new Set(['frutta-verdura', 'legumi', 'bevande', 'alcolici', 'sostituti', 'farine', 'confetture']);
@@ -45,12 +50,24 @@ function valutaAnimali(p, voci, cat, cert) {
   if (principale || !voci.length) {
     for (const s of SPECIE) if (!trovate.includes(s) && tag.some((t) => s.tag.test(t))) trovate.push(s);
   }
+  // Open Food Facts vede ingredienti animali e noi no: si guardano anche nome e genere
+  const nonVegano = (p.analisi || []).includes('en:non-vegan') && !TRACCE.test(p.ingredienti || '');
+  if (!trovate.length && nonVegano) {
+    const nome = (p.nome || '').replace(FINTI, ' ');
+    trovate = SPECIE.filter((s) => s.testo.test(nome) || tag.some((t) => s.tag.test(t)));
+  }
   if (cert.some((c) => c.id === 'vegan') || cat.id === 'sostituti' && vegano) trovate = [];
   // "altra carne" è generica: superflua se la specie è nota
   if (trovate.some((s) => ['maiale', 'pollame', 'bovino'].includes(s.id))) trovate = trovate.filter((s) => s.id !== 'altra-carne');
 
   if (!trovate.length) {
     if (principale) return { punti: null, specie: [], motivi: [['?', 'Non è chiaro da quale animale provenga']] };
+    if (!vegano && !VEGETALE.has(cat.id) && voci.length === 1 && LISTA_MONCA.test(voci[0].testo.trim())) {
+      return { punti: null, specie: [], motivi: [['?', 'La lista degli ingredienti è trascritta solo in parte']] };
+    }
+    if (nonVegano && !cert.some((c) => c.id === 'vegan') && cat.id !== 'sostituti') {
+      return { punti: null, specie: [], motivi: [['?', 'Open Food Facts segnala ingredienti animali che nella lista trascritta non si riconoscono']] };
+    }
     const straniero = p.lingua && p.lingua !== 'it';
     if (straniero && !vegano && ((p.analisi || []).some((a) => /non-vegan|vegan-status-unknown|maybe-vegan/.test(a)) || !p.analisi?.length)) {
       return { punti: null, specie: [], motivi: [['?', 'La lista non è in italiano e non è chiaro se ci siano ingredienti animali']] };

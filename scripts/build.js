@@ -29,7 +29,7 @@ for (const { codice, ...x } of righe.split('\n').filter(Boolean).map((r) => JSON
 const leggi = async (f) => (await readFile(new URL(f, R), 'utf8').catch(() => '')).split('\n').filter(Boolean).map((r) => JSON.parse(r));
 // Correzioni e prodotti aggiunti a mano: vincono su Open Food Facts
 const aggiunte = JSON.parse(await readFile(new URL('dati/aggiunte.json', R), 'utf8'));
-const base = { nome: '', marca: '', quantita: '', negozi: [], categorie: [], etichette: [], ingredienti: '', lingua: 'it', additivi: [], analisi: [], ambiente: null, origini: [], imballaggi: [], nova: null, immagine: '', aggiornato: 0 };
+const base = { nome: '', marca: '', quantita: '', negozi: [], categorie: [], etichette: [], ingredienti: '', lingua: 'it', additivi: [], analisi: [], ambiente: null, origini: [], imballaggi: [], nova: null, immagine: '', etichettaDel: 0, aggiornato: 0 };
 const grezzi = [...await leggi('dati/prodotti.jsonl'), ...(process.env.SOLO_NEGOZI ? [] : await leggi('dati/prodotti-altri.jsonl'))];
 for (const p of grezzi) if (aggiunte[p.codice]) { Object.assign(p, aggiunte[p.codice], { aMano: true }); delete aggiunte[p.codice]; }
 for (const [codice, x] of Object.entries(aggiunte)) grezzi.push({ ...base, ...x, codice, aMano: true });
@@ -53,7 +53,7 @@ for (const p of prodotti) {
   const v = valuta(p);
   (p.supermercati.length ? indice : altri).push([p.codice, p.nome, p.marca, p.supermercati, v.categoria.id, v.totale, v.ambiente.punti, v.animali.punti,
     v.segnalati.map((s) => s.id), v.certificazioni.map((c) => c.id), p.immagine.startsWith(PREFISSO) ? p.immagine.slice(PREFISSO.length) : proprie.get(p.codice) || '',
-    v.voci.length ? v.additivi : null, v.vegetale ? 1 : 0, v.animali.ignoto ? 1 : 0, suoi ? [suoi[0].prezzo, suoi[0].data] : 0, v.zuccheri.presenti == null ? null : v.zuccheri.presenti ? 1 : 0, p.nutrienti ? FILTRI.map((f) => p.nutrienti[f.id] ?? null) : 0]);
+    v.voci.length ? v.additivi : null, v.vegetale ? 1 : 0, v.animali.ignoto ? 1 : 0, suoi ? [suoi[0].prezzo, suoi[0].data] : 0, v.zuccheri.presenti == null ? null : v.zuccheri.presenti ? 1 : 0, p.nutrienti ? FILTRI.map((f) => p.nutrienti[f.id] ?? null) : 0, p.etichettaDel || 0]);
   const k = p.codice.slice(-CIFRE);
   (gruppi.get(k) || gruppi.set(k, []).get(k)).push(p);
 }

@@ -144,3 +144,4 @@ input[type=number]{display:block;width:100%;min-height:48px;margin-top:4px;paddi
 table.nutri{margin-bottom:12px}.nutri td,.nutri th{text-align:right;white-space:nowrap}.nutri th:first-child{text-align:left}.nutri tbody th{font-weight:600}.nutri .figlio th{font-weight:400;padding-left:18px}
 .ar{display:inline-block;width:90px;height:10px;background:var(--riga);margin-right:10px;vertical-align:middle}.ar i{display:block;height:100%;background:var(--bosco)}
 @media(max-width:600px){.nutri{font-size:15px}.nutri td,.nutri th{padding-right:8px}.nutri th{white-space:normal}.ar{display:none}}
+.avviso{border-left:4px solid var(--bosco);background:var(--bg);padding:12px 16px;border-radius:0 8px 8px 0}

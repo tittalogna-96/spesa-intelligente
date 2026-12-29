@@ -9,6 +9,7 @@ import { CERTIFICAZIONI } from '../src/regole/certificazioni.js';
 import { GLOSSARIO, fontiDi } from '../src/regole/glossario.js';
 import { ATTREZZI, GUIDA, tracciaProdotto } from '../src/regole/tracciabilita.js';
 import { creaArchivio, riassunto } from '../src/sito/carrelli.js';
+import { freschezza, giornoEtichetta } from '../src/regole/freschezza.js';
 import { leggiNutrienti, leggiPorzione, rispetta } from '../src/regole/nutrizione.js';
 import { SEGNALATI, CARNE_LAVORATA } from '../src/regole/segnalati.js';
 
@@ -151,6 +152,25 @@ test('carrelli: più carrelli, quantità, annulla e salvataggio', () => {
   assert.equal(creaArchivio(memoria).trova(primo).voci[0].quanti, 2);
   a.elimina(a.stato.carrelli[0].id); a.elimina(a.stato.carrelli[0].id); assert.equal(a.stato.carrelli.length, 1);
   assert.equal(creaArchivio(null).attivo.voci.length, 0);
+});
+test('ingredienti animali che prima sfuggivano', () => {
+  const v = (ingredienti, altro = {}) => valuta(normalizza({ code: '1', product_name: 'Prova', lang: 'it', ingredients_text_it: ingredienti, ...altro })).animali;
+  assert.deepEqual(v('Acqua, fagiolo borlotto 28%, pasta di semola, pancetta affumicata 5% (carne di suino, sale)').specie, ['maiale']);
+  assert.deepEqual(v('Riso, mazzancolle tropicali cotte 17%, sale').specie, ['molluschi']);
+  assert.deepEqual(v('Stoccafisso reidratato 47%, olio di semi di girasole, sale').specie, ['pesce']);
+  assert.deepEqual(v('Zucchero, acqua, colorante: E120').specie, ['insetti']);
+  assert.deepEqual(v('Farina, cipollotto, olio di oliva, sale').specie, []);
+  const nonVegano = { ingredients_analysis_tags: ['en:non-vegan'] };
+  assert.equal(v('biscotto', { categories_tags: ['en:biscuits'], ...nonVegano }).punti, null);
+  assert.equal(v('Lenticchie, acqua, sale. Può contenere tracce di latte', nonVegano).punti, 100);
+});
+test("data dell'etichetta: conta la foto, non l'ultima modifica", () => {
+  const images = { selected: { ingredients: { it: { imgid: '2' } }, nutrition: { it: { imgid: '3' } } }, uploaded: { 2: { uploaded_t: '1628079393' }, 3: { uploaded_t: 1700000000 } } };
+  assert.equal(giornoEtichetta({ images }), 18843);
+  assert.equal(giornoEtichetta({ images: { ingredients_it: { imgid: 2 }, 2: { uploaded_t: 1628079393 } } }), 18843);
+  assert.equal(giornoEtichetta({ last_modified_t: 1774461971 }), 0);
+  const oggi = Date.parse('2026-12-29');
+  assert.equal(freschezza(18843, oggi), 'vecchia'); assert.equal(freschezza(20200, oggi), 'recente'); assert.equal(freschezza(0, oggi), 'ignota');
 });
 test('valori nutrizionali: letti, controllati e filtrabili', () => {
   const n = (x) => leggiNutrienti({ nutriments: Object.fromEntries(Object.entries(x).map(([k, v]) => [`${k}_100g`, v])) });
