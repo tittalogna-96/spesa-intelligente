@@ -5,7 +5,7 @@
 const c = (id, nome, ambiente, tag, parole) => ({ id, nome, ambiente, tag, parole });
 export const CATEGORIE = [
   c('sostituti', 'Alternative vegetali', 78, /(meat-analogues|meat-alternatives|dairy-substitutes|milk-substitutes|milk-alternatives|non-dairy|tofu|tempeh|seitan|cheese-substitutes|vegetarian-(patties|sausages))/, /\b(tofu|seitan|tempeh|(bevanda|drink|latte) (di |alla |d.)?(soia|avena|riso|mandorla|cocco)|(burger|cotolett\w|polpett\w|affettat\w) (veg\w*|di soia|vegetal\w))\b/i),
-  c('infanzia', 'Prima infanzia', 50, /(baby-foods|baby-milks|infant-)/, /omogeneizzat|latte (di )?(crescita|proseguimento)/i),
+  c('infanzia', 'Prima infanzia', 50, /(baby-foods|baby-milks|infant-)/, /omogen[a-z]*zzat|latte (di )?(crescita|proseguimento)/i),
   c('uova', 'Uova', 45, /(^eggs$|chicken-eggs|farming-products-eggs)/, /^(\d+ )?uova(?! di pasqua| di cioccolat|.*\bpasta\b)/i),
   c('piatti', 'Piatti pronti e pizze', 45, /(^meals$|pizzas|prepared-meals|ready-meals|^sandwiches$|^soups$|microwave-meals|lasagne|prepared-salads)/, /\bpizz\w+|lasagn|cannelloni|tramezzin|\bzupp|vellutat|minestr|parmigiana di|arancin|supplì|insalata (di|russa)|poke|sushi|piatto pronto|risotto/i),
   c('salumi', 'Salumi e carni lavorate', 25, /(prepared-meats|^hams?$|prosciutt|^sausages$|salami|cured-|charcuterie|bresaola|mortadella|wurstel|frankfurter|pancetta|speck|cold-cuts)/, /prosciutt|salam[ei]\b|salamin|mortadell|bresaol|w[uü]rstel|pancett|\bspeck\b|\bcoppa\b|guancial|salsicc|cotechin|nduja|culatello|affettat/i),
@@ -34,6 +34,9 @@ const GENERICHE = /^(plant-based-foods(-and-beverages)?|beverages-and-beverages-
 export function trovaCategoria(p) {
   const tutti = (p.categorie || []).map(senzaLingua);
   const tag = tutti.filter((t) => !GENERICHE.test(t));
+  // un omogeneizzato di carne non è un salume, anche se la banca dati lo mette lì
+  const infanzia = CATEGORIE.find((x) => x.id === 'infanzia');
+  if (infanzia.parole.test(p.nome || '')) return infanzia;
   return CATEGORIE.find((x) => tag.some((t) => x.tag.test(t)))
     || CATEGORIE.find((x) => x.parole.test(p.nome || ''))
     || CATEGORIE.find((x) => tutti.some((t) => x.tag.test(t)))
