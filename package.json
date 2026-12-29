@@ -1,0 +1,14 @@
+{
+  "name": "spesa-intelligente",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Alimenti dei supermercati italiani valutati per sostenibilità, rispetto degli animali e ingredienti",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "importa": "node scripts/importa.js",
+    "build": "node scripts/build.js",
+    "dev": "node scripts/build.js && node scripts/dev.js",
+    "test": "node --test"
+  }
+}
