@@ -69,6 +69,7 @@ I prodotti che nessuno ha collegato a un supermercato stanno in `dati/prodotti-a
 | Spiegazioni degli ingredienti | `src/regole/glossario.js` |
 | Allevamento, punti tolti e codice uova | `src/regole/allevamento.js` |
 | Età dell'etichetta | `src/regole/freschezza.js` |
+| Filtri per voto e certificazioni | `src/regole/filtri.js` |
 | Valori nutrizionali e filtri | `src/regole/nutrizione.js` |
 | Zuccheri aggiunti | `src/regole/zuccheri.js` |
 | Guida alla tracciabilità e dati per prodotto | `src/regole/tracciabilita.js` |

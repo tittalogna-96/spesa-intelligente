@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dividi, analizzaIngredienti } from '../src/regole/ingredienti.js';
-import { valuta } from '../src/regole/punteggio.js';
+import { FASCE, haScelte, leggiIntervallo, neiVoti } from '../src/regole/filtri.js';
+import { classe, GIUDIZI, valuta } from '../src/regole/punteggio.js';
 import { trovaSupermercati } from '../src/regole/supermercati.js';
 import { normalizza } from '../src/regole/normalizza.js';
 import { leggiCodiceUovo } from '../src/regole/allevamento.js';
@@ -171,6 +172,14 @@ test("data dell'etichetta: conta la foto, non l'ultima modifica", () => {
   assert.equal(giornoEtichetta({ last_modified_t: 1774461971 }), 0);
   const oggi = Date.parse('2026-12-29');
   assert.equal(freschezza(18843, oggi), 'vecchia'); assert.equal(freschezza(20200, oggi), 'recente'); assert.equal(freschezza(0, oggi), 'ignota');
+});
+test('filtri: più certificazioni e intervalli di voto', () => {
+  assert.ok(haScelte(['bio', 'dop'], ['bio', 'dop'])); assert.ok(!haScelte(['bio'], ['bio', 'dop']));
+  assert.ok(haScelte(['bio'], ['bio', 'dop'], 'una')); assert.ok(!haScelte([], ['bio'], 'una')); assert.ok(haScelte([], []));
+  assert.equal(leggiIntervallo('', ''), null); assert.deepEqual(leggiIntervallo('60', ''), [60, 100]); assert.deepEqual(leggiIntervallo('', '0'), [0, 0]);
+  assert.deepEqual(leggiIntervallo('80', '40'), [40, 80]); assert.deepEqual(leggiIntervallo('-5', '300'), [0, 100]);
+  assert.ok(neiVoti({ voto: 60 }, { voto: [60, 74] })); assert.ok(!neiVoti({ voto: null }, { voto: [0, 100] })); assert.ok(!neiVoti({ voto: 80, animali: 20 }, { voto: [60, 100], animali: [50, 100] }));
+  for (const [nome, a, b] of FASCE) for (const n of [a, b]) assert.equal(GIUDIZI[classe(n)], nome);
 });
 test('valori nutrizionali: letti, controllati e filtrabili', () => {
   const n = (x) => leggiNutrienti({ nutriments: Object.fromEntries(Object.entries(x).map(([k, v]) => [`${k}_100g`, v])) });

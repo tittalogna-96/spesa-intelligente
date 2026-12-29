@@ -6,6 +6,7 @@ import { METODI_UOVA, PENALITA, leggiCodiceUovo } from './regole/allevamento.js'
 import { valuta, classe, GIUDIZI, PESI, ADDITIVI } from './regole/punteggio.js';
 import { ATTREZZI, GUIDA, NOTA_DECRETI, ZONE_FAO, ZONE_MED, tracciaProdotto } from './regole/tracciabilita.js';
 import { PUNTI_ZUCCHERI } from './regole/zuccheri.js';
+import { FASCE, haScelte, leggiIntervallo, neiVoti, VOTI } from './regole/filtri.js';
 import { freschezza } from './regole/freschezza.js';
 import { eLiquido, FILTRI, NUTRIENTI, rispetta, SCORCIATOIE } from './regole/nutrizione.js';
 import { FONTI } from './regole/fonti.js';
@@ -24,8 +25,8 @@ const nomeCert = Object.fromEntries(CERTIFICAZIONI.map((c) => [c.id, c.nome]));
 const ADDITIVI_ROSSI = new Set(SEGNALATI.filter((s) => s.additivi.length).map((s) => s.id));
 let prodotti = []; let cifre = 2;
 let catena = ''; let mostrati = PASSO; let trovati = [];
-const daRiga = ([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto, prezzo, zuccheri, nutri, etichettaDel]) => (
-  { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, vegetale, ignoto, prezzo, zuccheri, etichettaDel, nutri: nutri ? Object.fromEntries(FILTRI.map((f, i) => [f.id, nutri[i]])) : null, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) });
+const daRiga = ([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto, prezzo, zuccheri, nutri, etichettaDel, ingr]) => (
+  { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, vegetale, ignoto, prezzo, zuccheri, etichettaDel, ingr, nutri: nutri ? Object.fromEntries(FILTRI.map((f, i) => [f.id, nutri[i]])) : null, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) });
 const scarica = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
 let quantiAltri = 0; let altriPronti = false; const ALTRI = 'altri';
 const pronto = scarica('dati/indice.json').then((d) => {
@@ -59,14 +60,15 @@ const meseAnno = (d) => new Date(`${d}T12:00`).toLocaleDateString('it-IT', { mon
 const voto = (n) => `<strong class="voto c-${classe(n)}">${n ?? '?'}<i>${GIUDIZI[classe(n)]}</i></strong>`;
 
 /* ---------- elenco ---------- */
-const scelte = (el, prima, voci) => { el.innerHTML = `<option value="">${prima}</option>${voci.map(([v, t, n]) => `<option value="${v}">${t} (${n.toLocaleString('it-IT')})</option>`).join('')}`; };
+const segnate = (nome) => [...document.querySelectorAll(`input[name=${nome}]:checked`)].map((x) => x.value);
+const caselle = (el, nome, voci) => { const prima = segnate(nome); el.innerHTML = voci.map(([v, t, n]) => `<label class="spunta"><input type="checkbox" name="${nome}" value="${v}"${prima.includes(v) ? ' checked' : ''}><span>${esc(t)} <small>${n.toLocaleString('it-IT')}</small></span></label>`).join(''); };
 const quanti = (f) => prodotti.reduce((n, p) => n + (f(p) ? 1 : 0), 0);
 
 function preparaFiltri() {
   const catene = SUPERMERCATI.map((s) => [s.id, s.nome, quanti((p) => p.catene.includes(s.id))]).filter((x) => x[2]).sort((a, b) => b[2] - a[2]);
   $('catene').innerHTML = [['', 'Tutti', quanti((p) => p.catene.length)], ...catene, ...(quantiAltri ? [[ALTRI, 'Supermercato non indicato', quantiAltri]] : [])].map(([id, n, q]) => `<button type="button" data-c="${id}" aria-pressed="${id === catena}">${esc(n)} <small>${q.toLocaleString('it-IT')}</small></button>`).join('');
-  scelte($('f-genere'), 'Tutti i generi', GENERI.map((g) => [g.id, g.nome, quanti((p) => p.genere === g.id)]).filter((x) => x[2]));
-  scelte($('f-cert'), 'Qualsiasi', CERTIFICAZIONI.map((c) => [c.id, c.nome, quanti((p) => p.cert.includes(c.id))]).filter((x) => x[2]).sort((a, b) => b[2] - a[2]));
+  caselle($('generi-corpo'), 'genere', GENERI.map((g) => [g.id, g.nome, quanti((p) => p.genere === g.id)]).filter((x) => x[2]));
+  caselle($('cert-corpo'), 'cert', CERTIFICAZIONI.map((c) => [c.id, c.nome, quanti((p) => p.cert.includes(c.id))]).filter((x) => x[2]).sort((a, b) => b[2] - a[2]));
 }
 
 function notaNutri(p) {
@@ -80,13 +82,14 @@ function tessera(p) {
 
 function filtra() {
   const q = piatto($('q').value.trim()).split(/\s+/).filter(Boolean);
-  const genere = $('f-genere').value; const cert = $('f-cert').value;
-  trovati = prodotti.filter((p) => (catena === ALTRI ? !p.catene.length : catena ? p.catene.includes(catena) : p.catene.length) && (!genere || p.genere === genere) && (!cert || p.cert.includes(cert))
+  const generi = segnate('genere'); const cert = segnate('cert'); const modo = segnate('modo-cert')[0]; const voti = leggiVoti();
+  trovati = prodotti.filter((p) => (catena === ALTRI ? !p.catene.length : catena ? p.catene.includes(catena) : p.catene.length) && (!generi.length || generi.includes(p.genere)) && haScelte(p.cert, cert, modo) && neiVoti(p, voti)
     && (!$('f-rosso').checked || (!p.rossi.length && p.additivi != null)) && (!$('f-add').checked || (p.additivi === 0 && !p.rossi.some((r) => ADDITIVI_ROSSI.has(r)))) && (!$('f-zuccheri').checked || p.zuccheri === 0) && (!$('f-veg').checked || p.vegetale) && (!$('f-recente').checked || freschezza(p.etichettaDel) === 'recente') && (!$('f-prezzo').checked || p.prezzo) && q.every((x) => p.testo.includes(x)));
   const limiti = leggiLimiti(); if (Object.keys(limiti).length) trovati = trovati.filter((p) => rispetta(p.nutri, limiti));
   const nutriente = /^n-(.+)/.exec($('f-ordine').value)?.[1]; const segno = nutriente && FILTRI.find((f) => f.id === nutriente).verso === 'min' ? -1 : 1;
   const per = nutriente ? (p) => (p.nutri?.[nutriente] == null ? 1e6 : segno * p.nutri[nutriente]) : { voto: (p) => -(p.voto ?? -1), peggiore: (p) => p.voto ?? 999, ambiente: (p) => -(p.ambiente ?? -1), animali: (p) => -(p.animali ?? -1) }[$('f-ordine').value];
   trovati.sort(per ? (a, b) => per(a) - per(b) : (a, b) => a.nome.localeCompare(b.nome, 'it'));
+  mostraAttivi(generi, cert, modo, voti, limiti);
   mostrati = PASSO;
   mostra();
   if (!trovati.length && q.length === 1 && /^\d{8,14}$/.test(q[0])) {
@@ -94,7 +97,7 @@ function filtra() {
   }
 }
 function mostra() {
-  $('conta').textContent = trovati.length ? `${trovati.length.toLocaleString('it-IT')} prodotti${catena === ALTRI ? ' senza supermercato indicato' : catena ? ` da ${nomeCatena[catena]}` : ''}, di cui ${trovati.filter((p) => p.voto != null).length.toLocaleString('it-IT')} con abbastanza dati per un voto` : 'Nessun prodotto con questi filtri. Prova a toglierne uno.';
+  $('conta').textContent = trovati.length ? `${trovati.length === 1 ? '1 prodotto' : `${trovati.length.toLocaleString('it-IT')} prodotti`}${catena === ALTRI ? ' senza supermercato indicato' : catena ? ` da ${nomeCatena[catena]}` : ''}, di cui ${trovati.filter((p) => p.voto != null).length.toLocaleString('it-IT')} con abbastanza dati per un voto` : 'Nessun prodotto con questi filtri. Prova a toglierne uno.';
   $('lista').innerHTML = trovati.slice(0, mostrati).map(tessera).join('');
   $('altri').hidden = trovati.length <= mostrati;
 }
@@ -128,11 +131,51 @@ $('nutri-corpo').addEventListener('click', (e) => {
   if (b.dataset.n) { const i = $(`n-${b.dataset.n}`); i.value = Number(i.value) === Number(b.dataset.x) && i.value !== '' ? '' : b.dataset.x; } else for (const f of FILTRI) $(`n-${f.id}`).value = '';
   filtra();
 });
+/* ---------- voti e riepilogo dei filtri ---------- */
+$('voti-corpo').innerHTML = `<p class="nota">Da 0 a 100. I prodotti senza quel voto restano esclusi.</p><div class="salti">${FASCE.map(([n, a, b]) => `<button type="button" data-min="${a}" data-max="${b}" aria-pressed="false">${n}, ${a}–${b}</button>`).join('')}</div>
+<div class="limiti">${VOTI.map((v) => `<fieldset class="intervallo"><legend>${v.nome}</legend><label>da<input id="v-${v.id}-min" type="number" inputmode="numeric" min="0" max="100" placeholder="0"></label><label>a<input id="v-${v.id}-max" type="number" inputmode="numeric" min="0" max="100" placeholder="100"></label></fieldset>`).join('')}</div>`;
+function leggiVoti() {
+  const r = {};
+  for (const v of VOTI) { const x = leggiIntervallo($(`v-${v.id}-min`).value, $(`v-${v.id}-max`).value); if (x) r[v.id] = x; }
+  for (const b of $('voti-corpo').querySelectorAll('[data-min]')) b.setAttribute('aria-pressed', r.voto?.[0] === Number(b.dataset.min) && r.voto[1] === Number(b.dataset.max));
+  return r;
+}
+const mettiVoto = (id, min, max) => { $(`v-${id}-min`).value = min; $(`v-${id}-max`).value = max; };
+$('voti-corpo').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-min]'); if (!b) return;
+  if (b.getAttribute('aria-pressed') === 'true') mettiVoto('voto', '', ''); else mettiVoto('voto', b.dataset.min, b.dataset.max);
+  filtra();
+});
+const SPUNTE = ['f-rosso', 'f-add', 'f-zuccheri', 'f-veg', 'f-prezzo', 'f-recente'];
+let togli = [];
+/** Un pulsante per ogni filtro attivo: cliccandolo il filtro si toglie. */
+function mostraAttivi(generi, cert, modo, voti, limiti) {
+  const spegni = (nome, v) => () => { document.querySelector(`input[name=${nome}][value="${v}"]`).checked = false; };
+  togli = [
+    ...generi.map((g) => [GENERI.find((x) => x.id === g).nome, spegni('genere', g)]),
+    ...cert.map((c) => [nomeCert[c], spegni('cert', c)]),
+    ...Object.entries(voti).map(([k, [a, b]]) => [`${VOTI.find((v) => v.id === k).nome} ${a}–${b}`, () => mettiVoto(k, '', '')]),
+    ...SPUNTE.filter((id) => $(id).checked).map((id) => [$(id).parentElement.textContent.trim(), () => { $(id).checked = false; }]),
+    ...Object.entries(limiti).map(([k, x]) => [frase(k, x), () => { $(`n-${k}`).value = ''; }]),
+  ];
+  $('generi-attivi').textContent = generi.length ? `(${generi.length})` : '';
+  $('cert-attive').textContent = cert.length ? `(${cert.length}${cert.length > 1 ? modo === 'una' ? ', almeno una' : ', tutte insieme' : ''})` : '';
+  $('voti-attivi').textContent = Object.keys(voti).length ? `(${Object.keys(voti).length})` : '';
+  $('attivi').hidden = !togli.length;
+  $('attivi').innerHTML = togli.length ? `<span>Filtri attivi:</span>${togli.map(([t], i) => `<button type="button" data-t="${i}" aria-label="Togli il filtro ${esc(t)}">${esc(t)} <b aria-hidden="true">×</b></button>`).join('')}<button type="button" data-t="tutti">Togli tutti</button>` : '';
+}
+$('attivi').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.t === 'tutti') for (const [, f] of togli) f(); else togli[b.dataset.t][1]();
+  filtra();
+  ($('attivi').querySelector('button') || $('pan-generi').querySelector('summary')).focus();
+});
 let attesa;
+$('voti-corpo').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(filtra, 250); });
 $('nutri-corpo').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(filtra, 250); });
 $('q').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(filtra, 150); });
 $('cerca').addEventListener('submit', (e) => { e.preventDefault(); filtra(); });
-for (const id of ['f-genere', 'f-cert', 'f-ordine', 'f-rosso', 'f-add', 'f-zuccheri', 'f-veg', 'f-prezzo', 'f-recente']) $(id).addEventListener('change', filtra);
+for (const id of ['generi-corpo', 'pan-cert', 'f-ordine', 'f-rosso', 'f-add', 'f-zuccheri', 'f-veg', 'f-prezzo', 'f-recente']) $(id).addEventListener('change', filtra);
 $('altri').addEventListener('click', () => {
   const da = mostrati; mostrati += PASSO;
   $('lista').insertAdjacentHTML('beforeend', trovati.slice(da, mostrati).map(tessera).join(''));
