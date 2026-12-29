@@ -9,6 +9,8 @@ import { PUNTI_ZUCCHERI } from './regole/zuccheri.js';
 import { FASCE, haScelte, leggiIntervallo, neiVoti, VOTI } from './regole/filtri.js';
 import { freschezza } from './regole/freschezza.js';
 import { eLiquido, FILTRI, NUTRIENTI, rispetta, SCORCIATOIE } from './regole/nutrizione.js';
+import { TIPI } from './regole/effetti.js';
+import { creaPaginaAdditivi, effettiHtml, NESSUNO } from './pagina-additivi.js';
 import { FONTI } from './regole/fonti.js';
 import { comeTesto, creaArchivio, riassunto } from './carrelli.js';
 import { CAMPI, normalizza } from './regole/normalizza.js';
@@ -85,6 +87,7 @@ function filtra() {
   const generi = segnate('genere'); const cert = segnate('cert'); const modo = segnate('modo-cert')[0]; const voti = leggiVoti();
   trovati = prodotti.filter((p) => (catena === ALTRI ? !p.catene.length : catena ? p.catene.includes(catena) : p.catene.length) && (!generi.length || generi.includes(p.genere)) && haScelte(p.cert, cert, modo) && neiVoti(p, voti)
     && (!$('f-rosso').checked || (!p.rossi.length && p.additivi != null)) && (!$('f-add').checked || (p.additivi === 0 && !p.rossi.some((r) => ADDITIVI_ROSSI.has(r)))) && (!$('f-zuccheri').checked || p.zuccheri === 0) && (!$('f-veg').checked || p.vegetale) && (!$('f-recente').checked || freschezza(p.etichettaDel) === 'recente') && (!$('f-prezzo').checked || p.prezzo) && q.every((x) => p.testo.includes(x)));
+  if (soloAdditivo) trovati = trovati.filter((p) => soloAdditivo.codici.has(p.codice));
   const limiti = leggiLimiti(); if (Object.keys(limiti).length) trovati = trovati.filter((p) => rispetta(p.nutri, limiti));
   const nutriente = /^n-(.+)/.exec($('f-ordine').value)?.[1]; const segno = nutriente && FILTRI.find((f) => f.id === nutriente).verso === 'min' ? -1 : 1;
   const per = nutriente ? (p) => (p.nutri?.[nutriente] == null ? 1e6 : segno * p.nutri[nutriente]) : { voto: (p) => -(p.voto ?? -1), peggiore: (p) => p.voto ?? 999, ambiente: (p) => -(p.ambiente ?? -1), animali: (p) => -(p.animali ?? -1) }[$('f-ordine').value];
@@ -156,6 +159,7 @@ function mostraAttivi(generi, cert, modo, voti, limiti) {
     ...cert.map((c) => [nomeCert[c], spegni('cert', c)]),
     ...Object.entries(voti).map(([k, [a, b]]) => [`${VOTI.find((v) => v.id === k).nome} ${a}–${b}`, () => mettiVoto(k, '', '')]),
     ...SPUNTE.filter((id) => $(id).checked).map((id) => [$(id).parentElement.textContent.trim(), () => { $(id).checked = false; }]),
+    ...(soloAdditivo ? [[`Contiene ${soloAdditivo.sigla}, ${soloAdditivo.nome}`, () => { soloAdditivo = null; }]] : []),
     ...Object.entries(limiti).map(([k, x]) => [frase(k, x), () => { $(`n-${k}`).value = ''; }]),
   ];
   $('generi-attivi').textContent = generi.length ? `(${generi.length})` : '';
@@ -187,7 +191,7 @@ $('altri').addEventListener('click', () => {
 const cita = (lista) => (lista?.length ? `<p class="fonti">${lista.length > 1 ? 'Fonti' : 'Fonte'}: ${lista.map((x) => `<a href="${esc(x.url)}">${esc(x.titolo)}</a>`).join(', ')}</p>` : '');
 const fonti = (s) => cita(s.fonti);
 const schedaOFF = (p, titolo = 'Open Food Facts, scheda del prodotto') => ({ titolo, url: `https://it.openfoodfacts.org/prodotto/${p.codice}` });
-const segnalata = (s, etichetta) => `<div class="segnato"><dt>${esc(etichetta || s.nome)}<br><span class="livello">${LIVELLI[s.livello].breve}: ${LIVELLI[s.livello].nome.toLowerCase()}</span></dt><dd>${esc(s.perche)}${fonti(s)}</dd></div>`;
+const segnalata = (s, etichetta, extra = '') => `<div class="segnato"><dt>${esc(etichetta || s.nome)}<br><span class="livello">${LIVELLI[s.livello].breve}: ${LIVELLI[s.livello].nome.toLowerCase()}</span></dt><dd>${esc(s.perche)}${fonti(s)}${extra}</dd></div>`;
 const certificazione = (c) => `<div class="cert ${c.tipo === 'dichiarazione' ? 'dich' : ''}"><div class="sigla" aria-hidden="true">${esc(c.sigla)}</div><div><h3>${esc(c.nome)}</h3><p>${esc(c.significa)}</p><p><b>Cosa non garantisce.</b> ${esc(c.limiti)}</p><p><small>${c.tipo === 'certificazione' ? 'Certificazione con controlli' : 'Dichiarazione in etichetta'}. ${esc(c.chi)}.</small></p>${cita([c.fonte])}</div></div>`;
 const asse = (titolo, a, extra = '') => `<div><h3><span>${titolo}</span><span>${a.punti ?? '?'}/100</span></h3><div class="barra"><div class="c-${classe(a.punti)}" style="width:${a.punti ?? 0}%"></div></div><ul>${a.motivi.map(([, t]) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}</div>`;
 
@@ -281,8 +285,18 @@ function disegna(el, p) {
   const v = valuta(p);
   document.title = `${p.nome} | Spesa intelligente`;
   const alimento = v.segnalati.filter((s) => [CARNE_LAVORATA, CARNE_ROSSA, ALCOL].includes(s));
-  const righe = v.voci.map((x) => (x.segnalato ? segnalata(x.segnalato, x.daOFF ? `${x.testo}, rilevato da Open Food Facts` : x.testo)
-    : `<div${x.additivo ? ' class="giallo"' : x.zucchero ? ' class="viola"' : ''}><dt>${esc(x.testo)}${x.daOFF ? ', rilevato da Open Food Facts' : ''}${x.additivo ? '<br><span class="livello">Additivo</span>' : x.zucchero ? '<br><span class="livello">Zucchero aggiunto</span>' : ''}</dt><dd>${esc(x.spiega || 'Spiegazione non ancora disponibile.')}${cita(x.fonti)}</dd></div>`)).join('');
+  // stesso effetto su più ingredienti: si spiega una volta sola
+  const detti = new Set();
+  const corpoUmano = (x) => {
+    // il legame con i tumori è già scritto nel testo delle voci in rosso
+    const tutti = (x.effetti || []).filter((e) => !(x.segnalato && e.tipo === 'tumori'));
+    const nuovi = tutti.filter((e) => !detti.has(e)); for (const e of nuovi) detti.add(e);
+    const origine = x.scheda ? `<p><b>Origine.</b> ${esc(x.scheda.origine)}</p>` : '';
+    const effetti = nuovi.length ? `<p><b>Effetti possibili sul corpo</b></p>${effettiHtml(nuovi, esc)}` : tutti.length ? `<p><b>Effetti possibili sul corpo.</b> ${[...new Set(tutti.map((e) => TIPI[e.tipo].toLowerCase()))].join(', ')}: vedi sopra.</p>` : x.scheda && !x.segnalato ? `<p><b>Effetti possibili sul corpo.</b> ${NESSUNO}</p>` : '';
+    return `${origine}${effetti}${x.scheda ? `<p><a href="#additivo-${x.scheda.id}">Scheda completa di ${x.scheda.sigla}</a></p>` : ''}`;
+  };
+  const righe = v.voci.map((x) => (x.segnalato ? segnalata(x.segnalato, x.daOFF ? `${x.testo}, rilevato da Open Food Facts` : x.testo, corpoUmano(x))
+    : `<div${x.additivo ? ' class="giallo"' : x.zucchero ? ' class="viola"' : ''}><dt>${esc(x.testo)}${x.daOFF ? ', rilevato da Open Food Facts' : ''}${x.additivo ? '<br><span class="livello">Additivo</span>' : x.zucchero ? '<br><span class="livello">Zucchero aggiunto</span>' : ''}</dt><dd>${esc(x.spiega || 'Spiegazione non ancora disponibile.')}${cita(x.fonti)}${corpoUmano(x)}</dd></div>`)).join('');
   el.innerHTML = `
   <div class="banda apertura"><a class="indietro" href="#prodotti">Torna ai prodotti</a>
     <div class="capo"><div class="foto">${immagine(p.immagine, v.categoria.id)}</div>
@@ -294,7 +308,7 @@ function disegna(el, p) {
   <div class="banda"><h2>Tracciabilità</h2>${traccia(p, v)}</div>
   ${v.categoria.id === 'uova' ? `<div class="banda"><h2>Codice sul guscio</h2>${lettore(p.codiceUovo, v.animali.allevamento?.codice)}</div>` : ''}
   <div class="banda piano"><h2>Ingredienti spiegati</h2>${etichettaDel(p)}${v.voci.length ? `${cita([schedaOFF(p, 'lista trascritta su Open Food Facts')])}<p class="nota">Dove non c’è una fonte, la spiegazione è una descrizione generale scritta per questo sito.</p>` : ''}${p.lingua && p.lingua !== 'it' ? '<p class="nota">La lista non è disponibile in italiano, quindi alcune spiegazioni mancano e qualche segnalazione può sfuggire.</p>' : ''}
-    ${v.segnalati.length ? '<p>Il <b class="rosso">rosso</b> indica quanto è solida la prova di un legame con il cancro, non quanto rischi con una porzione. <a href="#ingredienti">Cosa significano i livelli</a></p>' : ''}${v.additivi ? '<p>Il <b class="evid">giallo</b> indica un additivo autorizzato: non è sospetto, ma toglie qualche punto agli ingredienti.</p>' : ''}${v.zuccheri.presenti ? '<p>Il <b class="evid z">viola</b> indica uno zucchero aggiunto, comprese le forme meno evidenti come sciroppi, destrosio e succhi concentrati.</p>' : ''}
+    ${v.segnalati.length ? '<p>Il <b class="rosso">rosso</b> indica quanto è solida la prova di un legame con il cancro, non quanto rischi con una porzione. <a href="#ingredienti">Cosa significano i livelli</a></p>' : ''}${v.additivi ? '<p>Il <b class="evid">giallo</b> indica un additivo autorizzato che non è nella lista rossa. Toglie qualche punto agli ingredienti. Sotto trovi gli effetti possibili, quando ce ne sono.</p>' : ''}${v.zuccheri.presenti ? '<p>Il <b class="evid z">viola</b> indica uno zucchero aggiunto, comprese le forme meno evidenti come sciroppi, destrosio e succhi concentrati.</p>' : ''}
     <dl class="ingr">${alimento.map((s) => segnalata(s)).join('')}${righe}</dl>${v.voci.length ? '' : '<p>Nessuno ha ancora trascritto la lista degli ingredienti di questo prodotto.</p>'}</div>
   <div class="banda"><h2>Valori nutrizionali</h2>${nutrizionale(p)}</div>
   <div class="banda piano"><h2>Certificazioni e diciture</h2>${v.certificazioni.length ? cita([schedaOFF(p, 'marchi registrati su Open Food Facts')]) : ''}${v.certificazioni.map(certificazione).join('') || '<p>Non risultano certificazioni per questo prodotto.</p>'}</div>
@@ -387,11 +401,22 @@ $('v-carrelli').addEventListener('click', async (e) => {
 });
 
 /* ---------- pagine fisse ---------- */
-$('v-ingredienti').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono dire i colori</h1><p class="intro">Il rosso segnala un sospetto documentato. Accanto trovi quanto è forte la prova e da dove viene. Il giallo segnala tutti gli altri additivi, il viola gli zuccheri aggiunti.</p></div>
+$('v-ingredienti').innerHTML = `<div id="pagina-additivi"></div><div class="banda piano"><h2>Cosa vogliono dire i colori</h2><p>Il rosso segnala un sospetto documentato. Accanto trovi quanto è forte la prova e da dove viene. Il giallo segnala tutti gli altri additivi, il viola gli zuccheri aggiunti.</p></div>
 <div class="banda"><h2>Quanto è solida la prova</h2><dl class="ingr">${Object.values(LIVELLI).map((l) => `<div><dt><span class="livello">${l.breve}</span><br>${l.nome}</dt><dd>${l.spiega}</dd></div>`).join('')}</dl>
 <p class="nota">La IARC valuta se una sostanza può causare il cancro, non quanto è probabile che accada alle dosi normali. Tutti gli additivi in vendita, salvo il biossido di titanio ormai vietato, sono ammessi nell’Unione europea entro limiti di legge.</p></div>
-<div class="banda piano"><h2>Cosa segnaliamo</h2><dl class="ingr">${[CARNE_LAVORATA, ALCOL, CARNE_ROSSA, ...SEGNALATI].map((s) => segnalata(s)).join('')}</dl></div>
 <div class="banda"><h2>Perché non tutti gli emulsionanti</h2><p>Gli emulsionanti sono una famiglia molto varia. Nello studio francese del 2024 le associazioni più robuste riguardavano i mono- e digliceridi e le carragenine. Lecitine e altri emulsionanti sono in giallo, perché oggi non c’è una prova sufficiente per metterli in rosso.</p><h2>Cosa vuol dire il giallo</h2><dl class="ingr"><div class="giallo"><dt>Lecitina di soia<br><span class="livello">Additivo</span></dt><dd>Esempio. In giallo c’è ogni additivo che riconosciamo: emulsionanti, conservanti, coloranti, addensanti, dolcificanti, correttori di acidità e così via. Alcuni sono di sintesi, altri di origine naturale, come la vitamina C o la pectina. Sono tutti autorizzati. Ognuno toglie ${ADDITIVI.ognuno} punti agli ingredienti, fino a ${ADDITIVI.massimo}.</dd></div></dl>${cita([FONTI.additivi])}<h2>Cosa vuol dire il viola</h2><dl class="ingr"><div class="viola"><dt>Sciroppo di glucosio<br><span class="livello">Zucchero aggiunto</span></dt><dd>Esempio. In viola ci sono zucchero, sciroppi, destrosio, fruttosio, miele e succhi concentrati usati per dolcificare. Non segnaliamo gli zuccheri già presenti in latte e frutta. Tolgono ${PUNTI_ZUCCHERI.tanto} punti agli ingredienti se sono tra i primi tre, altrimenti ${PUNTI_ZUCCHERI.poco}: la lista va dal più al meno presente.</dd></div></dl>${cita([FONTI.zuccheri, FONTI.senzaZuccheri, FONTI.etichette])}</div>`;
+let soloAdditivo = null; let perAdditivo = null;
+/** Quali prodotti contengono ogni additivo: si scarica solo quando serve. */
+const caricaAdditivi = () => (perAdditivo ||= Promise.all([fetch('dati/additivi.json').then((r) => r.json()), pronto]).then(([d]) => d));
+const paginaAdditivi = creaPaginaAdditivi($('pagina-additivi'), { esc, cita, async vedi(a) {
+  const d = await caricaAdditivi();
+  for (const [, f] of togli) f();
+  $('q').value = '';
+  soloAdditivo = { ...a, codici: new Set((d[a.id] || []).map((i) => prodotti[i].codice)) };
+  scorrimento = 0; ultimo = 0;
+  $('catene').querySelector('[data-c=""]').click();
+  location.hash = 'prodotti';
+} });
 const TEMI = { ambiente: 'ambiente', animali: 'animali', persone: 'diritti dei lavoratori', origine: 'origine', salute: 'salute e intolleranze', religione: 'regole religiose' };
 $('v-certificazioni').innerHTML = `<div class="banda apertura"><h1>Cosa vogliono dire i marchi</h1><p class="intro">Il cerchio continuo è una certificazione con controlli. Il cerchio tratteggiato è una dichiarazione del produttore.</p>
 <label class="scegli" for="scegli-cert">Quale vuoi vedere?<select id="scegli-cert"></select></label></div><div class="banda"><div id="elenco-cert"></div></div>`;
@@ -464,13 +489,16 @@ let prima = true; let scorrimento = 0;
 async function vai() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'prodotti';
   const codice = /^p-(\d{4,20})$/.exec(h)?.[1];
-  const vista = codice ? 'scheda' : VISTE.includes(h) ? h : 'prodotti';
+  const additivo = /^additivo-(e\w{3,6})$/.exec(h)?.[1];
+  const vista = codice ? 'scheda' : additivo ? 'ingredienti' : VISTE.includes(h) ? h : 'prodotti';
   if (!$('v-prodotti').hidden && !prima) scorrimento = ultimo;
   for (const x of [...VISTE, 'scheda']) $(`v-${x}`).hidden = x !== vista;
   for (const a of document.querySelectorAll('nav a')) { if (a.hash === `#${vista}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   document.title = 'Spesa intelligente';
   if (codice) scheda(codice);
   if (vista === 'carrelli') disegnaCarrelli();
+  if (vista === 'ingredienti') caricaAdditivi().then((d) => paginaAdditivi.conta(Object.fromEntries(Object.entries(d).map(([k, l]) => [k, l.length])))).catch(() => {});
+  if (additivo) paginaAdditivi.apri(additivo);
   if (!prima) scrollTo(0, vista === 'prodotti' ? scorrimento : 0);
   prima = false;
 }

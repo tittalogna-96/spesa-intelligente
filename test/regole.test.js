@@ -12,6 +12,8 @@ import { ATTREZZI, GUIDA, tracciaProdotto } from '../src/regole/tracciabilita.js
 import { creaArchivio, riassunto } from '../src/sito/carrelli.js';
 import { freschezza, giornoEtichetta } from '../src/regole/freschezza.js';
 import { leggiNutrienti, leggiPorzione, rispetta } from '../src/regole/nutrizione.js';
+import { ADDITIVI, daSigla, FUNZIONI, ORIGINI, trovaAdditivo } from '../src/regole/additivi.js';
+import { EFFETTI, effettiIngrediente, PROVE, TIPI } from '../src/regole/effetti.js';
 import { SEGNALATI, CARNE_LAVORATA } from '../src/regole/segnalati.js';
 
 const p = (x) => ({ nome: 'x', marca: '', categorie: [], etichette: [], ingredienti: '', additivi: [], analisi: [], origini: [], imballaggi: [], ambiente: null, nova: null, ...x });
@@ -181,6 +183,25 @@ test('certificazioni: complete, senza doppioni, e i nuovi marchi si riconoscono'
   assert.deepEqual(ids('en:certified-b-corporation'), ['bcorp']); assert.deepEqual(ids('en:no-lactose', 'it:Prodotto di montagna'), ['montagna', 'lattosio']);
   assert.deepEqual(ids('en:green-dot', 'en:eac'), []);
   assert.ok(!valuta(normalizza({ code: '1', product_name: 'Prova', lang: 'it', ingredients_text_it: 'acqua', labels_tags: ['en:kosher'] })).pro.some((x) => /Kosher/.test(x)));
+});
+test('additivi: ogni scheda è completa e ogni effetto ha una fonte', () => {
+  assert.equal(new Set(ADDITIVI.map((a) => a.id)).size, ADDITIVI.length);
+  for (const a of ADDITIVI) {
+    assert.ok(a.nome && a.cosa && a.origine && FUNZIONI[a.funzione], a.id); assert.ok(a.origini.every((o) => ORIGINI[o]), a.id); assert.ok(a.dose == null || a.dose > 0, a.id);
+    for (const x of a.fonti) assert.match(x?.url || '', /^https:/, a.id);
+  }
+  for (const [k, x] of Object.entries(EFFETTI)) { assert.ok(TIPI[x.tipo] && PROVE[x.prova] && x.testo, k); assert.ok(x.fonti.length && x.fonti.every((f) => /^https:/.test(f?.url)), k); }
+  for (const s of SEGNALATI) for (const id of s.additivi) assert.ok(ADDITIVI.find((a) => a.id === id)?.effetti.some((x) => ['tumori', 'norma'].includes(x.tipo)), `${id} è in rosso ma la scheda non dice perché`);
+});
+test('additivi: riconosciuti per nome e per sigla', () => {
+  for (const [t, id] of [['lecitina di soia', 'e322'], ['E 472e', 'e472e'], ['correttore di acidità: acido citrico', 'e330'], ['gomma di xanthan', 'e415'], ['E450i', 'e450'], ['mono- e digliceridi degli acidi grassi', 'e471'], ['amido modificato di mais', 'e14xx'], ['farina di frumento', undefined], ['amido di mais', undefined], ['farina di carrube', undefined]]) assert.equal(trovaAdditivo(t)?.id, id, t);
+  assert.equal(daSigla('en:e322i').id, 'e322'); assert.equal(daSigla('en:e161j').id, 'e161j');
+});
+test('effetti anche sugli ingredienti comuni', () => {
+  const tipi = (testo, g) => effettiIngrediente(testo, g).map((x) => x.tipo);
+  assert.deepEqual(tipi('sale'), ['cuore']); assert.deepEqual(tipi('zucchero', 'zuccheri'), ['altro']); assert.deepEqual(tipi('acqua'), []); assert.deepEqual(tipi('carote'), []);
+  assert.deepEqual(tipi('burro di cacao'), ['cuore']); assert.deepEqual(tipi('latte di mandorla'), ['allergie']); assert.ok(!/Latte/.test(effettiIngrediente('latte di mandorla')[0].testo));
+  assert.deepEqual(tipi('farina di frumento'), ['allergie']); assert.deepEqual(tipi('salmone'), ['allergie']);
 });
 test('filtri: più certificazioni e intervalli di voto', () => {
   assert.ok(haScelte(['bio', 'dop'], ['bio', 'dop'])); assert.ok(!haScelte(['bio'], ['bio', 'dop']));

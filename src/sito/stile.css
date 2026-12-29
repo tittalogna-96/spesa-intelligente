@@ -150,3 +150,5 @@ table.nutri{margin-bottom:12px}.nutri td,.nutri th{text-align:right;white-space:
 .intervallo{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.intervallo legend{padding:0}.intervallo label{font-weight:400;font-size:15px}#voti-corpo .limiti{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 #attivi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}#attivi[hidden]{display:none}#attivi b{font-size:18px;margin-left:4px}
 .scegli{display:block;font-weight:600;max-width:520px;margin-top:20px}
+.scegli-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:20px}.scegli-add label{font-weight:600}.scegli-add .largo{grid-column:1/-1}.scegli-add select,.scegli-add input{width:100%}
+dl.ingr dd p{margin:0 0 8px}dl.ingr .giallo dd,dl.ingr .segnato dd{color:var(--ink)}.effetti{margin:0 0 10px;padding-left:18px}.effetti li{margin-bottom:6px}.effetti small{color:var(--tenue)}#a-altri{margin:18px 0}
