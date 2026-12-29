@@ -21,7 +21,7 @@ let prodotti = []; let cifre = 2;
 let catena = ''; let mostrati = PASSO; let trovati = [];
 const pronto = fetch('dati/indice.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
   cifre = d.cifre;
-  prodotti = d.prodotti.map(([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto, prezzo, prezzo]) => (
+  prodotti = d.prodotti.map(([codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, foto, additivi, vegetale, ignoto, prezzo]) => (
     { codice, nome, marca, catene, genere, voto, ambiente, animali, rossi, cert, additivi, vegetale, ignoto, prezzo, foto: foto && (foto.startsWith('foto/') ? foto : FOTO + foto), testo: piatto(`${nome} ${marca} ${codice}`) }));
   if (d.aggiornato) $('data').textContent = `Ultima modifica nei dati: ${new Date(d.aggiornato * 1000).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
 });

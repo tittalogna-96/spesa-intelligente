@@ -56,10 +56,14 @@ Quando il metodo di allevamento non risulta, chi guarda la scheda può scrivere 
 
 I voti sono ricalcolati a ogni pubblicazione, quindi basta cambiare una regola.
 
+## Prezzi e fonti
+
+I prezzi vengono da [Open Prices](https://prices.openfoodfacts.org) (`dati/prezzi.jsonl`), si aggiornano ogni lunedì e non contano nel voto. Tutte le fonti citate stanno in `src/regole/fonti.js`; un controllo settimanale segnala quelle non più raggiungibili.
+
 ## Limiti dei dati
 
 I prodotti vengono da [Open Food Facts](https://it.openfoodfacts.org), compilato da volontari. Non copre tutto l'assortimento, e il supermercato è quello segnalato dagli utenti.
 
 ## Licenze
 
-Il codice segue il file `LICENSE`. `dati/prodotti.jsonl` deriva da Open Food Facts ed è distribuito con licenza [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Le foto sono CC BY-SA. Il carattere Barlow è OFL.
+Il codice segue il file `LICENSE`. `dati/prodotti.jsonl` e `dati/prezzi.jsonl` derivano da Open Food Facts e Open Prices e sono distribuiti con licenza [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Le foto sono CC BY-SA. Il carattere Barlow è OFL.

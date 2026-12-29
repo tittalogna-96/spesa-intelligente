@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: for f in src/sito/*.js src/regole/*.js scripts/*.js; do node --check "$f" || exit 1; done
       - run: npm test
       - run: npm run build
       - name: Alleggerisce le foto caricate a mano

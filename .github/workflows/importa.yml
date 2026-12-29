@@ -4,9 +4,6 @@ on:
   schedule:
     - cron: '17 3 * * 1' # ogni lunedì notte
   workflow_dispatch:
-  push:
-    branches: [prima-versione]
-    paths: ['scripts/prezzi.js']
 
 permissions:
   contents: write
@@ -26,9 +23,8 @@ jobs:
         with:
           node-version: 22
       - run: npm run importa
-        if: github.event_name != 'push'
       - run: npm run prezzi
-      - run: npm run fonti -- https://prices.openfoodfacts.org/prices/384589 https://prices.openfoodfacts.org/products/8001300151296
+      - run: npm run fonti
       - name: Salva i dati aggiornati
         run: |
           git config user.name "github-actions[bot]"
